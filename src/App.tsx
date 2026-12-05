@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Focus, Moon, Palette, Pause, Play, Sun, Timer } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
+import { AuthGateScreen } from './components/AuthGateScreen';
 import { Header, type WorkspacePage } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HomeDirectory } from './components/HomeDirectory';
@@ -193,6 +194,7 @@ export default function App() {
 
   // Firebase Auth & Cloud Sync State
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState<boolean>(false);
   const [authBusy, setAuthBusy] = useState<boolean>(false);
   const cloudHydratedRef = useRef<boolean>(false);
 
@@ -283,10 +285,16 @@ export default function App() {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (!active) return;
       setFirebaseUser(user);
+      setAuthReady(true);
 
       if (!user || !user.emailVerified) {
         cloudHydratedRef.current = false;
         setCloudKnowledgeIds(new Set());
+        setZenMode(false);
+        setPaletteOpen(false);
+        setCheatSheetOpen(false);
+        setAppearanceOpen(false);
+        setPomodoroOpen(false);
         return;
       }
 
@@ -618,6 +626,12 @@ export default function App() {
       const code = (error as { code?: string })?.code ?? '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         toast('Giriş penceresi kapatıldı');
+      } else if (code === 'auth/unauthorized-domain') {
+        toast.error(
+          `Bu alan adı (${window.location.hostname}) Firebase Yetkili Alan Adları listesinde değil. Firebase Console > Authentication > Settings > Authorized domains kısmına eklemelisin.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        toast.error('Tarayıcı giriş penceresini engelledi. Adres çubuğundan açılır pencerelere izin verip tekrar dene.');
       } else {
         console.error('Google giriş hatası:', error);
         toast.error('Google ile giriş yapılamadı, tekrar deneyebilirsin');
@@ -923,6 +937,27 @@ export default function App() {
       })}
     </div>
   );
+
+  const hasVerifiedSession = Boolean(firebaseUser && firebaseUser.emailVerified);
+
+  if (!authReady || !hasVerifiedSession) {
+    return (
+      <>
+        <Toaster position="bottom-right" richColors theme={isDark ? 'dark' : 'light'} />
+        <AuthGateScreen
+          authReady={authReady}
+          authBusy={authBusy}
+          unverifiedEmail={
+            firebaseUser && !firebaseUser.emailVerified ? firebaseUser.email : null
+          }
+          isDark={isDark}
+          onToggleDark={handleToggleDark}
+          onSignIn={() => void handleSignIn()}
+          onSignOut={() => void handleSignOut()}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F9] text-[#1F1622]">
