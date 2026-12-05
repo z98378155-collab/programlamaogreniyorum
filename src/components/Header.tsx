@@ -3,6 +3,7 @@ import { Cloud, FileText, Focus, LogOut, Moon, Palette, Search, Sun, Timer } fro
 
 export type WorkspacePage =
   | 'home'
+  | 'backend-lab'
   | 'knowledge'
   | 'lessons'
   | 'apps'
@@ -13,6 +14,7 @@ export type WorkspacePage =
 
 export const WORKSPACE_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
   { id: 'home', label: 'Ana Sayfa' },
+  { id: 'backend-lab', label: 'Backend Lab' },
   { id: 'knowledge', label: 'Bilgi Bankası' },
   { id: 'lessons', label: 'Diller' },
   { id: 'apps', label: 'Altyapı' },

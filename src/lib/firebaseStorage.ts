@@ -726,3 +726,25 @@ export async function syncKnowledgeCorpusToCloud(
   }
   return synced;
 }
+
+export async function syncMissingKnowledgeToCloud(
+  uid: string,
+  curatedEntries: KnowledgeEntry[],
+  remoteExisting: KnowledgeEntry[]
+): Promise<KnowledgeEntry[]> {
+  const remoteMap = new Map(remoteExisting.map((item) => [item.id, item]));
+  const toSync = curatedEntries.filter((pack) => {
+    const remote = remoteMap.get(pack.id);
+    if (!remote) return true;
+    // Re-sync only if local curated pack was enriched with substantially newer content
+    return pack.content.length > remote.content.length + 120;
+  });
+
+  const synced: KnowledgeEntry[] = [];
+  for (const entry of toSync.slice(0, 15)) {
+    const saved = await saveCloudKnowledgeEntry(uid, entry);
+    synced.push(saved);
+  }
+  return synced;
+}
+

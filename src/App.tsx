@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { Focus, Moon, Palette, Pause, Play, Sun, Timer } from 'lucide-react';
+import { ArrowLeft, Focus, Moon, Palette, Pause, Play, Sun, Timer } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { AuthGateScreen } from './components/AuthGateScreen';
-import { Header, type WorkspacePage } from './components/Header';
+import { Header, WORKSPACE_NAV_ITEMS, type WorkspacePage } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HomeDirectory } from './components/HomeDirectory';
 import { FundamentalsSection } from './components/FundamentalsSection';
@@ -19,6 +19,12 @@ import { PracticeStudio } from './components/PracticeStudio';
 import { MasteryRoadmapSection } from './components/MasteryRoadmapSection';
 import { StudyNotesSection, type NoteDraft } from './components/StudyNotesSection';
 import { KnowledgeBankSection } from './components/KnowledgeBankSection';
+import { RestApiLabSection } from './components/RestApiLabSection';
+import { SqlDatabaseStudio } from './components/SqlDatabaseStudio';
+import { BackendInterviewSection } from './components/BackendInterviewSection';
+import { BackendToolboxSection } from './components/BackendToolboxSection';
+import { BackendCareerSection } from './components/BackendCareerSection';
+import { LanguageCodingGuide } from './components/LanguageCodingGuide';
 import { CommandPalette } from './components/CommandPalette';
 import { CheatSheetModal } from './components/CheatSheetModal';
 import { PomodoroModal, usePomodoroTimer } from './components/PomodoroStudio';
@@ -69,6 +75,7 @@ import {
   saveCloudNote,
   saveCloudPracticeRecord,
   syncKnowledgeCorpusToCloud,
+  syncMissingKnowledgeToCloud,
   toggleCloudKnowledgeStar,
   updateCloudUserProfile,
 } from './lib/firebaseStorage';
@@ -79,9 +86,18 @@ const APPEARANCE_STORAGE_KEY = 'kodatolyesi_appearance_v1';
 const CYBER_READ_STORAGE_KEY = 'kodatolyesi_cyber_read_v1';
 const KNOWLEDGE_LOCAL_KEY = 'kodatolyesi_knowledge_local_v1';
 
-type LessonsSubTab = 'konular' | 'temeller' | 'algoritmalar';
+type LessonsSubTab = 'rehber' | 'konular' | 'temeller' | 'algoritmalar';
 type PracticeSubTab = 'bughunt' | 'pratik';
 type ToolsSubTab = 'donusum' | 'araclar' | 'uygulamalar' | 'notlar';
+type BackendLabSubTab = 'api' | 'sql' | 'interview' | 'toolbox' | 'career';
+
+interface NavHistoryEntry {
+  page: WorkspacePage;
+  lessonsSubTab: LessonsSubTab;
+  practiceSubTab: PracticeSubTab;
+  toolsSubTab: ToolsSubTab;
+  backendLabSubTab: BackendLabSubTab;
+}
 
 function loadInitialTheme(): boolean {
   try {
@@ -166,11 +182,13 @@ function saveLocalKnowledgeEntries(entries: KnowledgeEntry[]): void {
 }
 
 export default function App() {
-  // Clean Single-Focus Workspace Navigation
+  // Clean Single-Focus Workspace Navigation + Back History
   const [activePage, setActivePage] = useState<WorkspacePage>('home');
-  const [lessonsSubTab, setLessonsSubTab] = useState<LessonsSubTab>('konular');
+  const [lessonsSubTab, setLessonsSubTab] = useState<LessonsSubTab>('rehber');
   const [practiceSubTab, setPracticeSubTab] = useState<PracticeSubTab>('bughunt');
   const [toolsSubTab, setToolsSubTab] = useState<ToolsSubTab>('donusum');
+  const [backendLabSubTab, setBackendLabSubTab] = useState<BackendLabSubTab>('api');
+  const [navHistory, setNavHistory] = useState<NavHistoryEntry[]>([]);
 
   const [activeLanguage, setActiveLanguage] = useState<LanguageId>('csharp');
   const [progress, setProgress] = useState<Record<string, PracticeRecord>>(() =>
@@ -291,6 +309,7 @@ export default function App() {
         cloudHydratedRef.current = false;
         setCloudKnowledgeIds(new Set());
         setActivePage('home');
+        setNavHistory([]);
         setZenMode(false);
         setPaletteOpen(false);
         setCheatSheetOpen(false);
@@ -329,13 +348,32 @@ export default function App() {
           ]);
           if (!active) return;
 
-          // Merge Firestore knowledge documents with curated corpus
-          const remoteKbMap = new Map(remoteKnowledge.map((k) => [k.id, k]));
-          setCloudKnowledgeIds(new Set(remoteKnowledge.map((k) => k.id)));
+          // Merge Firestore knowledge documents with curated corpus & auto-persist missing PDF/curriculum packs
+          const curatedCorpus = buildCuratedKnowledgeCorpus();
+          let syncedCloudEntries: KnowledgeEntry[] = [];
+          try {
+            syncedCloudEntries = await syncMissingKnowledgeToCloud(
+              user.uid,
+              curatedCorpus,
+              remoteKnowledge
+            );
+          } catch (kbErr) {
+            console.error('Otomatik bilgi bankası bulut aktarımı atlandı:', kbErr);
+          }
+          if (!active) return;
+
+          const allCloudKnowledge = [
+            ...remoteKnowledge.filter(
+              (r) => !syncedCloudEntries.some((s) => s.id === r.id)
+            ),
+            ...syncedCloudEntries,
+          ];
+          const remoteKbMap = new Map(allCloudKnowledge.map((k) => [k.id, k]));
+          setCloudKnowledgeIds(new Set(allCloudKnowledge.map((k) => k.id)));
           setKnowledgeEntries((prev) => {
             const prevIds = new Set(prev.map((e) => e.id));
             const updatedPrev = prev.map((item) => remoteKbMap.get(item.id) ?? item);
-            const remoteOnly = remoteKnowledge.filter((k) => !prevIds.has(k.id));
+            const remoteOnly = allCloudKnowledge.filter((k) => !prevIds.has(k.id));
             const merged = [...remoteOnly, ...updatedPrev];
             saveLocalKnowledgeEntries(merged);
             return merged;
@@ -523,12 +561,67 @@ export default function App() {
 
   const hasVerifiedSession = Boolean(firebaseUser && firebaseUser.emailVerified);
 
+  const pushCurrentToHistory = (
+    nextPage: WorkspacePage,
+    nextLessons?: LessonsSubTab,
+    nextPractice?: PracticeSubTab,
+    nextTools?: ToolsSubTab,
+    nextBackendLab?: BackendLabSubTab
+  ) => {
+    const targetLessons = nextLessons ?? lessonsSubTab;
+    const targetPractice = nextPractice ?? practiceSubTab;
+    const targetTools = nextTools ?? toolsSubTab;
+    const targetBackendLab = nextBackendLab ?? backendLabSubTab;
+    const isSameView =
+      nextPage === activePage &&
+      (nextPage !== 'lessons' || targetLessons === lessonsSubTab) &&
+      (nextPage !== 'practice' || targetPractice === practiceSubTab) &&
+      (nextPage !== 'tools' || targetTools === toolsSubTab) &&
+      (nextPage !== 'backend-lab' || targetBackendLab === backendLabSubTab);
+
+    if (isSameView) return;
+
+    setNavHistory((prev) => [
+      ...prev.slice(-24),
+      {
+        page: activePage,
+        lessonsSubTab,
+        practiceSubTab,
+        toolsSubTab,
+        backendLabSubTab,
+      },
+    ]);
+  };
+
+  const handleGoBack = () => {
+    if (zenMode) {
+      setZenMode(false);
+      return;
+    }
+    if (navHistory.length > 0) {
+      const previous = navHistory[navHistory.length - 1];
+      setNavHistory((prev) => prev.slice(0, -1));
+      setActivePage(previous.page);
+      setLessonsSubTab(previous.lessonsSubTab);
+      setPracticeSubTab(previous.practiceSubTab);
+      setToolsSubTab(previous.toolsSubTab);
+      setBackendLabSubTab(previous.backendLabSubTab);
+      scrollToTop();
+      return;
+    }
+    if (activePage !== 'home') {
+      setActivePage('home');
+      scrollToTop();
+    }
+  };
+
   const handleSelectPage = (page: WorkspacePage) => {
     if (!hasVerifiedSession) {
       toast.error('Bu sekmeye erişmek için önce giriş yapmalısın');
       return;
     }
     if (zenMode) setZenMode(false);
+    pushCurrentToHistory(page);
     setActivePage(page);
     scrollToTop();
   };
@@ -539,13 +632,21 @@ export default function App() {
       return;
     }
     if (zenMode) setZenMode(false);
+    const nextLessons = page === 'lessons' && subTab ? (subTab as LessonsSubTab) : undefined;
+    const nextPractice = page === 'practice' && subTab ? (subTab as PracticeSubTab) : undefined;
+    const nextTools = page === 'tools' && subTab ? (subTab as ToolsSubTab) : undefined;
+    const nextBackendLab =
+      page === 'backend-lab' && subTab ? (subTab as BackendLabSubTab) : undefined;
+    pushCurrentToHistory(page, nextLessons, nextPractice, nextTools, nextBackendLab);
     setActivePage(page);
-    if (page === 'lessons' && subTab) {
-      setLessonsSubTab(subTab as LessonsSubTab);
-    } else if (page === 'practice' && subTab) {
-      setPracticeSubTab(subTab as PracticeSubTab);
-    } else if (page === 'tools' && subTab) {
-      setToolsSubTab(subTab as ToolsSubTab);
+    if (nextLessons) {
+      setLessonsSubTab(nextLessons);
+    } else if (nextPractice) {
+      setPracticeSubTab(nextPractice);
+    } else if (nextTools) {
+      setToolsSubTab(nextTools);
+    } else if (nextBackendLab) {
+      setBackendLabSubTab(nextBackendLab);
     }
     scrollToTop();
   };
@@ -560,48 +661,60 @@ export default function App() {
 
     switch (sectionId) {
       case 'konu-anlatimi':
+        pushCurrentToHistory('lessons', 'konular');
         setActivePage('lessons');
         setLessonsSubTab('konular');
         break;
       case 'temel-kavramlar':
+        pushCurrentToHistory('lessons', 'temeller');
         setActivePage('lessons');
         setLessonsSubTab('temeller');
         break;
       case 'algoritmalar':
+        pushCurrentToHistory('lessons', 'algoritmalar');
         setActivePage('lessons');
         setLessonsSubTab('algoritmalar');
         break;
       case 'siber-guvenlik':
+        pushCurrentToHistory('cyber');
         setActivePage('cyber');
         break;
       case 'yazilim-muhendisligi':
+        pushCurrentToHistory('engineering');
         setActivePage('engineering');
         break;
       case 'hata-avi':
+        pushCurrentToHistory('practice', undefined, 'bughunt');
         setActivePage('practice');
         setPracticeSubTab('bughunt');
         break;
       case 'pratik':
+        pushCurrentToHistory('practice', undefined, 'pratik');
         setActivePage('practice');
         setPracticeSubTab('pratik');
         break;
       case 'tur-donusumleri':
+        pushCurrentToHistory('tools', undefined, undefined, 'donusum');
         setActivePage('tools');
         setToolsSubTab('donusum');
         break;
       case 'araclar':
+        pushCurrentToHistory('tools', undefined, undefined, 'araclar');
         setActivePage('tools');
         setToolsSubTab('araclar');
         break;
       case 'uygulamalar':
+        pushCurrentToHistory('apps');
         setActivePage('apps');
         break;
       case 'yol-haritasi':
       case 'notlarim':
+        pushCurrentToHistory('tools', undefined, undefined, 'notlar');
         setActivePage('tools');
         setToolsSubTab('notlar');
         break;
       default:
+        pushCurrentToHistory('home');
         setActivePage('home');
         break;
     }
@@ -796,6 +909,7 @@ export default function App() {
       content: chapter.keyTakeaways.map((k, idx) => `${idx + 1}. ${k}`).join('\n'),
       nonce: Date.now(),
     });
+    pushCurrentToHistory('tools', undefined, undefined, 'notlar');
     setActivePage('tools');
     setToolsSubTab('notlar');
     scrollToTop();
@@ -804,6 +918,7 @@ export default function App() {
   const handleNavigateChapter = (languageId: LanguageId, chapterId: string) => {
     setActiveLanguage(languageId);
     setRequestedChapterId(chapterId);
+    pushCurrentToHistory('lessons', 'konular');
     setActivePage('lessons');
     setLessonsSubTab('konular');
     scrollToTop();
@@ -813,6 +928,7 @@ export default function App() {
     if (zenMode) setZenMode(false);
     setActiveLanguage(languageId);
     setRequestedAlgorithmId(algorithmId);
+    pushCurrentToHistory('lessons', 'algoritmalar');
     setActivePage('lessons');
     setLessonsSubTab('algoritmalar');
     scrollToTop();
@@ -821,6 +937,7 @@ export default function App() {
   const handleNavigateSEChapter = (chapterId: string) => {
     if (zenMode) setZenMode(false);
     setRequestedSEChapterId(chapterId);
+    pushCurrentToHistory('engineering');
     setActivePage('engineering');
     scrollToTop();
   };
@@ -828,6 +945,7 @@ export default function App() {
   const handleNavigateCyberModule = (moduleId: string) => {
     if (zenMode) setZenMode(false);
     setRequestedCyberModuleId(moduleId);
+    pushCurrentToHistory('cyber');
     setActivePage('cyber');
     scrollToTop();
   };
@@ -1002,7 +1120,15 @@ export default function App() {
       ) : (
         <div className="sticky top-0 z-40 bg-[#FAF7F9]/90 backdrop-blur-lg border-b border-[#E6D7E1]">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#881337] min-w-0">
+            <div className="flex items-center gap-2.5 text-xs font-medium text-[#881337] min-w-0">
+              <button
+                type="button"
+                onClick={handleGoBack}
+                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg bg-white border border-[#E6D7E1] text-[#5A4B5E] hover:border-[#9D174D] hover:text-[#9D174D] transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Geri</span>
+              </button>
               <Focus className="w-4 h-4 text-[#9D174D] shrink-0" aria-hidden="true" />
               <span className="truncate">Odak Modu · {LANGUAGES[activeLanguage].name}</span>
             </div>
@@ -1082,6 +1208,46 @@ export default function App() {
           />
         ) : (
           <>
+            {(activePage !== 'home' || navHistory.length > 0) && (() => {
+              const prevEntry = navHistory.length > 0 ? navHistory[navHistory.length - 1] : null;
+              const prevPageId = prevEntry ? prevEntry.page : 'home';
+              const prevLabel =
+                WORKSPACE_NAV_ITEMS.find((item) => item.id === prevPageId)?.label ?? 'Ana Sayfa';
+              const currentLabel =
+                WORKSPACE_NAV_ITEMS.find((item) => item.id === activePage)?.label ?? 'Ana Sayfa';
+
+              return (
+                <div className="bg-[#FAF7F9]/95 border-b border-[#EFE5EC]">
+                  <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={handleGoBack}
+                      aria-label={`${prevLabel} sayfasına geri dön`}
+                      className="inline-flex items-center gap-1.5 px-3 h-7 rounded-lg bg-white border border-[#E6D7E1] text-xs font-medium text-[#4A3B4F] hover:border-[#9D174D] hover:text-[#9D174D] transition-colors cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Geri</span>
+                      <span className="hidden sm:inline text-[#8E7C93] font-normal">
+                        · {prevLabel}
+                      </span>
+                    </button>
+
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#7D6C83] truncate">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectPage('home')}
+                        className="hover:text-[#9D174D] transition-colors cursor-pointer"
+                      >
+                        KodAtölyesi
+                      </button>
+                      <span aria-hidden="true">/</span>
+                      <span className="font-medium text-[#3A2D3E] truncate">{currentLabel}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* 1. ANA SAYFA — Serene Welcome + Clear Workspace Cards */}
             {activePage === 'home' && (
               <>
@@ -1093,7 +1259,7 @@ export default function App() {
                   completedCount={completedCount}
                   totalChallenges={PRACTICE_CHALLENGES.length}
                   notesCount={notes.length}
-                  onJumpToAlgorithms={() => handleOpenArea('lessons', 'konular')}
+                  onJumpToAlgorithms={() => handleOpenArea('lessons', 'rehber')}
                   onOpenCheatSheet={() => setCheatSheetOpen(true)}
                 />
                 <HomeDirectory
@@ -1101,6 +1267,69 @@ export default function App() {
                   onOpenArea={handleOpenArea}
                 />
               </>
+            )}
+
+            {/* 1A. BACKEND LAB — 5 Enterprise Interactive Studios */}
+            {activePage === 'backend-lab' && (
+              <div>
+                <div className="bg-white border-b border-[#E8DCE4]">
+                  <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                    <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
+                      {(
+                        [
+                          { id: 'api', label: 'REST API Laboratuvarı' },
+                          { id: 'sql', label: 'Canlı SQL & Normalizasyon' },
+                          { id: 'interview', label: 'Mülakat & Sistem Tasarımı' },
+                          { id: 'toolbox', label: 'JWT · JSON · Regex · HTTP' },
+                          { id: 'career', label: 'Kariyer Haritası & PDF' },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            pushCurrentToHistory('backend-lab', undefined, undefined, undefined, tab.id);
+                            setBackendLabSubTab(tab.id);
+                          }}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                            backendLabSubTab === tab.id
+                              ? 'bg-[#9D174D] text-white'
+                              : 'text-[#5A4B5E] hover:text-[#1F1622]'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {backendLabSubTab === 'api' && <RestApiLabSection />}
+                {backendLabSubTab === 'sql' && (
+                  <SqlDatabaseStudio
+                    completedMilestones={completedMilestones}
+                    onToggleMilestone={handleToggleMilestone}
+                  />
+                )}
+                {backendLabSubTab === 'interview' && (
+                  <BackendInterviewSection
+                    completedMilestones={completedMilestones}
+                    onToggleMilestone={handleToggleMilestone}
+                  />
+                )}
+                {backendLabSubTab === 'toolbox' && <BackendToolboxSection />}
+                {backendLabSubTab === 'career' && (
+                  <BackendCareerSection
+                    userName={firebaseUser?.displayName || 'Backend Geliştirici'}
+                    userEmail={firebaseUser?.email || ''}
+                    completedMilestones={completedMilestones}
+                    readChaptersCount={readChapters.length}
+                    completedPracticeCount={completedCount}
+                    completedCyberCount={completedCyberModules.length}
+                    onToggleMilestone={handleToggleMilestone}
+                  />
+                )}
+              </div>
             )}
 
             {/* 1B. BİLGİ BANKASI — Firestore-Backed Comprehensive Knowledge Vault */}
@@ -1118,7 +1347,7 @@ export default function App() {
               />
             )}
 
-            {/* 2. DİLLER & DERSLER — Clean Focused Sub-Navigation */}
+            {/* 2. DİLLER & DERSLER — Practical Coding Guide + Structured Lessons */}
             {activePage === 'lessons' && (
               <div>
                 <div className="bg-white border-b border-[#E8DCE4]">
@@ -1126,6 +1355,7 @@ export default function App() {
                     <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
                       {(
                         [
+                          { id: 'rehber', label: 'Kod Yazma Rehberi' },
                           { id: 'konular', label: 'Konu Anlatımı' },
                           { id: 'temeller', label: 'Temel Kavramlar' },
                           { id: 'algoritmalar', label: 'Algoritmalar' },
@@ -1134,7 +1364,10 @@ export default function App() {
                         <button
                           key={tab.id}
                           type="button"
-                          onClick={() => setLessonsSubTab(tab.id)}
+                          onClick={() => {
+                            pushCurrentToHistory('lessons', tab.id);
+                            setLessonsSubTab(tab.id);
+                          }}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                             lessonsSubTab === tab.id
                               ? 'bg-[#9D174D] text-white'
@@ -1150,6 +1383,17 @@ export default function App() {
                   </div>
                 </div>
 
+                {lessonsSubTab === 'rehber' && (
+                  <LanguageCodingGuide
+                    activeLanguage={activeLanguage}
+                    onGoToChapters={() => {
+                      pushCurrentToHistory('lessons', 'konular');
+                      setLessonsSubTab('konular');
+                      scrollToTop();
+                    }}
+                    onGoToPractice={() => handleOpenArea('practice', 'pratik')}
+                  />
+                )}
                 {lessonsSubTab === 'konular' && (
                   <LessonsSection
                     activeLanguage={activeLanguage}
@@ -1200,7 +1444,10 @@ export default function App() {
                     <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
                       <button
                         type="button"
-                        onClick={() => setPracticeSubTab('bughunt')}
+                        onClick={() => {
+                          pushCurrentToHistory('practice', undefined, 'bughunt');
+                          setPracticeSubTab('bughunt');
+                        }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                           practiceSubTab === 'bughunt'
                             ? 'bg-[#9D174D] text-white'
@@ -1211,7 +1458,10 @@ export default function App() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setPracticeSubTab('pratik')}
+                        onClick={() => {
+                          pushCurrentToHistory('practice', undefined, 'pratik');
+                          setPracticeSubTab('pratik');
+                        }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                           practiceSubTab === 'pratik'
                             ? 'bg-[#9D174D] text-white'
@@ -1255,7 +1505,10 @@ export default function App() {
                         <button
                           key={tab.id}
                           type="button"
-                          onClick={() => setToolsSubTab(tab.id)}
+                          onClick={() => {
+                            pushCurrentToHistory('tools', undefined, undefined, tab.id);
+                            setToolsSubTab(tab.id);
+                          }}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                             toolsSubTab === tab.id
                               ? 'bg-[#9D174D] text-white'
@@ -1317,7 +1570,7 @@ export default function App() {
                 KodAtölyesi
               </span>
               <p className="text-xs text-[#6B5A70]">
-                Yazılım mühendisliği, 8 programlama dili ve siber güvenlik için sade çalışma stüdyosu.
+                Kurumsal backend geliştirme, veri tabanı, API mimarisi ve uygulama güvenliği çalışma platformu.
               </p>
             </div>
 
@@ -1328,6 +1581,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setActiveLanguage(lid);
+                    pushCurrentToHistory('lessons', 'konular');
                     setActivePage('lessons');
                     setLessonsSubTab('konular');
                     scrollToTop();

@@ -1,13 +1,15 @@
 import React from 'react';
 import {
   ArrowRight,
-  BookOpen,
-  Bug,
+  Award,
+  Briefcase,
+  Code2,
   Database,
-  GraduationCap,
+  KeyRound,
+  Send,
   ShieldCheck,
-  SlidersHorizontal,
-  Wrench,
+  Table2,
+  Terminal,
 } from 'lucide-react';
 import { LANGUAGES, type LanguageId } from '../data/languages';
 import type { WorkspacePage } from './Header';
@@ -25,34 +27,74 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
 
   const areas = [
     {
-      id: 'knowledge' as const,
-      subTab: undefined,
-      icon: Database,
-      tag: '10 Teknik Doküman · Bulut Arşivi',
-      title: 'Backend Bilgi Bankası',
+      id: 'backend-lab' as const,
+      subTab: 'api',
+      icon: Send,
+      tag: 'GET · POST · PUT · DELETE',
+      title: 'REST API & HTTP Laboratuvarı',
       description:
-        'API mimarisi, SQL/VTYS, PHP/PDO, C#/.NET (EF Core, Serilog, GlobalExceptionHandler), bulut dağıtım ve kurumsal güvenlik rehberleri tek arşivde.',
-      action: 'Arşivi İncele',
+        'Postman mantığında çalışan sanal kurumsal sunucu üzerinde HTTP durum kodları (200/401/404/500), Bearer JWT ve JSON gövdelerini canlı test et.',
+      action: 'API Lab’ı Aç',
+    },
+    {
+      id: 'backend-lab' as const,
+      subTab: 'sql',
+      icon: Table2,
+      tag: 'JOIN · GROUP BY · 1NF–3NF',
+      title: 'Canlı SQL & Veritabanı Atölyesi',
+      description:
+        'Kurumsal ilişkisel tablolar üzerinde JOIN, GROUP BY, CREATE INDEX ve EXPLAIN sorgu planlarını çalıştır; 1NF–3NF normalizasyonunu incele.',
+      action: 'SQL Konsolunu Aç',
     },
     {
       id: 'lessons' as const,
-      subTab: 'konular',
-      icon: BookOpen,
-      tag: `${langName} · 8 Sunucu & Sistem Dili`,
-      title: 'Backend Dilleri & Algoritmalar',
+      subTab: 'rehber',
+      icon: Code2,
+      tag: `${langName} · Operatörler & Kurallar`,
+      title: 'Kod Yazma Rehberi & 8 Dil',
       description:
-        'C#, Java, Python, PHP, SQL ve sistem dillerinde sunucu tarafı programlama temelleri, veri yapıları ve adım adım algoritma analizleri.',
-      action: 'Modüllere Geç',
+        'Hangi dilde kodun nasıl yazıldığını, operatör yazım kurallarını, anahtar kelimeleri ve adım adım “Neyi Nasıl Yazarım?” kod reçetelerini öğren.',
+      action: 'Kod Yazmayı Öğren',
     },
     {
-      id: 'apps' as const,
-      subTab: undefined,
-      icon: Wrench,
-      tag: 'DBMS · ORM · DevOps · AI',
-      title: 'Veri Tabanları, Altyapı & Araçlar',
+      id: 'backend-lab' as const,
+      subTab: 'interview',
+      icon: Briefcase,
+      tag: 'SOLID · Redis · ACID · Saga',
+      title: 'Mülakat & Sistem Tasarımı',
       description:
-        'MS SQL, PostgreSQL, Redis, MongoDB, Docker, .NET ekosistemi ve güncel yapay zeka geliştirme araçlarının karşılaştırmalı teknik kataloğu.',
-      action: 'Altyapıyı İncele',
+        'Kurumsal backend teknik mülakat soruları, kendini test etme modu ve yüksek trafikli e-ticaret/FinTech sistem tasarımı vaka çalışmaları.',
+      action: 'Mülakata Hazırlan',
+    },
+    {
+      id: 'backend-lab' as const,
+      subTab: 'toolbox',
+      icon: KeyRound,
+      tag: 'JWT · JSON · Regex · SHA-256',
+      title: 'Backend Geliştirici Araç Kutusu',
+      description:
+        'JWT token çözücü ve üretici, JSON doğrulayıcı/biçimlendirici, Regex test laboratuvarı, Base64/SHA-256 ve HTTP durum kodları rehberi.',
+      action: 'Araç Kutusunu Aç',
+    },
+    {
+      id: 'backend-lab' as const,
+      subTab: 'career',
+      icon: Award,
+      tag: 'Junior → Mid → Senior · PDF',
+      title: 'Backend Kariyer Haritası & Rapor',
+      description:
+        'C#/.NET, SQL, PHP/Node/Java, güvenlik ve Docker/CI-CD hedeflerini işaretleyip ilerlemeni kurumsal PDF yetkinlik raporu olarak dışa aktar.',
+      action: 'Kariyer Haritasını Aç',
+    },
+    {
+      id: 'knowledge' as const,
+      subTab: undefined,
+      icon: Database,
+      tag: '10 Teknik Doküman · Firestore',
+      title: 'Backend Bilgi Bankası',
+      description:
+        'Tüm VTYS/SQL, PHP/PDO, C#/.NET, programlama temelleri, bulut dağıtım ve güvenlik dokümanları bulut veritabanında eksiksiz saklanır.',
+      action: 'Bilgi Bankasını Aç',
     },
     {
       id: 'cyber' as const,
@@ -65,34 +107,14 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
       action: 'Güvenlik Modüllerini Aç',
     },
     {
-      id: 'engineering' as const,
-      subTab: undefined,
-      icon: GraduationCap,
-      tag: '13 Bölüm · 104 Alıştırma',
-      title: 'Sistem Mimarisi & Yazılım Süreçleri',
-      description:
-        'Katmanlı mimari, SOLID prensipleri, mikroservis tasarımı, test stratejileri ve ölçeklenebilir dağıtık sistemlerin kurumsal temelleri.',
-      action: 'Mimariye Geç',
-    },
-    {
       id: 'practice' as const,
       subTab: 'pratik',
-      icon: Bug,
-      tag: 'Monaco Editör & Hata Avı',
-      title: 'Kod Editörü, Pratik & Hata Ayıklama',
+      icon: Terminal,
+      tag: 'Kod Editörü & Hata Avı',
+      title: 'Kodlama Pratikleri & Hata Avı',
       description:
-        'Tarayıcı içi kod editöründe çözümlerini test et, üretim ortamı hata vakalarını yakala ve sunucu tarafı pratiklerini tamamla.',
+        'Tarayıcı içi Monaco kod editöründe 8 dilde çözümlerini test et, üretim ortamı hata vakalarını yakala ve pratik ilerlemeni bulutta sakla.',
       action: 'Pratiğe Başla',
-    },
-    {
-      id: 'tools' as const,
-      subTab: 'donusum',
-      icon: SlidersHorizontal,
-      tag: 'Simülatör, Kıyaslama & Notlar',
-      title: 'Geliştirici Araçları & Teknik Notlar',
-      description:
-        'Tür dönüşümü simülatörü, yan yana dil karşılaştırma, backend kariyer yol haritası ve kişisel bulut senkronizasyonlu teknik not defteri.',
-      action: 'Araçları Aç',
     },
   ];
 
@@ -100,15 +122,15 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
     <section className="py-14 lg:py-20 bg-white">
       <div className="max-w-[1200px] mx-auto px-6 space-y-8">
         <div className="max-w-2xl space-y-2">
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#9D174D]">
-            Çalışma Modülleri
+          <span className="font-mono text-xs text-[#9D174D]">
+            Kurumsal Çalışma Modülleri
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1622]">
             Backend gelişimini tek panelden yönet.
           </h2>
           <p className="text-sm sm:text-base text-[#5A4B5E] leading-relaxed">
-            Veri tabanı tasarımından API güvenliğine, sistem mimarisinden canlı kod pratiğine kadar
-            her alan kendi sade ve odaklı ekranında açılır.
+            Canlı REST API ve SQL laboratuvarlarından pratik kod yazma rehberine, mülakat
+            hazırlığından bulut senkronizasyonlu bilgi bankasına kadar tüm modüller tek çatı altında.
           </p>
         </div>
 
