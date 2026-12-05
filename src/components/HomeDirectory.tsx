@@ -28,70 +28,70 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
       id: 'knowledge' as const,
       subTab: undefined,
       icon: Database,
-      tag: '10 Konu Paketi · Bulut Destekli',
-      title: 'Mühendislik Bilgi Bankası',
+      tag: '10 Teknik Doküman · Bulut Arşivi',
+      title: 'Backend Bilgi Bankası',
       description:
-        'Programlama temelleri, SQL/VTYS, PHP, C#/.NET, bulut/Git dağıtım rehberleri, güncel yapay zeka araçları, siber güvenlik ve hukuk notları tek veritabanında.',
-      action: 'Bilgi Bankasını Aç',
+        'API mimarisi, SQL/VTYS, PHP/PDO, C#/.NET (EF Core, Serilog, GlobalExceptionHandler), bulut dağıtım ve kurumsal güvenlik rehberleri tek arşivde.',
+      action: 'Arşivi İncele',
     },
     {
       id: 'lessons' as const,
       subTab: 'konular',
       icon: BookOpen,
-      tag: `${langName} · 8 Dil`,
-      title: 'Diller, Konular & Algoritmalar',
+      tag: `${langName} · 8 Sunucu & Sistem Dili`,
+      title: 'Backend Dilleri & Algoritmalar',
       description:
-        'Seçtiğin programlama dilinde temel kavramları, detaylı konu anlatımlarını ve adım adım algoritma simülasyonlarını tek ekranda çalış.',
-      action: 'Derslere Geç',
+        'C#, Java, Python, PHP, SQL ve sistem dillerinde sunucu tarafı programlama temelleri, veri yapıları ve adım adım algoritma analizleri.',
+      action: 'Modüllere Geç',
     },
     {
       id: 'apps' as const,
       subTab: undefined,
       icon: Wrench,
-      tag: 'DBMS · Yapay Zeka (2026) · .NET',
-      title: 'Uygulamalar, Kütüphaneler & Yapay Zeka',
+      tag: 'DBMS · ORM · DevOps · AI',
+      title: 'Veri Tabanları, Altyapı & Araçlar',
       description:
-        'Veritabanları (DBMS), web/ML kütüphaneleri, Windows/Linux desteği, 2026 yapay zeka modelleri, IDE araçları ve C# (.NET) / MS SQL rehberi.',
-      action: 'Kataloğu İncele',
+        'MS SQL, PostgreSQL, Redis, MongoDB, Docker, .NET ekosistemi ve güncel yapay zeka geliştirme araçlarının karşılaştırmalı teknik kataloğu.',
+      action: 'Altyapıyı İncele',
     },
     {
       id: 'cyber' as const,
       subTab: undefined,
       icon: ShieldCheck,
-      tag: '27 Modül · 3 Program',
-      title: 'Siber Güvenlik Altyapı Akademisi',
+      tag: '27 Modül · Kurumsal Güvenlik',
+      title: 'Uygulama & Sistem Güvenliği',
       description:
-        'Siber güvenlik temelleri (10 ünite), 7545/NIS2 siber hukuku, kurumsal savunma stratejisi, FinTech güvenliği ve sıfırdan teknik altyapı.',
-      action: 'Akademiyi Aç',
+        'OWASP API/web güvenliği, kimlik doğrulama, kriptografi, 7545/NIS2 mevzuat uyumluluğu, FinTech güvenliği ve kurumsal savunma mimarisi.',
+      action: 'Güvenlik Modüllerini Aç',
     },
     {
       id: 'engineering' as const,
       subTab: undefined,
       icon: GraduationCap,
       tag: '13 Bölüm · 104 Alıştırma',
-      title: 'Yazılım Mühendisliği Akademisi',
+      title: 'Sistem Mimarisi & Yazılım Süreçleri',
       description:
-        'Gereksinim analizinden yazılım mimarisine, test stratejilerinden dağıtık sistemlere kadar üniversite düzeyinde mühendislik temelleri.',
-      action: 'Bölümleri İncele',
+        'Katmanlı mimari, SOLID prensipleri, mikroservis tasarımı, test stratejileri ve ölçeklenebilir dağıtık sistemlerin kurumsal temelleri.',
+      action: 'Mimariye Geç',
     },
     {
       id: 'practice' as const,
       subTab: 'pratik',
       icon: Bug,
       tag: 'Monaco Editör & Hata Avı',
-      title: 'Pratik, Kod Çalıştırma & Hata Avı',
+      title: 'Kod Editörü, Pratik & Hata Ayıklama',
       description:
-        'Monaco kod çalıştırma penceresinde tarayıcıda kodunu test et, Hata Avı vakalarında hatalı satırları yakala ve dil pratiklerini çöz.',
-      action: 'Atölyeye Gir',
+        'Tarayıcı içi kod editöründe çözümlerini test et, üretim ortamı hata vakalarını yakala ve sunucu tarafı pratiklerini tamamla.',
+      action: 'Pratiğe Başla',
     },
     {
       id: 'tools' as const,
       subTab: 'donusum',
       icon: SlidersHorizontal,
       tag: 'Simülatör, Kıyaslama & Notlar',
-      title: 'Tür Dönüşümü, Karşılaştırma & Notlarım',
+      title: 'Geliştirici Araçları & Teknik Notlar',
       description:
-        'Canlı tür dönüşümü simülatörü, yan yana dil karşılaştırma, mini kod test alanı, ustalık yol haritası ve kişisel not defteri.',
+        'Tür dönüşümü simülatörü, yan yana dil karşılaştırma, backend kariyer yol haritası ve kişisel bulut senkronizasyonlu teknik not defteri.',
       action: 'Araçları Aç',
     },
   ];
@@ -101,14 +101,14 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
       <div className="max-w-[1200px] mx-auto px-6 space-y-8">
         <div className="max-w-2xl space-y-2">
           <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#9D174D]">
-            Çalışma Alanları
+            Çalışma Modülleri
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1622]">
-            Bugün neye odaklanmak istersin?
+            Backend gelişimini tek panelden yönet.
           </h2>
           <p className="text-sm sm:text-base text-[#5A4B5E] leading-relaxed">
-            Her alan kendi sade sayfasında açılır; dikkat dağılmadan, karmaşa yaşamadan yalnızca
-            seçtiğin konuya odaklanabilirsin.
+            Veri tabanı tasarımından API güvenliğine, sistem mimarisinden canlı kod pratiğine kadar
+            her alan kendi sade ve odaklı ekranında açılır.
           </p>
         </div>
 

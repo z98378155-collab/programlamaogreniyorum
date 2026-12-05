@@ -306,15 +306,15 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
           <div className="space-y-3 max-w-2xl">
             <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#9D174D] inline-flex items-center gap-1.5">
               <Database className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Bilgi Bankası · {entries.length} Konu Paketi</span>
+              <span>Backend Bilgi Bankası · {entries.length} Teknik Doküman</span>
             </span>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F1622] leading-[1.15]">
-              Kapsamlı Mühendislik Bilgi Bankası
+              Kurumsal Backend Bilgi Bankası
             </h1>
             <p className="text-sm sm:text-base text-[#5A4B5E] leading-relaxed">
-              Programlama temelleri, veri tabanları (SQL/DBMS), PHP, C#/.NET, bulut ve Git/yayına
-              alma rehberleri, güncel yapay zeka araçları ile siber güvenlik ve hukuk notları tek
-              sade, aranabilir çalışma alanında.
+              API mimarisi, veri tabanı yönetim sistemleri (SQL/DBMS), C#/.NET, PHP, bulut/Git
+              dağıtım süreçleri, yapay zeka geliştirme araçları ve uygulama güvenliği standartları
+              tek aranabilir arşivde.
             </p>
           </div>
 

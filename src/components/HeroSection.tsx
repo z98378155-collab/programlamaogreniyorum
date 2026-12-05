@@ -67,19 +67,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Left Editorial Column */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-8">
             <div className="space-y-4">
-              <p className="text-xs font-semibold tracking-[0.04em] text-[#9D174D]">
-                Mühendislik Çalışma Stüdyosu
+              <p className="text-xs font-semibold tracking-[0.06em] text-[#9D174D]">
+                Kurumsal Backend Geliştirme Platformu
               </p>
 
               <h1 className="font-display text-4xl sm:text-[2.85rem] font-medium tracking-[-0.02em] text-[#231926] leading-[1.15] [text-wrap:balance] max-w-xl">
-                Kodun mantığını{' '}
-                <span className="italic font-normal text-[#9D174D]">sade ve net</span> bir akışla
-                keşfet.
+                Ölçeklenebilir backend sistemlerini{' '}
+                <span className="italic font-normal text-[#9D174D]">kurumsal standartlarda</span>{' '}
+                geliştir.
               </h1>
 
-              <p className="text-[15px] sm:text-base text-[#5A4B5E] leading-[1.68] max-w-[54ch]">
-                Sekiz programlama dilinde konu anlatımları, canlı algoritma adımları ve pratik
-                alıştırmalarla sağlam bir temel kur.
+              <p className="text-[15px] sm:text-base text-[#5A4B5E] leading-[1.68] max-w-[56ch]">
+                API mimarisi, veri tabanı tasarımı, sunucu tarafı diller ve uygulama güvenliğinde
+                profesyonel yetkinlik kazanmak için yapılandırılmış çalışma ortamı.
               </p>
             </div>
 
@@ -87,7 +87,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div id="diller" className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-[#6B5A70]">
-                  Çalışmak istediğin dili seç:
+                  Çalışmak istediğin backend dilini seç:
                 </span>
                 <span className="text-xs text-[#6B5A70]">
                   {current.paradigm} · {current.typingSystem}
@@ -168,7 +168,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <div className="w-full h-full min-h-[210px] engineering-blueprint-surface flex flex-col items-center justify-center p-6 text-center">
                     <Compass className="w-10 h-10 text-[#9D174D] mb-2" aria-hidden="true" />
                     <span className="font-display text-lg font-medium text-[#231926]">
-                      Mühendislik Çalışma Masası
+                      Backend Çalışma Ortamı
                     </span>
                   </div>
                 )}
@@ -177,7 +177,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="p-5 bg-white/80 backdrop-blur-md border-t border-[#E6D7E1]/80 space-y-1.5">
                 <div className="flex items-baseline justify-between gap-4">
                   <h2 className="font-display text-lg font-medium text-[#231926]">
-                    {current.name} Mühendislik Özeti
+                    {current.name} · Teknik Profil
                   </h2>
                   <span className="text-xs font-mono text-[#9D174D] whitespace-nowrap shrink-0">
                     Seçili Dil
@@ -227,7 +227,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </span>
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#231926]">Kişisel Çalışma Masası</p>
+              <p className="text-xs font-semibold text-[#231926]">Gelişim Özeti</p>
               <p className="text-xs text-[#6B5A70] mt-0.5 flex items-center gap-1">
                 <Star className="w-3 h-3 text-[#9D174D]" aria-hidden="true" />
                 <span>{starredCount} Yıldızlı Başlık</span>

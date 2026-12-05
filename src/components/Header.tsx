@@ -15,9 +15,9 @@ export const WORKSPACE_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
   { id: 'home', label: 'Ana Sayfa' },
   { id: 'knowledge', label: 'Bilgi Bankası' },
   { id: 'lessons', label: 'Diller' },
-  { id: 'apps', label: 'Uygulamalar' },
-  { id: 'cyber', label: 'Siber Güvenlik' },
-  { id: 'engineering', label: 'Yazılım Müh.' },
+  { id: 'apps', label: 'Altyapı' },
+  { id: 'cyber', label: 'Güvenlik' },
+  { id: 'engineering', label: 'Mimari' },
   { id: 'practice', label: 'Pratik' },
   { id: 'tools', label: 'Araçlar' },
 ];

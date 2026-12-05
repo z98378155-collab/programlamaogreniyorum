@@ -172,7 +172,7 @@ export default function App() {
   const [practiceSubTab, setPracticeSubTab] = useState<PracticeSubTab>('bughunt');
   const [toolsSubTab, setToolsSubTab] = useState<ToolsSubTab>('donusum');
 
-  const [activeLanguage, setActiveLanguage] = useState<LanguageId>('c');
+  const [activeLanguage, setActiveLanguage] = useState<LanguageId>('csharp');
   const [progress, setProgress] = useState<Record<string, PracticeRecord>>(() =>
     loadLocalProgress()
   );
