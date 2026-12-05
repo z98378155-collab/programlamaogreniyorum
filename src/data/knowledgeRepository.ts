@@ -590,7 +590,7 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       category: 'dbms-ai',
       sourceType: 'catalog',
       sourceTitle: 'Veri Tabanları (DBMS), Kütüphaneler, IDE & DevOps Tam Kataloğu',
-      sourceRef: 'MS SQL, PostgreSQL, MySQL, SQLite, MongoDB, Redis, Oracle · .NET, React, Python, Docker, VS Code',
+      sourceRef: '',
       title: 'Veri Tabanları (DBMS), Programlama Kütüphaneleri, IDE ve DevOps Araçları',
       summary:
         'Tüm veri tabanı yönetim sistemleri (DBMS), web/mobil/veri bilimi/ML kütüphaneleri, IDE editörleri ve DevOps araçlarının ne işe yaradığı, hangi dil/mimari tabanlı olduğu, Windows/Linux/macOS desteği ve nasıl kullanıldığı.',
@@ -606,7 +606,7 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       category: 'dbms-ai',
       sourceType: 'catalog',
       sourceTitle: '2026 Güncel Yapay Zeka Modelleri & Kodlama Ajanları',
-      sourceRef: 'OpenAI GPT-6.2, Claude 5.5, Gemini 4, DeepSeek V4, Llama 4, Grok 4.7, Cursor, Ollama',
+      sourceRef: '',
       title: '2026 Güncel Yapay Zeka Modelleri (LLM) ve Yazılım Ajanları',
       summary:
         '2026 sonu itibarıyla en güncel büyük dil modelleri (son sürümleri ve amaçları) ile Cursor, Claude Code, GitHub Copilot, OpenAI Codex CLI, Ollama ve v0/Lovable/Replit kullanım rehberi.',
@@ -692,9 +692,9 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceType: 'curriculum',
       sourceTitle: 'Temel Siber Güvenlik',
       sourceRef: '',
-      title: 'Siber Güvenlik Temelleri — 10 Öğrenme Birimi Tam Rehberi',
+      title: 'Siber Güvenlik Temelleri — Kapsamlı Rehber',
       summary:
-        'Bilgi güvenliği ilkeleri, OSINT, ISO 27001, ağ ve kablosuz güvenlik, kriptografi, web uygulama güvenliği (OWASP) ve savunma komutlarının 10 ünitelik kapsamlı özeti.',
+        'Bilgi güvenliği ilkeleri, OSINT, ISO 27001, ağ ve kablosuz güvenlik, kriptografi, web uygulama güvenliği (OWASP) ve savunma komutlarının kapsamlı özeti.',
       content: buildMebCyberContent(),
       tags: ['Siber Güvenlik', 'OSINT', 'ISO 27001', 'Ağ Güvenliği', 'Kriptografi', 'OWASP'],
       starred: false,

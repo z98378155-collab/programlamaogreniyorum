@@ -212,7 +212,7 @@ export const CheatSheetModal: React.FC<CheatSheetModalProps> = ({
           <div className="pb-4 border-b border-[#EFE5EC] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-[#9D174D]">
-                KodAtölyesi · Tek Sayfalık Mühendislik Referansı
+                KodAtölyesi · Tek Sayfalık Dil Özeti
               </p>
               <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#231926] mt-1">
                 {profile.name} Sözdizimi ve Tür Dönüşümü Özeti

@@ -465,7 +465,7 @@ export const CYBER_SECURITY_MODULES: CyberModule[] = [
         body: 'Savunma ve log analizi seviyorsan SOC Analisti / Blue Team; yazılım mimarisi ve kod inceleme seviyorsan AppSec (Uygulama Güvenliği); ağ ve sistem testi seviyorsan Etik Sızma Testi (Pentest); bulut altyapısı seviyorsan Cloud Security alanına yönelebilirsin.',
       },
     ],
-    terminalTitle: 'Üniversite Öncesi ve 1. Sınıf İçin Dengeli Haftalık Çalışma Ritmi',
+    terminalTitle: 'Backend ve Güvenlik Geliştiricisi İçin Haftalık Çalışma Ritmi',
     terminalLines: [
       'Pazartesi - Salı    : Ağ Temelleri (IP, DNS, HTTP) + Wireshark gözlemi',
       'Çarşamba - Perşembe : Linux Terminal pratiği + Python ile küçük otomasyon',

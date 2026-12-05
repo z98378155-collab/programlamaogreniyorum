@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Fraunces", Georgia, serif;
@@ -11,13 +12,14 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color: #231926;
-    background-color: #FAF7F9;
+    background-color: #FCF9FB;
     overflow-x: clip;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   body {
     overflow-x: clip;
+    background-color: #FCF9FB;
   }
 
   h1, h2, h3, .font-display {
@@ -29,63 +31,72 @@
   }
 }
 
-/* Subtle rose-tinted architectural drafting grid for engineering background */
+/* Calm, eye-friendly ambient canvas (zero busy grid lines) */
 .engineering-grid-bg {
-  background-color: #FAF7F9;
-  background-image:
-    linear-gradient(to right, rgba(157, 23, 77, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(157, 23, 77, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-color: #FCF9FB;
+  background-image: radial-gradient(
+    ellipse 70% 50% at 85% 0%,
+    rgba(157, 23, 77, 0.035) 0%,
+    transparent 70%
+  );
 }
 
 .engineering-blueprint-surface {
-  background-image:
-    radial-gradient(circle at 100% 0%, rgba(190, 24, 93, 0.05) 0%, transparent 45%),
-    linear-gradient(to right, rgba(157, 23, 77, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(157, 23, 77, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-color: #FCF9FB;
+  background-image: radial-gradient(
+    circle at 90% 10%,
+    rgba(157, 23, 77, 0.04) 0%,
+    transparent 55%
+  );
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== EDITORIAL NIGHT MODE (OBSIDIAN & BURGUNDY/GOLD) ==================== */
+/* ==================== CALM NIGHT MODE (SOFT CHARCOAL-PLUM) ==================== */
 html.dark {
   color-scheme: dark;
-  color: #F3ECF1;
-  background-color: #120F15;
+  color: #F2ECF0;
+  background-color: #141118;
 }
 
 html.dark body {
-  background-color: #120F15;
-  color: #F3ECF1;
+  background-color: #141118;
+  color: #F2ECF0;
 }
 
 html.dark .engineering-grid-bg {
-  background-color: #120F15;
-  background-image:
-    linear-gradient(to right, rgba(244, 114, 182, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 114, 182, 0.045) 1px, transparent 1px);
+  background-color: #141118;
+  background-image: radial-gradient(
+    ellipse 70% 50% at 85% 0%,
+    rgba(244, 114, 182, 0.055) 0%,
+    transparent 70%
+  );
 }
 
 html.dark .engineering-blueprint-surface {
-  background-color: #17131C;
-  background-image:
-    radial-gradient(circle at 100% 0%, rgba(190, 24, 93, 0.14) 0%, transparent 48%),
-    linear-gradient(to right, rgba(244, 114, 182, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 114, 182, 0.04) 1px, transparent 1px);
+  background-color: #18141E;
+  background-image: radial-gradient(
+    circle at 90% 10%,
+    rgba(244, 114, 182, 0.07) 0%,
+    transparent 55%
+  );
 }
 
 /* Harmonized dark surface remapping */
+html.dark .bg-\[\#FCF9FB\],
+html.dark .bg-\[\#FCF9FB\]\/95,
+html.dark .bg-\[\#FCF9FB\]\/90,
 html.dark .bg-\[\#FAF7F9\],
 html.dark .bg-\[\#FAF7F9\]\/95,
 html.dark .bg-\[\#FAF7F9\]\/90,
 html.dark .bg-\[\#FAF7F9\]\/85,
 html.dark .bg-\[\#FAF7F9\]\/80,
 html.dark .bg-\[\#FAF7F9\]\/75,
-html.dark .bg-\[\#FAF7F9\]\/70 {
-  background-color: rgba(22, 18, 27, 0.92) !important;
+html.dark .bg-\[\#FAF7F9\]\/70,
+html.dark .bg-\[\#FAF7F9\]\/60 {
+  background-color: #16131B !important;
 }
 
 html.dark .bg-white,
@@ -97,32 +108,28 @@ html.dark .bg-white\/75,
 html.dark .bg-white\/70,
 html.dark .bg-white\/65,
 html.dark .bg-white\/60 {
-  background-color: rgba(29, 24, 35, 0.92) !important;
+  background-color: #1D1924 !important;
 }
 
 html.dark .bg-\[\#FDF2F8\],
 html.dark .bg-\[\#FDF2F8\]\/95,
 html.dark .bg-\[\#FDF2F8\]\/90,
+html.dark .bg-\[\#FDF2F8\]\/80,
 html.dark .bg-\[\#FDF2F8\]\/75,
 html.dark .bg-\[\#FDF2F8\]\/65,
-html.dark .bg-\[\#FDF2F8\]\/60 {
+html.dark .bg-\[\#FDF2F8\]\/60,
+html.dark .bg-\[\#F7EDF2\] {
   background-color: rgba(157, 23, 77, 0.16) !important;
 }
 
 html.dark .bg-\[\#F3ECF1\],
+html.dark .bg-\[\#F4EEF2\],
 html.dark .bg-\[\#EFE6EC\],
 html.dark .bg-\[\#EFE5EC\],
+html.dark .bg-\[\#EFE7EC\],
 html.dark .bg-\[\#F5F0F4\],
 html.dark .bg-\[\#F5EDF2\] {
-  background-color: #241D2C !important;
-}
-
-html.dark .bg-\[\#FAF7F9\]\/60 {
-  background-color: rgba(22, 18, 27, 0.86) !important;
-}
-
-html.dark .bg-\[\#FDF2F8\]\/80 {
-  background-color: rgba(157, 23, 77, 0.16) !important;
+  background-color: #241E2C !important;
 }
 
 html.dark .bg-\[\#FFF1F2\] {
@@ -140,13 +147,13 @@ html.dark .bg-\[\#FFFBEB\] {
 }
 
 html.dark .from-\[\#FAF7F9\]\/92 {
-  --tw-gradient-from: rgba(18, 15, 21, 0.96) !important;
+  --tw-gradient-from: rgba(20, 17, 24, 0.96) !important;
 }
 html.dark .via-\[\#FAF7F9\]\/78 {
-  --tw-gradient-via: rgba(18, 15, 21, 0.84) !important;
+  --tw-gradient-via: rgba(20, 17, 24, 0.84) !important;
 }
 html.dark .to-\[\#FAF7F9\]\/25 {
-  --tw-gradient-to: rgba(18, 15, 21, 0.48) !important;
+  --tw-gradient-to: rgba(20, 17, 24, 0.48) !important;
 }
 
 /* Dark Borders */
@@ -157,18 +164,22 @@ html.dark .border-\[\#E6D7E1\]\/85,
 html.dark .border-\[\#E6D7E1\]\/80,
 html.dark .border-\[\#EFE6EC\],
 html.dark .border-\[\#EFE5EC\],
+html.dark .border-\[\#EFE7EC\],
 html.dark .border-\[\#DDD0D9\] {
-  border-color: #30263A !important;
+  border-color: #2D2537 !important;
 }
 
 html.dark .divide-\[\#EFE6EC\] > :not(:last-child),
-html.dark .divide-\[\#EFE5EC\] > :not(:last-child) {
-  border-color: #2A2133 !important;
+html.dark .divide-\[\#EFE5EC\] > :not(:last-child),
+html.dark .divide-\[\#EFE7EC\] > :not(:last-child),
+html.dark .divide-\[\#E6D7E1\] > :not(:last-child) {
+  border-color: #2A2233 !important;
 }
 
 html.dark .border-\[\#FECDD3\],
-html.dark .border-\[\#FBCFE8\] {
-  border-color: rgba(244, 114, 182, 0.32) !important;
+html.dark .border-\[\#FBCFE8\],
+html.dark .border-\[\#D4B8C7\] {
+  border-color: rgba(244, 114, 182, 0.3) !important;
 }
 
 html.dark .border-\[\#A7F3D0\] {
@@ -179,16 +190,12 @@ html.dark .border-\[\#FDE68A\] {
   border-color: rgba(251, 191, 36, 0.32) !important;
 }
 
-html.dark .divide-\[\#E6D7E1\] > :not(:last-child) {
-  border-color: #30263A !important;
-}
-
 /* Dark Ink Hierarchy */
 html.dark .text-\[\#1F1622\],
 html.dark .text-\[\#231926\],
 html.dark .text-\[\#2D2231\],
 html.dark .text-\[\#35283A\] {
-  color: #F4EDF2 !important;
+  color: #F2ECF0 !important;
 }
 
 html.dark .text-\[\#3B2E40\],
@@ -196,14 +203,17 @@ html.dark .text-\[\#3E3143\],
 html.dark .text-\[\#45384B\],
 html.dark .text-\[\#4A3D4F\],
 html.dark .text-\[\#5A4B5E\],
-html.dark .text-\[\#5E4E63\] {
-  color: #C7BACD !important;
+html.dark .text-\[\#5E4E63\],
+html.dark .text-\[\#5E5262\] {
+  color: #C4B8CA !important;
 }
 
 html.dark .text-\[\#6B5A70\],
+html.dark .text-\[\#6E6073\],
 html.dark .text-\[\#7A6B7D\],
-html.dark .text-\[\#7C6D80\] {
-  color: #9E8FA6 !important;
+html.dark .text-\[\#7C6D80\],
+html.dark .text-\[\#8C7A92\] {
+  color: #9A8DA3 !important;
 }
 
 html.dark .text-\[\#9D174D\],
@@ -233,16 +243,18 @@ html.dark .text-\[\#92400E\] {
 }
 
 html.dark .bg-\[\#1F1622\] {
-  background-color: #0D0B10 !important;
-  border: 1px solid #2A2133;
+  background-color: #0E0C12 !important;
+  border: 1px solid #2A2233;
 }
 
 /* Hover adjustments in dark mode */
+html.dark .hover\:bg-\[\#FCF9FB\]:hover,
 html.dark .hover\:bg-\[\#FAF7F9\]:hover,
 html.dark .hover\:bg-\[\#FAF7F9\]\/90:hover,
 html.dark .hover\:bg-\[\#FAF7F9\]\/70:hover,
-html.dark .hover\:bg-white\/80:hover {
-  background-color: rgba(45, 36, 54, 0.8) !important;
+html.dark .hover\:bg-white\/80:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: rgba(45, 36, 54, 0.72) !important;
 }
 
 /* Print Styles for One-Page Cheat Sheet & Corporate Career Report PDF Export */
@@ -420,22 +432,27 @@ html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/80,
 html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/75,
 html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/70,
 html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/65,
-html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/60 {
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/60,
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#F7EDF2\] {
   background-color: var(--accent-tint) !important;
 }
 html[data-palette]:not([data-palette="rose"]) .border-\[\#FBCFE8\],
 html[data-palette]:not([data-palette="rose"]) .border-\[\#FBCFE8\]\/75,
-html[data-palette]:not([data-palette="rose"]) .border-\[\#FBCFE8\]\/70 {
+html[data-palette]:not([data-palette="rose"]) .border-\[\#FBCFE8\]\/70,
+html[data-palette]:not([data-palette="rose"]) .border-\[\#D4B8C7\] {
   border-color: var(--accent-border) !important;
 }
 html[data-palette]:not([data-palette="rose"]):not(.dark) .bg-\[\#FAF7F9\],
+html[data-palette]:not([data-palette="rose"]):not(.dark) .bg-\[\#FCF9FB\],
 html[data-palette]:not([data-palette="rose"]):not(.dark) .engineering-grid-bg {
   background-color: var(--accent-surface) !important;
 }
 html[data-palette]:not([data-palette="rose"]) .engineering-grid-bg {
-  background-image:
-    linear-gradient(to right, var(--accent-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--accent-grid) 1px, transparent 1px) !important;
+  background-image: radial-gradient(
+    ellipse 70% 50% at 85% 0%,
+    var(--accent-grid) 0%,
+    transparent 70%
+  ) !important;
 }
 
 /* Harmonized palette accents inside Dark Mode */
@@ -448,7 +465,8 @@ html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/80,
 html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/75,
 html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/70,
 html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/65,
-html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/60 {
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/60,
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#F7EDF2\] {
   background-color: var(--accent-dark-tint) !important;
 }
 

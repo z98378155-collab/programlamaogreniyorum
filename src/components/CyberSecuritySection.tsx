@@ -30,7 +30,7 @@ const CYBER_TRACKS: {
   {
     id: 'meb11',
     label: 'Temel Siber Güvenlik Eğitimi',
-    subtitle: 'Siber Güvenlik Temelleri · 10 Öğrenme Birimi',
+    subtitle: 'Siber Güvenlik Temelleri · 10 Modül',
     modules: MEB_CYBER_11_MODULES,
   },
   {
@@ -188,39 +188,37 @@ export const CyberSecuritySection: React.FC<CyberSecuritySectionProps> = ({
   return (
     <section
       id="siber-guvenlik"
-      className="py-16 lg:py-24 border-b border-[#E8DCE4] bg-[#FAF7F9] scroll-mt-16"
+      className="py-12 lg:py-16 border-b border-[#EFE7EC] bg-[#FCF9FB] scroll-mt-16"
     >
       <div className="max-w-[1200px] mx-auto px-6 space-y-8">
         {/* Calm, Airy Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#9D174D] inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Siber Güvenlik Akademisi · {ALL_CYBER_MODULES.length} Yazılı Modül · 3 Program</span>
+          <div className="space-y-2.5 max-w-2xl">
+            <span className="text-xs font-medium text-[#9D174D] block">
+              Uygulama & Sistem Güvenliği · {ALL_CYBER_MODULES.length} Modül
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F1622] leading-[1.15]">
+            <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#1F1622] leading-[1.15]">
               Siber Güvenlik Altyapı Akademisi
             </h2>
-            <p className="text-sm sm:text-base text-[#5A4B5E] leading-relaxed">
-              Siber güvenlik temelleri (10 öğrenme birimi), Türk/AB siber güvenlik hukuku,
-              kurumsal savunma stratejileri, FinTech güvenliği ve sıfırdan teknik altyapıyı tek
-              düzenli çalışma alanında adım adım öğren.
+            <p className="text-sm sm:text-base text-[#5E5262] leading-relaxed">
+              Siber güvenlik temelleri, kurumsal mevzuat uyumluluğu, savunma stratejileri ve
+              uygulama güvenliğini sade ve adım adım öğren.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E6D7E1] flex items-center gap-4 shrink-0">
+          <div className="px-5 py-3.5 rounded-xl bg-white border border-[#EFE7EC] flex items-center gap-5 shrink-0">
             <div className="space-y-0.5">
-              <span className="text-[11px] text-[#6B5A70] block">Bu Programda</span>
-              <span className="font-display text-2xl font-semibold text-[#9D174D] tabular-nums">
+              <span className="text-[11px] text-[#6E6073] block">Bu Programda</span>
+              <span className="font-display text-xl font-semibold text-[#9D174D] tabular-nums">
                 {trackCompletedCount} / {currentModules.length}
               </span>
             </div>
-            <div className="h-8 w-px bg-[#E6D7E1]" aria-hidden="true" />
+            <div className="h-7 w-px bg-[#EFE7EC]" aria-hidden="true" />
             <div className="space-y-0.5">
-              <span className="text-[11px] text-[#6B5A70] block">
+              <span className="text-[11px] text-[#6E6073] block">
                 Toplam ({totalCompletedCount}/{ALL_CYBER_MODULES.length})
               </span>
-              <span className="font-display text-2xl font-semibold text-[#1F1622] tabular-nums">
+              <span className="font-display text-xl font-semibold text-[#1F1622] tabular-nums">
                 %{progressPct}
               </span>
             </div>
@@ -248,28 +246,27 @@ export const CyberSecuritySection: React.FC<CyberSecuritySectionProps> = ({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectTrack(track.id)}
-                className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                className={`text-left p-4 rounded-xl border transition-colors cursor-pointer flex items-start gap-3 ${
                   isActive
-                    ? 'bg-[#9D174D] text-white border-[#9D174D] shadow-[0_8px_22px_rgba(157,23,77,0.16)]'
-                    : 'bg-white text-[#1F1622] border-[#E6D7E1] hover:border-[#9D174D]'
+                    ? 'bg-white text-[#1F1622] border-[#9D174D]'
+                    : 'bg-white/70 text-[#45384B] border-[#EFE7EC] hover:border-[#D4B8C7] hover:bg-white'
                 }`}
               >
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                    isActive
-                      ? 'bg-white/15 text-white'
-                      : 'bg-[#FDF2F8] text-[#9D174D] border border-[#FBCFE8]'
+                <TrackIcon
+                  className={`w-4 h-4 mt-0.5 shrink-0 ${
+                    isActive ? 'text-[#9D174D]' : 'text-[#8C7A92]'
                   }`}
-                >
-                  <TrackIcon className="w-4 h-4" aria-hidden="true" />
-                </div>
+                  aria-hidden="true"
+                />
                 <div className="min-w-0 space-y-0.5">
-                  <span className="text-sm font-semibold block leading-snug">{track.label}</span>
                   <span
-                    className={`text-[11px] block leading-snug ${
-                      isActive ? 'text-[#FBCFE8]' : 'text-[#6B5A70]'
+                    className={`text-sm block leading-snug ${
+                      isActive ? 'font-semibold text-[#881337]' : 'font-medium text-[#1F1622]'
                     }`}
                   >
+                    {track.label}
+                  </span>
+                  <span className="text-[11px] text-[#6E6073] block leading-snug">
                     {track.subtitle}
                   </span>
                 </div>

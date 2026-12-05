@@ -299,22 +299,20 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
   };
 
   return (
-    <section className="py-14 lg:py-20 bg-[#FAF7F9]">
+    <section className="py-12 lg:py-16 bg-[#FCF9FB]">
       <div className="max-w-[1200px] mx-auto px-6 space-y-8">
         {/* Clean Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#9D174D] inline-flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Backend Bilgi Bankası · {entries.length} Teknik Doküman</span>
+          <div className="space-y-2.5 max-w-2xl">
+            <span className="text-xs font-medium text-[#9D174D] block">
+              Bilgi Bankası · {entries.length} Doküman
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F1622] leading-[1.15]">
-              Kurumsal Backend Bilgi Bankası
+            <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#1F1622] leading-[1.15]">
+              Backend Bilgi Bankası
             </h1>
-            <p className="text-sm sm:text-base text-[#5A4B5E] leading-relaxed">
-              API mimarisi, veri tabanı yönetim sistemleri (SQL/DBMS), C#/.NET, PHP, bulut/Git
-              dağıtım süreçleri, yapay zeka geliştirme araçları ve uygulama güvenliği standartları
-              tek aranabilir arşivde.
+            <p className="text-sm sm:text-base text-[#5E5262] leading-relaxed">
+              API mimarisi, veri tabanı yönetimi, C#/.NET, PHP, bulut/Git dağıtımı ve uygulama
+              güvenliği notları tek düzenli arşivde.
             </p>
           </div>
 
@@ -322,10 +320,10 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
             <button
               type="button"
               onClick={openNewEditor}
-              className="inline-flex items-center gap-1.5 px-3.5 h-10 rounded-xl bg-white border border-[#E6D7E1] text-xs font-medium text-[#1F1622] hover:border-[#9D174D] hover:text-[#9D174D] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg bg-white border border-[#EFE7EC] text-xs font-medium text-[#1F1622] hover:border-[#D4B8C7] hover:text-[#881337] transition-colors cursor-pointer"
             >
-              <FolderPlus className="w-4 h-4 text-[#9D174D]" aria-hidden="true" />
-              <span>Yeni Bilgi Kaydı Ekle</span>
+              <FolderPlus className="w-3.5 h-3.5 text-[#9D174D]" aria-hidden="true" />
+              <span>Yeni Kayıt</span>
             </button>
 
             {isSignedIn ? (
@@ -333,25 +331,25 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                 type="button"
                 onClick={onSyncCorpus}
                 disabled={syncingCorpus}
-                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-[#9D174D] text-white text-xs font-medium hover:bg-[#831843] transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-4 h-9 rounded-lg bg-[#9D174D] text-white text-xs font-medium hover:bg-[#831843] transition-colors cursor-pointer disabled:opacity-60"
               >
-                <CloudUpload className="w-4 h-4" aria-hidden="true" />
+                <CloudUpload className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {syncingCorpus
-                    ? 'Veritabanına Kaydediliyor...'
+                    ? 'Kaydediliyor...'
                     : syncedCount === entries.length
-                    ? `Veritabanını Güncelle (${syncedCount}/${entries.length})`
-                    : `Tümünü Veritabanına Kaydet (${syncedCount}/${entries.length})`}
+                    ? `Bulutu Güncelle (${syncedCount}/${entries.length})`
+                    : `Buluta Kaydet (${syncedCount}/${entries.length})`}
                 </span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onSignIn}
-                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-[#9D174D] text-white text-xs font-medium hover:bg-[#831843] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 h-9 rounded-lg bg-[#9D174D] text-white text-xs font-medium hover:bg-[#831843] transition-colors cursor-pointer"
               >
-                <Cloud className="w-4 h-4" aria-hidden="true" />
-                <span>Google ile Giriş Yap & Veritabanına Aktar</span>
+                <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Giriş Yap & Kaydet</span>
               </button>
             )}
           </div>
@@ -462,18 +460,18 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
         )}
 
         {/* Search & Topic Filter Bar */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E6D7E1] space-y-3.5">
+        <div className="p-4 rounded-xl bg-white border border-[#EFE7EC] space-y-3">
           <div className="relative">
             <Search
-              className="w-4 h-4 text-[#9D174D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#8C7A92] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tüm konularda ara (örn: PDO, Vercel, 7545, GlobalExceptionHandler, git push, Redis, algoritma)..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1] text-sm text-[#1F1622] placeholder:text-[#7B6980] focus:outline-none focus:border-[#9D174D]"
+              placeholder="Konularda ara (örn: PDO, SQL, Redis, GlobalExceptionHandler, git)..."
+              className="w-full pl-10 pr-4 py-2 rounded-lg bg-[#FCF9FB] border border-[#EFE7EC] text-sm text-[#1F1622] placeholder:text-[#8C7A92] focus:outline-none focus:border-[#9D174D]"
             />
           </div>
 
@@ -487,8 +485,8 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                   onClick={() => setFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#9D174D] text-white'
-                      : 'bg-[#FAF7F9] text-[#5A4B5E] border border-[#E6D7E1] hover:border-[#9D174D] hover:text-[#1F1622]'
+                      ? 'bg-[#F7EDF2] text-[#881337] font-semibold'
+                      : 'text-[#5E5262] hover:bg-[#FCF9FB] hover:text-[#1F1622]'
                   }`}
                 >
                   {tab.label}
@@ -501,11 +499,11 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
         {/* 2-Column Editorial Knowledge Vault */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           {/* Left Sticky Index */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-2.5 max-h-[780px] overflow-y-auto pr-1">
+          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-2 max-h-[780px] overflow-y-auto pr-1">
             {filteredEntries.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-white border border-[#E6D7E1] text-center space-y-2">
+              <div className="p-6 rounded-xl bg-white border border-[#EFE7EC] text-center space-y-2">
                 <p className="text-sm font-medium text-[#1F1622]">Eşleşen kayıt bulunamadı</p>
-                <p className="text-xs text-[#6B5A70]">
+                <p className="text-xs text-[#6E6073]">
                   Arama kelimesini değiştirebilir veya filtreyi “Tümü” yapabilirsin.
                 </p>
               </div>
@@ -513,40 +511,28 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
               filteredEntries.map((entry) => {
                 const isActive = activeEntry?.id === entry.id;
                 const Icon = getCategoryIcon(entry.category);
-                const inCloud = cloudSyncedIds.has(entry.id);
                 return (
                   <button
                     key={entry.id}
                     type="button"
                     onClick={() => setSelectedId(entry.id)}
-                    className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer space-y-2 ${
+                    className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer space-y-1.5 ${
                       isActive
-                        ? 'bg-[#FDF2F8] border-[#9D174D] shadow-[0_6px_18px_rgba(157,23,77,0.08)]'
-                        : 'bg-white border-[#E6D7E1] hover:border-[#9D174D]/50'
+                        ? 'bg-white border-[#9D174D]'
+                        : 'bg-white/70 border-[#EFE7EC] hover:border-[#D4B8C7] hover:bg-white'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#9D174D]">
-                        <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#9D174D]">
+                        <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span>{KNOWLEDGE_CATEGORY_LABELS[entry.category]}</span>
                       </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {inCloud && (
-                          <span
-                            title="Veritabanında kayıtlı"
-                            className="inline-flex items-center gap-1 text-[10px] font-mono text-[#047857]"
-                          >
-                            <Cloud className="w-3 h-3" aria-hidden="true" />
-                            <span>DB</span>
-                          </span>
-                        )}
-                        {entry.starred && (
-                          <Star
-                            className="w-3.5 h-3.5 text-[#9D174D] fill-[#9D174D]"
-                            aria-label="Yıldızlı"
-                          />
-                        )}
-                      </div>
+                      {entry.starred && (
+                        <Star
+                          className="w-3.5 h-3.5 text-[#9D174D] fill-[#9D174D] shrink-0"
+                          aria-label="Yıldızlı"
+                        />
+                      )}
                     </div>
 
                     <h3
@@ -559,7 +545,7 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                       {entry.title}
                     </h3>
 
-                    <p className="text-xs text-[#6B5A70] line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#6E6073] line-clamp-2 leading-relaxed">
                       {entry.summary}
                     </p>
                   </button>
@@ -570,7 +556,7 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
 
           {/* Right Spacious Document Reader */}
           {activeEntry && (
-            <article className="lg:col-span-8 rounded-2xl bg-white border border-[#E6D7E1] p-6 sm:p-8 space-y-6">
+            <article className="lg:col-span-8 rounded-xl bg-white border border-[#EFE7EC] p-6 sm:p-8 space-y-6">
               {/* Top Metadata & Actions */}
               <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#EFE5EC]">
                 <div className="space-y-1.5 max-w-xl">
@@ -656,26 +642,19 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
               </div>
 
               {/* Clean Summary Callout (no source attribution clutter) */}
-              <div className="p-4 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
+              <div className="p-4 rounded-xl bg-[#FCF9FB] border border-[#EFE7EC]">
                 <p className="text-xs sm:text-sm text-[#2D2231] leading-relaxed">
                   {activeEntry.summary}
                 </p>
               </div>
 
-              {/* Structured Complete Reference Content */}
+              {/* Structured Complete Content */}
               <div className="pt-1">{renderStructuredContent(activeEntry.content)}</div>
 
-              {/* Clean Topic Tags Footer */}
+              {/* Quiet Unboxed Metadata Footer */}
               {activeEntry.tags.length > 0 && (
-                <div className="pt-5 border-t border-[#EFE5EC] flex flex-wrap items-center gap-2">
-                  {activeEntry.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[11px] text-[#5A4B5E]"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
+                <div className="pt-5 border-t border-[#EFE7EC] text-xs text-[#6E6073]">
+                  {activeEntry.tags.join(' · ')}
                 </div>
               )}
             </article>

@@ -1,5 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { Cloud, FileText, Focus, LogOut, Moon, Palette, Search, Sun, Timer } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  FileText,
+  Focus,
+  LogOut,
+  Moon,
+  Palette,
+  Search,
+  SlidersHorizontal,
+  Sun,
+  Timer,
+} from 'lucide-react';
 
 export type WorkspacePage =
   | 'home'
@@ -15,9 +25,19 @@ export type WorkspacePage =
 export const WORKSPACE_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
   { id: 'home', label: 'Ana Sayfa' },
   { id: 'backend-lab', label: 'Backend Lab' },
-  { id: 'knowledge', label: 'Bilgi Bankası' },
   { id: 'lessons', label: 'Diller' },
+  { id: 'knowledge', label: 'Bilgi Bankası' },
+  { id: 'cyber', label: 'Güvenlik' },
+  { id: 'engineering', label: 'Mimari' },
+  { id: 'practice', label: 'Pratik' },
+  { id: 'tools', label: 'Araçlar' },
   { id: 'apps', label: 'Altyapı' },
+];
+
+const PRIMARY_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
+  { id: 'backend-lab', label: 'Backend Lab' },
+  { id: 'lessons', label: 'Diller' },
+  { id: 'knowledge', label: 'Bilgi Bankası' },
   { id: 'cyber', label: 'Güvenlik' },
   { id: 'engineering', label: 'Mimari' },
   { id: 'practice', label: 'Pratik' },
@@ -61,177 +81,198 @@ export const Header: React.FC<HeaderProps> = ({
   onSignIn,
   onSignOut,
 }) => {
-  const [readProgress, setReadProgress] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const updateProgress = () => {
-      const scrollTop = window.scrollY;
-      const docHeight =
-        document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      if (docHeight <= 0) {
-        setReadProgress(0);
-        return;
+    if (!menuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
       }
-      setReadProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
     };
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEsc);
     return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
+      window.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEsc);
     };
-  }, [activePage]);
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF7F9]/90 backdrop-blur-lg border-b border-[#E6D7E1]/90">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 bg-[#FCF9FB]/95 backdrop-blur-md border-b border-[#EFE7EC]">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-6">
+        {/* Zone 1: Clean Brand Wordmark */}
         <button
           type="button"
           onClick={() => onSelectPage('home')}
-          className="font-display text-xl font-medium tracking-tight text-[#231926] hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9D174D]"
+          className="font-display text-lg sm:text-xl font-medium tracking-tight text-[#1F1622] hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9D174D]"
         >
           KodAtölyesi
         </button>
 
-        {/* Clear Desktop Page Switcher */}
+        {/* Zone 2: Clean Unboxed Typographic Nav Links */}
         <nav
           aria-label="Çalışma alanları"
-          className="hidden xl:flex items-center gap-0.5 p-1 rounded-xl bg-white/75 border border-[#E6D7E1]/80"
+          className="hidden lg:flex items-center gap-6"
         >
-          {WORKSPACE_NAV_ITEMS.map((item) => {
-            const isActive = activePage === item.id;
+          {PRIMARY_NAV_ITEMS.map((item) => {
+            const isActive =
+              activePage === item.id || (item.id === 'tools' && activePage === 'apps');
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onSelectPage(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`px-2.5 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative py-1 text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-[#FDF2F8] text-[#881337] font-semibold'
-                    : 'text-[#5A4B5E] font-medium hover:text-[#1F1622] hover:bg-[#FAF7F9]'
+                    ? 'text-[#881337] font-semibold'
+                    : 'text-[#5E5262] font-medium hover:text-[#1F1622]'
                 }`}
               >
                 {item.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-[#9D174D] rounded-full"
+                  />
+                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Compact, Airy Right Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Calm Minimal Right Controls */}
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenPalette}
             aria-label="Hızlı arama aç (Ctrl+K)"
             title="Hızlı Arama (Ctrl+K)"
-            className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-[#5A4B5E] bg-white/90 border border-[#E6D7E1] rounded-lg hover:border-[#9D174D] hover:text-[#231926] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#5E5262] hover:text-[#1F1622] hover:bg-[#F4EEF2] transition-colors cursor-pointer"
           >
-            <Search className="w-3.5 h-3.5 text-[#9D174D]" aria-hidden="true" />
-            <span className="hidden sm:inline">Ara</span>
+            <Search className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <button
             type="button"
-            onClick={onOpenPomodoro}
-            aria-label="Pomodoro odak sayacını ve çalışma serisini aç"
-            title="Pomodoro Odak Sayacı & Günlük Seri"
-            className={`inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-mono font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-              pomodoroRunning
-                ? 'bg-[#FDF2F8] text-[#881337] border-[#9D174D]'
-                : 'bg-white/90 text-[#5A4B5E] border-[#E6D7E1] hover:border-[#9D174D] hover:text-[#231926]'
-            }`}
+            onClick={onToggleDark}
+            aria-label={isDark ? 'Aydınlık temaya geç' : 'Gece moduna geç'}
+            title={isDark ? 'Aydınlık Tema' : 'Gece Modu'}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#5E5262] hover:text-[#1F1622] hover:bg-[#F4EEF2] transition-colors cursor-pointer"
           >
-            <Timer className="w-3.5 h-3.5 text-[#9D174D]" aria-hidden="true" />
-            <span>{pomodoroTime}</span>
+            {isDark ? (
+              <Sun className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" aria-hidden="true" />
+            )}
           </button>
 
-          <div className="inline-flex items-center h-8 rounded-lg bg-white/90 border border-[#E6D7E1] divide-x divide-[#E6D7E1] overflow-hidden shrink-0">
+          {/* Compact Utility Menu (Pomodoro, Cheat Sheet, Zen, Appearance) */}
+          <div className="relative" ref={menuRef}>
             <button
               type="button"
-              onClick={onOpenCheatSheet}
-              aria-label="Özet kartını aç"
-              title="Özet Kartı (PDF / MD)"
-              className="hidden sm:inline-flex items-center justify-center w-8 h-full text-[#5A4B5E] hover:text-[#9D174D] hover:bg-[#FAF7F9] transition-colors cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleZen}
-              aria-pressed={zenMode}
-              aria-label={zenMode ? 'Odak modundan çık' : 'Odak Modu (Zen Mode)'}
-              title={zenMode ? 'Odak Modundan Çık' : 'Odak Modu (Zen Mode)'}
-              className={`hidden md:inline-flex items-center justify-center w-8 h-full transition-colors cursor-pointer ${
-                zenMode
-                  ? 'bg-[#FDF2F8] text-[#881337]'
-                  : 'text-[#5A4B5E] hover:text-[#9D174D] hover:bg-[#FAF7F9]'
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-expanded={menuOpen}
+              aria-label="Çalışma araçları ve görünüm ayarları"
+              title="Görünüm ve Çalışma Araçları"
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors cursor-pointer ${
+                menuOpen || pomodoroRunning
+                  ? 'bg-[#F7EDF2] text-[#881337]'
+                  : 'text-[#5E5262] hover:text-[#1F1622] hover:bg-[#F4EEF2]'
               }`}
             >
-              <Focus className="w-3.5 h-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenAppearance}
-              aria-label="Punto, renk ve yazı stili ayarlarını aç"
-              title="Punto, Renk Paleti ve Yazı Stili (Aa)"
-              className="inline-flex items-center justify-center w-8 h-full text-[#5A4B5E] hover:text-[#9D174D] hover:bg-[#FAF7F9] transition-colors cursor-pointer"
-            >
-              <Palette className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+            {menuOpen && (
+              <div className="absolute right-0 mt-2 w-60 rounded-xl bg-white border border-[#EFE7EC] shadow-[0_12px_32px_rgba(31,22,34,0.08)] py-1.5 z-50">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenAppearance();
+                  }}
+                  className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#2D2231] hover:bg-[#FCF9FB] flex items-center gap-2.5 cursor-pointer"
+                >
+                  <Palette className="w-3.5 h-3.5 text-[#9D174D]" aria-hidden="true" />
+                  <span>Görünüm, Punto & Palet</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenPomodoro();
+                  }}
+                  className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#2D2231] hover:bg-[#FCF9FB] flex items-center justify-between gap-2 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Timer className="w-3.5 h-3.5 text-[#9D174D]" aria-hidden="true" />
+                    <span>Odak Sayacı</span>
+                  </span>
+                  <span className="font-mono text-[11px] text-[#6E6073] tabular-nums">
+                    {pomodoroTime}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenCheatSheet();
+                  }}
+                  className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#2D2231] hover:bg-[#FCF9FB] flex items-center gap-2.5 cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5 text-[#9D174D]" aria-hidden="true" />
+                  <span>Dil Özet Kartı</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onToggleZen();
+                  }}
+                  className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#2D2231] hover:bg-[#FCF9FB] flex items-center gap-2.5 cursor-pointer"
+                >
+                  <Focus className="w-3.5 h-3.5 text-[#9D174D]" aria-hidden="true" />
+                  <span>{zenMode ? 'Odak Modundan Çık' : 'Odak Modu (Zen)'}</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={onToggleDark}
-              aria-label={isDark ? 'Aydınlık temaya geç' : 'Editoryal gece moduna geç'}
-              title={isDark ? 'Aydınlık Tema' : 'Editoryal Gece Modu'}
-              className="inline-flex items-center justify-center w-8 h-full text-[#5A4B5E] hover:text-[#9D174D] hover:bg-[#FAF7F9] transition-colors cursor-pointer"
-            >
-              {isDark ? (
-                <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-              ) : (
-                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-            </button>
+                {cloudUser && (
+                  <>
+                    <div className="my-1.5 border-t border-[#EFE7EC]" />
+                    <div className="px-3.5 py-1.5 text-[11px] text-[#6E6073] truncate">
+                      {cloudUser.displayName ?? 'Hesabım'}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onSignOut?.();
+                      }}
+                      disabled={authBusy}
+                      className="w-full px-3.5 py-2 text-left text-xs font-medium text-[#881337] hover:bg-[#FCF9FB] flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Oturumu Kapat</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
-          {cloudUser ? (
-            <div className="inline-flex items-center h-8 rounded-lg bg-[#FDF2F8] border border-[#FBCFE8] divide-x divide-[#FBCFE8] overflow-hidden shrink-0">
-              <span
-                title={`${cloudUser.displayName ?? 'Hesabın'} · Bulut kaydı aktif`}
-                className="inline-flex items-center gap-1.5 px-2.5 h-full text-xs font-medium text-[#881337] max-w-[110px]"
-              >
-                <Cloud className="w-3.5 h-3.5 text-[#9D174D] shrink-0" aria-hidden="true" />
-                <span className="truncate hidden sm:inline">
-                  {(cloudUser.displayName ?? 'Hesabım').split(' ')[0]}
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={onSignOut}
-                disabled={authBusy}
-                aria-label="Oturumu kapat"
-                title="Oturumu Kapat"
-                className="inline-flex items-center justify-center w-8 h-full text-[#881337] hover:bg-[#FCE7F3] transition-colors cursor-pointer disabled:opacity-50"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          ) : (
+          {!cloudUser && (
             <button
               type="button"
               onClick={onSignIn}
               disabled={authBusy}
-              aria-label="Google ile giriş yap ve verilerini buluta kaydet"
-              title="Google ile Giriş Yap (Bulut Veritabanı)"
-              className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-white bg-[#9D174D] rounded-lg hover:bg-[#831843] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+              className="ml-1 px-3.5 h-9 text-xs font-medium text-white bg-[#9D174D] rounded-lg hover:bg-[#831843] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
             >
-              <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{authBusy ? 'Bağlanıyor...' : 'Giriş Yap'}</span>
+              {authBusy ? 'Bağlanıyor...' : 'Giriş Yap'}
             </button>
           )}
         </div>
@@ -240,20 +281,31 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Clean Mobile & Tablet Page Switcher */}
       <nav
         aria-label="Mobil çalışma alanları"
-        className="xl:hidden border-t border-[#EFE5EC] px-4 py-2 overflow-x-auto flex items-center gap-1.5"
+        className="lg:hidden border-t border-[#EFE7EC] px-4 py-2 overflow-x-auto flex items-center gap-4"
       >
-        {WORKSPACE_NAV_ITEMS.map((item) => {
-          const isActive = activePage === item.id;
+        <button
+          type="button"
+          onClick={() => onSelectPage('home')}
+          aria-current={activePage === 'home' ? 'page' : undefined}
+          className={`text-xs whitespace-nowrap shrink-0 cursor-pointer py-1 ${
+            activePage === 'home'
+              ? 'text-[#881337] font-semibold'
+              : 'text-[#5E5262] font-medium'
+          }`}
+        >
+          Ana Sayfa
+        </button>
+        {PRIMARY_NAV_ITEMS.map((item) => {
+          const isActive =
+            activePage === item.id || (item.id === 'tools' && activePage === 'apps');
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => onSelectPage(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                isActive
-                  ? 'bg-[#9D174D] text-white font-medium'
-                  : 'bg-white border border-[#E6D7E1] text-[#5A4B5E]'
+              className={`text-xs whitespace-nowrap shrink-0 cursor-pointer py-1 ${
+                isActive ? 'text-[#881337] font-semibold' : 'text-[#5E5262] font-medium'
               }`}
             >
               {item.label}
@@ -261,14 +313,6 @@ export const Header: React.FC<HeaderProps> = ({
           );
         })}
       </nav>
-
-      {/* 2px Burgundy Reading Progress Line */}
-      <div aria-hidden="true" className="h-[2px] w-full bg-transparent overflow-hidden">
-        <div
-          className="h-full bg-[#9D174D] transition-[width] duration-100 ease-out"
-          style={{ width: `${readProgress}%` }}
-        />
-      </div>
     </header>
   );
 };

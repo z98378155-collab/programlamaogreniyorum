@@ -961,7 +961,7 @@ export default function App() {
         return next;
       });
       toast.success(
-        `${synced.length} bilgi kaynağı paketi Firestore veritabanına eksiksiz kaydedildi`
+        `${synced.length} doküman bulut veritabanına kaydedildi`
       );
     } catch (error) {
       console.error('Bilgi bankası buluta aktarılamadı:', error);
@@ -1049,8 +1049,7 @@ export default function App() {
 
   // Compact Language Selector Bar shown cleanly inside language-specific workspaces
   const renderLanguageBar = () => (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[11px] font-medium text-[#6B5A70] mr-1">Aktif Dil:</span>
+    <div className="flex flex-wrap items-center gap-1">
       {LANGUAGE_ORDER.map((lid) => {
         const active = lid === activeLanguage;
         return (
@@ -1058,10 +1057,10 @@ export default function App() {
             key={lid}
             type="button"
             onClick={() => setActiveLanguage(lid)}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap ${
               active
-                ? 'bg-[#9D174D] text-white'
-                : 'bg-white border border-[#E6D7E1] text-[#5A4B5E] hover:border-[#9D174D] hover:text-[#1F1622]'
+                ? 'bg-[#F7EDF2] text-[#881337] font-semibold'
+                : 'text-[#5E5262] font-medium hover:text-[#1F1622] hover:bg-[#FCF9FB]'
             }`}
           >
             {LANGUAGES[lid].name}
@@ -1091,7 +1090,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F9] text-[#1F1622]">
+    <div className="min-h-screen flex flex-col bg-[#FCF9FB] text-[#1F1622]">
       <Toaster position="bottom-right" richColors theme={isDark ? 'dark' : 'light'} />
 
       {!zenMode ? (
@@ -1217,31 +1216,31 @@ export default function App() {
                 WORKSPACE_NAV_ITEMS.find((item) => item.id === activePage)?.label ?? 'Ana Sayfa';
 
               return (
-                <div className="bg-[#FAF7F9]/95 border-b border-[#EFE5EC]">
-                  <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-4">
+                <div className="bg-[#FCF9FB] border-b border-[#EFE7EC]">
+                  <div className="max-w-[1200px] mx-auto px-5 sm:px-6 h-11 flex items-center justify-between gap-4">
                     <button
                       type="button"
                       onClick={handleGoBack}
                       aria-label={`${prevLabel} sayfasına geri dön`}
-                      className="inline-flex items-center gap-1.5 px-3 h-7 rounded-lg bg-white border border-[#E6D7E1] text-xs font-medium text-[#4A3B4F] hover:border-[#9D174D] hover:text-[#9D174D] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E5262] hover:text-[#881337] transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Geri</span>
-                      <span className="hidden sm:inline text-[#8E7C93] font-normal">
+                      <span className="hidden sm:inline text-[#8C7A92] font-normal">
                         · {prevLabel}
                       </span>
                     </button>
 
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#7D6C83] truncate">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#6E6073] truncate">
                       <button
                         type="button"
                         onClick={() => handleSelectPage('home')}
-                        className="hover:text-[#9D174D] transition-colors cursor-pointer"
+                        className="hover:text-[#881337] transition-colors cursor-pointer"
                       >
                         KodAtölyesi
                       </button>
                       <span aria-hidden="true">/</span>
-                      <span className="font-medium text-[#3A2D3E] truncate">{currentLabel}</span>
+                      <span className="font-medium text-[#2D2231] truncate">{currentLabel}</span>
                     </div>
                   </div>
                 </div>
@@ -1272,9 +1271,9 @@ export default function App() {
             {/* 1A. BACKEND LAB — 5 Enterprise Interactive Studios */}
             {activePage === 'backend-lab' && (
               <div>
-                <div className="bg-white border-b border-[#E8DCE4]">
-                  <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-                    <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
+                <div className="bg-white border-b border-[#EFE7EC]">
+                  <div className="max-w-[1200px] mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+                    <div className="inline-flex flex-wrap items-center gap-1">
                       {(
                         [
                           { id: 'api', label: 'REST API Laboratuvarı' },
@@ -1291,10 +1290,10 @@ export default function App() {
                             pushCurrentToHistory('backend-lab', undefined, undefined, undefined, tab.id);
                             setBackendLabSubTab(tab.id);
                           }}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap ${
                             backendLabSubTab === tab.id
-                              ? 'bg-[#9D174D] text-white'
-                              : 'text-[#5A4B5E] hover:text-[#1F1622]'
+                              ? 'bg-[#F7EDF2] text-[#881337] font-semibold'
+                              : 'text-[#5E5262] font-medium hover:text-[#1F1622] hover:bg-[#FCF9FB]'
                           }`}
                         >
                           {tab.label}
@@ -1350,9 +1349,9 @@ export default function App() {
             {/* 2. DİLLER & DERSLER — Practical Coding Guide + Structured Lessons */}
             {activePage === 'lessons' && (
               <div>
-                <div className="bg-white border-b border-[#E8DCE4]">
-                  <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
+                <div className="bg-white border-b border-[#EFE7EC]">
+                  <div className="max-w-[1200px] mx-auto px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="inline-flex flex-wrap items-center gap-1">
                       {(
                         [
                           { id: 'rehber', label: 'Kod Yazma Rehberi' },
@@ -1368,10 +1367,10 @@ export default function App() {
                             pushCurrentToHistory('lessons', tab.id);
                             setLessonsSubTab(tab.id);
                           }}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                          className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                             lessonsSubTab === tab.id
-                              ? 'bg-[#9D174D] text-white'
-                              : 'text-[#5A4B5E] hover:text-[#1F1622]'
+                              ? 'bg-[#F7EDF2] text-[#881337] font-semibold'
+                              : 'text-[#5E5262] font-medium hover:text-[#1F1622] hover:bg-[#FCF9FB]'
                           }`}
                         >
                           {tab.label}
@@ -1439,22 +1438,22 @@ export default function App() {
             {/* 5. PRATİK & HATA AVI — Clean 2-Tab Lab */}
             {activePage === 'practice' && (
               <div>
-                <div className="bg-white border-b border-[#E8DCE4]">
-                  <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
+                <div className="bg-white border-b border-[#EFE7EC]">
+                  <div className="max-w-[1200px] mx-auto px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="inline-flex flex-wrap items-center gap-1">
                       <button
                         type="button"
                         onClick={() => {
                           pushCurrentToHistory('practice', undefined, 'bughunt');
                           setPracticeSubTab('bughunt');
                         }}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                           practiceSubTab === 'bughunt'
-                            ? 'bg-[#9D174D] text-white'
-                            : 'text-[#5A4B5E] hover:text-[#1F1622]'
+                            ? 'bg-[#F7EDF2] text-[#881337] font-semibold'
+                            : 'text-[#5E5262] font-medium hover:text-[#1F1622] hover:bg-[#FCF9FB]'
                         }`}
                       >
-                        “Koddaki Hatayı Bul” (Hata Avı)
+                        Hata Avı
                       </button>
                       <button
                         type="button"
@@ -1462,13 +1461,13 @@ export default function App() {
                           pushCurrentToHistory('practice', undefined, 'pratik');
                           setPracticeSubTab('pratik');
                         }}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                           practiceSubTab === 'pratik'
-                            ? 'bg-[#9D174D] text-white'
-                            : 'text-[#5A4B5E] hover:text-[#1F1622]'
+                            ? 'bg-[#F7EDF2] text-[#881337] font-semibold'
+                            : 'text-[#5E5262] font-medium hover:text-[#1F1622] hover:bg-[#FCF9FB]'
                         }`}
                       >
-                        Dil Bazlı Kodlama Pratikleri
+                        Kodlama Pratikleri
                       </button>
                     </div>
 
@@ -1491,15 +1490,15 @@ export default function App() {
             {/* 6. ARAÇLAR, UYGULAMALAR & NOTLAR — Clean 4-Tab Toolkit */}
             {activePage === 'tools' && (
               <div>
-                <div className="bg-white border-b border-[#E8DCE4]">
-                  <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
+                <div className="bg-white border-b border-[#EFE7EC]">
+                  <div className="max-w-[1200px] mx-auto px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="inline-flex flex-wrap items-center gap-1">
                       {(
                         [
-                          { id: 'donusum', label: 'Tür Dönüşümü Simülatörü' },
-                          { id: 'araclar', label: 'Karşılaştırma & Test Alanı' },
-                          { id: 'uygulamalar', label: 'Uygulamalar & Karar Tablosu' },
-                          { id: 'notlar', label: 'Yol Haritası & Notlarım' },
+                          { id: 'donusum', label: 'Tür Dönüşümü' },
+                          { id: 'araclar', label: 'Karşılaştırma & Test' },
+                          { id: 'uygulamalar', label: 'Altyapı & Araçlar' },
+                          { id: 'notlar', label: 'Yol Haritası & Notlar' },
                         ] as const
                       ).map((tab) => (
                         <button
@@ -1509,10 +1508,10 @@ export default function App() {
                             pushCurrentToHistory('tools', undefined, undefined, tab.id);
                             setToolsSubTab(tab.id);
                           }}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                          className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                             toolsSubTab === tab.id
-                              ? 'bg-[#9D174D] text-white'
-                              : 'text-[#5A4B5E] hover:text-[#1F1622]'
+                              ? 'bg-[#F7EDF2] text-[#881337] font-semibold'
+                              : 'text-[#5E5262] font-medium hover:text-[#1F1622] hover:bg-[#FCF9FB]'
                           }`}
                         >
                           {tab.label}
@@ -1563,31 +1562,31 @@ export default function App() {
       </main>
 
       {!zenMode && (
-        <footer className="border-t border-[#E8DCE4] bg-[#FAF7F9]">
-          <div className="max-w-[1200px] mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <footer className="border-t border-[#EFE7EC] bg-[#FCF9FB]">
+          <div className="max-w-[1200px] mx-auto px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <span className="font-display text-lg font-semibold text-[#1F1622]">
+              <span className="font-display text-base font-medium text-[#1F1622]">
                 KodAtölyesi
               </span>
-              <p className="text-xs text-[#6B5A70]">
-                Kurumsal backend geliştirme, veri tabanı, API mimarisi ve uygulama güvenliği çalışma platformu.
+              <p className="text-xs text-[#6E6073]">
+                Kurumsal backend geliştirme, veri tabanı, API mimarisi ve uygulama güvenliği platformu.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs text-[#5A4B5E]">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#5E5262]">
               {LANGUAGE_ORDER.map((lid) => (
                 <button
                   key={lid}
                   type="button"
                   onClick={() => {
                     setActiveLanguage(lid);
-                    pushCurrentToHistory('lessons', 'konular');
+                    pushCurrentToHistory('lessons', 'rehber');
                     setActivePage('lessons');
-                    setLessonsSubTab('konular');
+                    setLessonsSubTab('rehber');
                     scrollToTop();
                   }}
-                  className={`hover:text-[#9D174D] transition-colors cursor-pointer ${
-                    activeLanguage === lid ? 'font-semibold text-[#9D174D]' : ''
+                  className={`hover:text-[#881337] transition-colors cursor-pointer ${
+                    activeLanguage === lid ? 'font-semibold text-[#881337]' : ''
                   }`}
                 >
                   {LANGUAGES[lid].name}

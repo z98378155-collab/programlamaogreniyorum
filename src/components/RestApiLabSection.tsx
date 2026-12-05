@@ -360,7 +360,7 @@ export const RestApiLabSection: React.FC = () => {
         return {
           ok: false,
           res: buildRes(400, 'Bad Request', {
-            type: 'https://httpstatuses.com/400',
+            type: 'urn:api:error:bad-request',
             title: 'İstek gövdesi boş olamaz',
             status: 400,
             traceId,
@@ -377,7 +377,7 @@ export const RestApiLabSection: React.FC = () => {
         return {
           ok: false,
           res: buildRes(400, 'Bad Request', {
-            type: 'https://httpstatuses.com/400',
+            type: 'urn:api:error:bad-request',
             title: 'JSON Ayrıştırma Hatası',
             status: 400,
             detail: 'Request body geçerli bir JSON nesnesi olmalıdır.',
@@ -400,7 +400,7 @@ export const RestApiLabSection: React.FC = () => {
       });
     } else if (cleanPath === '/api/v1/debug/error') {
       result = buildRes(500, 'Internal Server Error', {
-        type: 'https://httpstatuses.com/500',
+        type: 'urn:api:error:internal-error',
         title: 'Beklenmeyen Sunucu Hatası',
         status: 500,
         detail:
@@ -416,7 +416,7 @@ export const RestApiLabSection: React.FC = () => {
         const password = String(parsed.data.password ?? '').trim();
         if (!email || password.length < 6) {
           result = buildRes(401, 'Unauthorized', {
-            type: 'https://httpstatuses.com/401',
+            type: 'urn:api:error:unauthorized',
             title: 'Kimlik Doğrulama Başarısız',
             status: 401,
             detail: 'E-posta veya parola geçersiz.',
@@ -435,7 +435,7 @@ export const RestApiLabSection: React.FC = () => {
       const authHeader = activeHeadersMap['authorization'] ?? '';
       if (!authHeader.startsWith('Bearer ') || authHeader.slice(7).trim().length < 20) {
         result = buildRes(401, 'Unauthorized', {
-          type: 'https://httpstatuses.com/401',
+          type: 'urn:api:error:unauthorized',
           title: 'Yetkilendirme Gerekli',
           status: 401,
           detail:
@@ -470,7 +470,7 @@ export const RestApiLabSection: React.FC = () => {
           const email = String(parsed.data.email ?? '').trim();
           if (!fullName || !email.includes('@')) {
             result = buildRes(400, 'Bad Request', {
-              type: 'https://httpstatuses.com/400',
+              type: 'urn:api:error:validation',
               title: 'Doğrulama Hatası',
               status: 400,
               errors: {
@@ -508,7 +508,7 @@ export const RestApiLabSection: React.FC = () => {
       const existing = usersDb.find((u) => u.id === id);
       if (!existing) {
         result = buildRes(404, 'Not Found', {
-          type: 'https://httpstatuses.com/404',
+          type: 'urn:api:error:not-found',
           title: 'Kullanıcı Bulunamadı',
           status: 404,
           detail: `ID=${id} numaralı kullanıcı veritabanında mevcut değil.`,
@@ -576,7 +576,7 @@ export const RestApiLabSection: React.FC = () => {
       }
     } else {
       result = buildRes(404, 'Not Found', {
-        type: 'https://httpstatuses.com/404',
+        type: 'urn:api:error:not-found',
         title: 'Endpoint Bulunamadı',
         status: 404,
         detail: `${method} ${cleanPath} için kayıtlı bir rota bulunamadı.`,

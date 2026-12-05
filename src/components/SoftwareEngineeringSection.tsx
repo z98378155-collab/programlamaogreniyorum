@@ -14,7 +14,6 @@ import { toast } from 'sonner';
 import {
   SE_CHAPTERS,
   SE_TOTAL_QUESTIONS,
-  SE_TOTAL_TOPICS,
   type SEChapter,
   type SEQuestion,
 } from '../data/softwareEngineering';
@@ -157,36 +156,35 @@ export const SoftwareEngineeringSection: React.FC<SoftwareEngineeringSectionProp
   return (
     <section
       id="yazilim-muhendisligi"
-      className="py-16 lg:py-24 border-b border-[#E8DCE4] bg-[#FAF7F9] scroll-mt-16"
+      className="py-12 lg:py-16 border-b border-[#EFE7EC] bg-[#FCF9FB] scroll-mt-16"
     >
       <div className="max-w-[1200px] mx-auto px-6 space-y-8">
         {/* Section Header + Global SE Progress */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#9D174D] block">
-              Yazılım Mühendisliği Akademisi · {SE_CHAPTERS.length} Bölüm · {SE_TOTAL_TOPICS} Konu ·{' '}
-              {SE_TOTAL_QUESTIONS} Alıştırma
+            <span className="text-xs font-medium text-[#9D174D] block">
+              Mimari & Süreçler · {SE_CHAPTERS.length} Bölüm · {SE_TOTAL_QUESTIONS} Alıştırma
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F1622] leading-[1.12]">
-              Baştan Sona Yazılım Mühendisliği Müfredatı
+            <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#1F1622] leading-[1.15]">
+              Yazılım Mimarisi & Süreç Yönetimi
             </h2>
-            <p className="text-sm sm:text-base text-[#5A4B5E] leading-relaxed">
-              1968 NATO konferansından Çevik yöntemlere, UML diyagramlarından SOLID tasarım
-              desenlerine, test ve Git süreçlerinden CMMI kalite olgunluğuna kadar tüm mühendislik
-              disiplinini Halı Saha Rezervasyon Uygulaması ve çözümlü sorularla öğren.
+            <p className="text-sm sm:text-base text-[#5E5262] leading-relaxed">
+              Çevik süreçlerden UML modellemeye, SOLID ve mimari tasarım desenlerinden test, Git ve
+              kalite standartlarına kadar kurumsal yazılım geliştirme disiplinini uygulamalı
+              örneklerle öğren.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-white border border-[#E6D7E1] shrink-0">
+          <div className="flex flex-wrap items-center gap-5 px-5 py-3.5 rounded-xl bg-white border border-[#EFE7EC] shrink-0">
             <div className="space-y-0.5">
-              <span className="text-[11px] text-[#6B5A70] block">Okunan Bölüm</span>
+              <span className="text-[11px] text-[#6E6073] block">Okunan Bölüm</span>
               <span className="font-display text-xl font-semibold text-[#1F1622] tabular-nums">
                 {readIds.length} / {SE_CHAPTERS.length}
               </span>
             </div>
-            <div className="h-8 w-px bg-[#EFE5EC]" aria-hidden="true" />
+            <div className="h-7 w-px bg-[#EFE7EC]" aria-hidden="true" />
             <div className="space-y-0.5">
-              <span className="text-[11px] text-[#6B5A70] block">Çözülen Soru</span>
+              <span className="text-[11px] text-[#6E6073] block">Çözülen Soru</span>
               <span className="font-display text-xl font-semibold text-[#9D174D] tabular-nums">
                 {totalCorrectAll} / {SE_TOTAL_QUESTIONS}
               </span>
