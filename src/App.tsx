@@ -290,6 +290,7 @@ export default function App() {
       if (!user || !user.emailVerified) {
         cloudHydratedRef.current = false;
         setCloudKnowledgeIds(new Set());
+        setActivePage('home');
         setZenMode(false);
         setPaletteOpen(false);
         setCheatSheetOpen(false);
@@ -520,13 +521,23 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const hasVerifiedSession = Boolean(firebaseUser && firebaseUser.emailVerified);
+
   const handleSelectPage = (page: WorkspacePage) => {
+    if (!hasVerifiedSession) {
+      toast.error('Bu sekmeye erişmek için önce giriş yapmalısın');
+      return;
+    }
     if (zenMode) setZenMode(false);
     setActivePage(page);
     scrollToTop();
   };
 
   const handleOpenArea = (page: WorkspacePage, subTab?: string) => {
+    if (!hasVerifiedSession) {
+      toast.error('Bu alana erişmek için önce giriş yapmalısın');
+      return;
+    }
     if (zenMode) setZenMode(false);
     setActivePage(page);
     if (page === 'lessons' && subTab) {
@@ -540,6 +551,10 @@ export default function App() {
   };
 
   const routeSectionId = (sectionId: string, lang?: LanguageId) => {
+    if (!hasVerifiedSession) {
+      toast.error('İçeriklere erişmek için önce giriş yapmalısın');
+      return;
+    }
     if (zenMode) setZenMode(false);
     if (lang) setActiveLanguage(lang);
 
@@ -937,8 +952,6 @@ export default function App() {
       })}
     </div>
   );
-
-  const hasVerifiedSession = Boolean(firebaseUser && firebaseUser.emailVerified);
 
   if (!authReady || !hasVerifiedSession) {
     return (
