@@ -1,0 +1,6 @@
+{
+  "name": "KodAtölyesi",
+  "description": "C, C++, C#, Java, Python, JavaScript, PHP ve SQL dillerinde konu anlatımları, canlı algoritma adımları ve pratik alıştırmalar sunan mühendislik öğrenme stüdyosu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner study profile, appearance preferences, and completed module/chapter progress arrays.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated user ID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name shown in the studio header.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "activeLanguage": {
+          "type": "string",
+          "description": "Currently selected programming language ID.",
+          "enum": ["c", "cpp", "csharp", "java", "python", "javascript", "php", "sql"]
+        },
+        "theme": {
+          "type": "string",
+          "description": "Light or dark studio theme.",
+          "enum": ["light", "dark"]
+        },
+        "palette": {
+          "type": "string",
+          "description": "Selected color palette preset.",
+          "enum": ["rose", "lavender", "emerald", "sapphire", "terracotta"]
+        },
+        "fontSizePx": {
+          "type": "number",
+          "description": "Base font size in pixels (13 to 24)."
+        },
+        "fontStyle": {
+          "type": "string",
+          "description": "Selected typography family.",
+          "enum": ["editorial", "modern", "soft", "classic", "mono"]
+        },
+        "lineSpacing": {
+          "type": "string",
+          "description": "Line spacing preference.",
+          "enum": ["compact", "normal", "relaxed"]
+        },
+        "readChapters": {
+          "type": "array",
+          "description": "Bounded list of completed language lesson chapter IDs (max 150)."
+        },
+        "starredChapters": {
+          "type": "array",
+          "description": "Bounded list of starred lesson chapter IDs (max 150)."
+        },
+        "completedMilestones": {
+          "type": "array",
+          "description": "Bounded list of completed roadmap milestone IDs (max 150)."
+        },
+        "completedCyberModules": {
+          "type": "array",
+          "description": "Bounded list of completed cybersecurity module IDs (max 60)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "activeLanguage",
+        "theme",
+        "palette",
+        "fontSizePx",
+        "fontStyle",
+        "lineSpacing",
+        "readChapters",
+        "starredChapters",
+        "completedMilestones",
+        "completedCyberModules",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Personal engineering study note saved by a learner.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique note document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID who owns this note.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "languageId": {
+          "type": "string",
+          "description": "Associated programming language ID.",
+          "enum": ["c", "cpp", "csharp", "java", "python", "javascript", "php", "sql"]
+        },
+        "category": {
+          "type": "string",
+          "description": "Study note category.",
+          "enum": ["Algoritma", "Tür Dönüşümü", "Genel"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Study note title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "content": {
+          "type": "string",
+          "description": "Study note body text.",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest note update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "languageId",
+        "category",
+        "title",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PracticeRecord": {
+      "title": "PracticeRecord",
+      "description": "Learner attempt and completion record for a coding practice challenge.",
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string",
+          "description": "Unique practice challenge identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID who owns this practice record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "languageId": {
+          "type": "string",
+          "description": "Associated programming language ID.",
+          "enum": ["c", "cpp", "csharp", "java", "python", "javascript", "php", "sql"]
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the learner has solved the challenge."
+        },
+        "attempts": {
+          "type": "number",
+          "description": "Total number of submission attempts (1 to 10000)."
+        },
+        "lastAnswer": {
+          "type": "string",
+          "description": "Most recent answer submitted by the learner.",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest submission."
+        }
+      },
+      "required": [
+        "challengeId",
+        "ownerId",
+        "languageId",
+        "completed",
+        "attempts",
+        "lastAnswer",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeEntry": {
+      "title": "KnowledgeEntry",
+      "description": "Structured knowledge base document storing PDFs, YouTube series, DBMS/AI/Cloud catalogs, deployment guides, and personal reference summaries in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique knowledge entry document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID who owns this knowledge entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Knowledge domain category.",
+          "enum": [
+            "dbms-ai",
+            "cloud-deploy",
+            "dotnet-api",
+            "meb-cyber",
+            "fintech",
+            "cyber-law",
+            "cyber-defense",
+            "vtys-youtube",
+            "software-eng",
+            "custom"
+          ]
+        },
+        "sourceType": {
+          "type": "string",
+          "description": "Origin type of the reference material.",
+          "enum": ["pdf", "youtube", "catalog", "cloud", "curriculum", "custom"]
+        },
+        "sourceTitle": {
+          "type": "string",
+          "description": "Human-readable source label or document title.",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "sourceRef": {
+          "type": "string",
+          "description": "Optional URL or bibliographic reference for the source.",
+          "maxLength": 320
+        },
+        "title": {
+          "type": "string",
+          "description": "Knowledge entry heading.",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short overview of the knowledge document.",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "content": {
+          "type": "string",
+          "description": "Complete structured reference content, tables, commands, and explanations.",
+          "minLength": 1,
+          "maxLength": 48000
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of searchable topic tags (max 15)."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the learner starred this knowledge entry."
+        },
+        "isSeeded": {
+          "type": "boolean",
+          "description": "True if seeded from curated user-provided sources, false if user-created."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "category",
+        "sourceType",
+        "sourceTitle",
+        "sourceRef",
+        "title",
+        "summary",
+        "content",
+        "tags",
+        "starred",
+        "isSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile, UI preferences, and bounded study progress lists."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Personal study notes owned exclusively by the authenticated user."
+    },
+    "/users/{userId}/practice/{challengeId}": {
+      "schema": { "$ref": "#/entities/PracticeRecord" },
+      "description": "Coding practice progress and attempts owned exclusively by the authenticated user."
+    },
+    "/users/{userId}/knowledge/{entryId}": {
+      "schema": { "$ref": "#/entities/KnowledgeEntry" },
+      "description": "Comprehensive Firestore knowledge repository holding PDFs, YouTube series, DBMS/AI/Cloud catalogs, deployment guides, and custom entries owned by the authenticated user."
+    }
+  }
+}

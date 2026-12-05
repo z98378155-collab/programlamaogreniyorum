@@ -1,0 +1,469 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== GLOBAL HARDENED HELPERS ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isNonBlankString(val, minLen, maxLen) {
+      return val is string
+        && val.size() >= minLen
+        && val.size() <= maxLen
+        && val.trim().size() >= 1;
+    }
+
+    function isSafeSourceRef(val) {
+      return val is string
+        && val.size() <= 320
+        && !val.trim().lower().matches('(?s)^(javascript|data|vbscript):.*');
+    }
+
+    function isValidLanguageId(lang) {
+      return lang is string && lang in ['c', 'cpp', 'csharp', 'java', 'python', 'javascript', 'php', 'sql'];
+    }
+
+    function isValidBoundedStringList(arr, maxLen, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (
+          arr.size() == 0 || (
+            arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen &&
+            arr[arr.size() - 1] is string && arr[arr.size() - 1].size() >= 1 && arr[arr.size() - 1].size() <= maxItemLen
+          )
+        );
+    }
+
+    function isBoundedListQuery(maxPageSize) {
+      return request.query.limit != null && request.query.limit >= 1 && request.query.limit <= maxPageSize;
+    }
+
+    function userExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidUserProfile(data, userId) {
+      return isSignedIn()
+      && data.keys().hasAll([
+        'uid',
+        'displayName',
+        'activeLanguage',
+        'theme',
+        'palette',
+        'fontSizePx',
+        'fontStyle',
+        'lineSpacing',
+        'readChapters',
+        'starredChapters',
+        'completedMilestones',
+        'completedCyberModules',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'activeLanguage',
+        'theme',
+        'palette',
+        'fontSizePx',
+        'fontStyle',
+        'lineSpacing',
+        'readChapters',
+        'starredChapters',
+        'completedMilestones',
+        'completedCyberModules',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == userId
+      && data.uid == request.auth.uid
+      && isNonBlankString(data.displayName, 1, 120)
+      && isValidLanguageId(data.activeLanguage)
+      && data.theme is string && data.theme in ['light', 'dark']
+      && data.palette is string && data.palette in ['rose', 'lavender', 'emerald', 'sapphire', 'terracotta']
+      && data.fontSizePx is int && data.fontSizePx >= 13 && data.fontSizePx <= 24
+      && data.fontStyle is string && data.fontStyle in ['editorial', 'modern', 'soft', 'classic', 'mono']
+      && data.lineSpacing is string && data.lineSpacing in ['compact', 'normal', 'relaxed']
+      && isValidBoundedStringList(data.readChapters, 150, 128)
+      && isValidBoundedStringList(data.starredChapters, 150, 128)
+      && isValidBoundedStringList(data.completedMilestones, 150, 128)
+      && isValidBoundedStringList(data.completedCyberModules, 60, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyNote(data, userId, noteId) {
+      return isSignedIn()
+      && data.keys().hasAll([
+        'id',
+        'ownerId',
+        'languageId',
+        'category',
+        'title',
+        'content',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'languageId',
+        'category',
+        'title',
+        'content',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.id == noteId
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && data.ownerId == request.auth.uid
+      && isValidLanguageId(data.languageId)
+      && data.category is string && data.category in ['Algoritma', 'Tür Dönüşümü', 'Genel']
+      && isNonBlankString(data.title, 1, 160)
+      && isNonBlankString(data.content, 1, 8000)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProgressRecord(data, userId, progressId) {
+      return isSignedIn()
+      && data.keys().hasAll([
+        'id',
+        'ownerId',
+        'area',
+        'moduleId',
+        'completed',
+        'percentComplete',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'area',
+        'moduleId',
+        'completed',
+        'percentComplete',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.id == progressId
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && data.ownerId == request.auth.uid
+      && data.area is string && data.area in ['lessons', 'algorithms', 'cyber', 'engineering', 'knowledge', 'practice']
+      && isValidId(data.moduleId)
+      && data.completed is bool
+      && data.percentComplete is int && data.percentComplete >= 0 && data.percentComplete <= 100
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeRecord(data, userId, challengeId) {
+      return isSignedIn()
+      && data.keys().hasAll([
+        'challengeId',
+        'ownerId',
+        'languageId',
+        'completed',
+        'attempts',
+        'lastAnswer',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'challengeId',
+        'ownerId',
+        'languageId',
+        'completed',
+        'attempts',
+        'lastAnswer',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.challengeId)
+      && data.challengeId == challengeId
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && data.ownerId == request.auth.uid
+      && isValidLanguageId(data.languageId)
+      && data.completed is bool
+      && data.attempts is int && data.attempts >= 1 && data.attempts <= 10000
+      && data.lastAnswer is string && data.lastAnswer.size() <= 4000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidKnowledgeEntry(data, userId, entryId) {
+      return isSignedIn()
+      && data.keys().hasAll([
+        'id',
+        'ownerId',
+        'category',
+        'sourceType',
+        'sourceTitle',
+        'sourceRef',
+        'title',
+        'summary',
+        'content',
+        'tags',
+        'starred',
+        'isSeeded',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'category',
+        'sourceType',
+        'sourceTitle',
+        'sourceRef',
+        'title',
+        'summary',
+        'content',
+        'tags',
+        'starred',
+        'isSeeded',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.id == entryId
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && data.ownerId == request.auth.uid
+      && data.category is string && data.category in [
+        'dbms-ai',
+        'cloud-deploy',
+        'dotnet-api',
+        'meb-cyber',
+        'fintech',
+        'cyber-law',
+        'cyber-defense',
+        'vtys-youtube',
+        'software-eng',
+        'custom'
+      ]
+      && data.sourceType is string && data.sourceType in [
+        'pdf',
+        'youtube',
+        'catalog',
+        'cloud',
+        'curriculum',
+        'custom'
+      ]
+      && isNonBlankString(data.sourceTitle, 1, 180)
+      && isSafeSourceRef(data.sourceRef)
+      && isNonBlankString(data.title, 1, 180)
+      && isNonBlankString(data.summary, 1, 1200)
+      && isNonBlankString(data.content, 1, 48000)
+      && isValidBoundedStringList(data.tags, 15, 64)
+      && data.starred is bool
+      && data.isSeeded is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // ==================== COLLECTION: /users/{userId} ====================
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidUserProfile(incoming(), userId)
+        && isVerifiedOwner(userId)
+        && isValidId(userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update preferences & display settings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'activeLanguage', 'theme', 'palette', 'fontSizePx', 'fontStyle', 'lineSpacing', 'updatedAt'
+          ]) ||
+          // Action: Update study progress lists
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'readChapters', 'starredChapters', 'completedMilestones', 'completedCyberModules', 'updatedAt'
+          ]) ||
+          // Action: Sync full mutable studio state
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'activeLanguage', 'theme', 'palette', 'fontSizePx', 'fontStyle', 'lineSpacing',
+            'readChapters', 'starredChapters', 'completedMilestones', 'completedCyberModules', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // ==================== SUBCOLLECTION: /users/{userId}/notes/{noteId} ====================
+      match /notes/{noteId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(noteId) && userExists(userId);
+        allow list: if isVerifiedOwner(userId) && isValidId(userId) && isBoundedListQuery(100) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidStudyNote(incoming(), userId, noteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidStudyNote(incoming(), userId, noteId)
+          && isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'languageId', 'category', 'title', 'content', 'updatedAt'
+          ])
+          && userExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(noteId) && userExists(userId);
+      }
+
+      // ==================== SUBCOLLECTION: /users/{userId}/progress/{progressId} ====================
+      match /progress/{progressId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(progressId) && userExists(userId);
+        allow list: if isVerifiedOwner(userId) && isValidId(userId) && isBoundedListQuery(100) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(progressId)
+          && isValidProgressRecord(incoming(), userId, progressId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidProgressRecord(incoming(), userId, progressId)
+          && isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(progressId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().area == existing().area
+          && incoming().moduleId == existing().moduleId
+          && incoming().createdAt == existing().createdAt
+          && incoming().percentComplete >= existing().percentComplete
+          && (existing().completed == false || incoming().completed == true)
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'completed', 'percentComplete', 'updatedAt'
+          ])
+          && userExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(progressId) && userExists(userId);
+      }
+
+      // ==================== SUBCOLLECTION: /users/{userId}/practice/{challengeId} ====================
+      match /practice/{challengeId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(challengeId) && userExists(userId);
+        allow list: if isVerifiedOwner(userId) && isValidId(userId) && isBoundedListQuery(100) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(challengeId)
+          && isValidPracticeRecord(incoming(), userId, challengeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidPracticeRecord(incoming(), userId, challengeId)
+          && isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(challengeId)
+          && incoming().challengeId == existing().challengeId
+          && incoming().ownerId == existing().ownerId
+          && incoming().languageId == existing().languageId
+          && incoming().createdAt == existing().createdAt
+          && incoming().attempts >= existing().attempts
+          && (existing().completed == false || incoming().completed == true)
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'completed', 'attempts', 'lastAnswer', 'updatedAt'
+          ])
+          && userExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(challengeId) && userExists(userId);
+      }
+
+      // ==================== SUBCOLLECTION: /users/{userId}/knowledge/{entryId} ====================
+      match /knowledge/{entryId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(entryId) && userExists(userId);
+        allow list: if isVerifiedOwner(userId) && isValidId(userId) && isBoundedListQuery(100) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidKnowledgeEntry(incoming(), userId, entryId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userExists(userId);
+
+        allow update: if isValidKnowledgeEntry(incoming(), userId, entryId)
+          && isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().isSeeded == existing().isSeeded
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle bookmark star
+            incoming().diff(existing()).affectedKeys().hasOnly(['starred', 'updatedAt']) ||
+            // Action: Edit knowledge entry content & metadata
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'category', 'sourceType', 'sourceTitle', 'sourceRef', 'title', 'summary', 'content', 'tags', 'starred', 'updatedAt'
+            ])
+          )
+          && userExists(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && existing().isSeeded == false
+          && userExists(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,451 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: #231926;
+    background-color: #FAF7F9;
+    overflow-x: clip;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Subtle rose-tinted architectural drafting grid for engineering background */
+.engineering-grid-bg {
+  background-color: #FAF7F9;
+  background-image:
+    linear-gradient(to right, rgba(157, 23, 77, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(157, 23, 77, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.engineering-blueprint-surface {
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(190, 24, 93, 0.05) 0%, transparent 45%),
+    linear-gradient(to right, rgba(157, 23, 77, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(157, 23, 77, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== EDITORIAL NIGHT MODE (OBSIDIAN & BURGUNDY/GOLD) ==================== */
+html.dark {
+  color-scheme: dark;
+  color: #F3ECF1;
+  background-color: #120F15;
+}
+
+html.dark body {
+  background-color: #120F15;
+  color: #F3ECF1;
+}
+
+html.dark .engineering-grid-bg {
+  background-color: #120F15;
+  background-image:
+    linear-gradient(to right, rgba(244, 114, 182, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 114, 182, 0.045) 1px, transparent 1px);
+}
+
+html.dark .engineering-blueprint-surface {
+  background-color: #17131C;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(190, 24, 93, 0.14) 0%, transparent 48%),
+    linear-gradient(to right, rgba(244, 114, 182, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 114, 182, 0.04) 1px, transparent 1px);
+}
+
+/* Harmonized dark surface remapping */
+html.dark .bg-\[\#FAF7F9\],
+html.dark .bg-\[\#FAF7F9\]\/95,
+html.dark .bg-\[\#FAF7F9\]\/90,
+html.dark .bg-\[\#FAF7F9\]\/85,
+html.dark .bg-\[\#FAF7F9\]\/80,
+html.dark .bg-\[\#FAF7F9\]\/75,
+html.dark .bg-\[\#FAF7F9\]\/70 {
+  background-color: rgba(22, 18, 27, 0.92) !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/70,
+html.dark .bg-white\/65,
+html.dark .bg-white\/60 {
+  background-color: rgba(29, 24, 35, 0.92) !important;
+}
+
+html.dark .bg-\[\#FDF2F8\],
+html.dark .bg-\[\#FDF2F8\]\/95,
+html.dark .bg-\[\#FDF2F8\]\/90,
+html.dark .bg-\[\#FDF2F8\]\/75,
+html.dark .bg-\[\#FDF2F8\]\/65,
+html.dark .bg-\[\#FDF2F8\]\/60 {
+  background-color: rgba(157, 23, 77, 0.16) !important;
+}
+
+html.dark .bg-\[\#F3ECF1\],
+html.dark .bg-\[\#EFE6EC\],
+html.dark .bg-\[\#EFE5EC\],
+html.dark .bg-\[\#F5F0F4\],
+html.dark .bg-\[\#F5EDF2\] {
+  background-color: #241D2C !important;
+}
+
+html.dark .bg-\[\#FAF7F9\]\/60 {
+  background-color: rgba(22, 18, 27, 0.86) !important;
+}
+
+html.dark .bg-\[\#FDF2F8\]\/80 {
+  background-color: rgba(157, 23, 77, 0.16) !important;
+}
+
+html.dark .bg-\[\#FFF1F2\] {
+  background-color: rgba(190, 18, 60, 0.16) !important;
+}
+
+html.dark .bg-\[\#ECFDF5\],
+html.dark .bg-\[\#ECFDF5\]\/75,
+html.dark .bg-\[\#ECFDF5\]\/60 {
+  background-color: rgba(4, 120, 87, 0.16) !important;
+}
+
+html.dark .bg-\[\#FFFBEB\] {
+  background-color: rgba(180, 83, 9, 0.16) !important;
+}
+
+html.dark .from-\[\#FAF7F9\]\/92 {
+  --tw-gradient-from: rgba(18, 15, 21, 0.96) !important;
+}
+html.dark .via-\[\#FAF7F9\]\/78 {
+  --tw-gradient-via: rgba(18, 15, 21, 0.84) !important;
+}
+html.dark .to-\[\#FAF7F9\]\/25 {
+  --tw-gradient-to: rgba(18, 15, 21, 0.48) !important;
+}
+
+/* Dark Borders */
+html.dark .border-\[\#E8DCE4\],
+html.dark .border-\[\#E6D7E1\],
+html.dark .border-\[\#E6D7E1\]\/90,
+html.dark .border-\[\#E6D7E1\]\/85,
+html.dark .border-\[\#E6D7E1\]\/80,
+html.dark .border-\[\#EFE6EC\],
+html.dark .border-\[\#EFE5EC\],
+html.dark .border-\[\#DDD0D9\] {
+  border-color: #30263A !important;
+}
+
+html.dark .divide-\[\#EFE6EC\] > :not(:last-child),
+html.dark .divide-\[\#EFE5EC\] > :not(:last-child) {
+  border-color: #2A2133 !important;
+}
+
+html.dark .border-\[\#FECDD3\],
+html.dark .border-\[\#FBCFE8\] {
+  border-color: rgba(244, 114, 182, 0.32) !important;
+}
+
+html.dark .border-\[\#A7F3D0\] {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.dark .border-\[\#FDE68A\] {
+  border-color: rgba(251, 191, 36, 0.32) !important;
+}
+
+html.dark .divide-\[\#E6D7E1\] > :not(:last-child) {
+  border-color: #30263A !important;
+}
+
+/* Dark Ink Hierarchy */
+html.dark .text-\[\#1F1622\],
+html.dark .text-\[\#231926\],
+html.dark .text-\[\#2D2231\],
+html.dark .text-\[\#35283A\] {
+  color: #F4EDF2 !important;
+}
+
+html.dark .text-\[\#3B2E40\],
+html.dark .text-\[\#3E3143\],
+html.dark .text-\[\#45384B\],
+html.dark .text-\[\#4A3D4F\],
+html.dark .text-\[\#5A4B5E\],
+html.dark .text-\[\#5E4E63\] {
+  color: #C7BACD !important;
+}
+
+html.dark .text-\[\#6B5A70\],
+html.dark .text-\[\#7A6B7D\],
+html.dark .text-\[\#7C6D80\] {
+  color: #9E8FA6 !important;
+}
+
+html.dark .text-\[\#9D174D\],
+html.dark .text-\[\#881337\],
+html.dark .text-\[\#7B4B64\] {
+  color: #F472B6 !important;
+}
+
+html.dark .text-\[\#047857\],
+html.dark .text-\[\#065F46\],
+html.dark .text-\[\#064E3B\] {
+  color: #6EE7B7 !important;
+}
+
+html.dark .text-\[\#BE123C\],
+html.dark .text-\[\#9F1239\] {
+  color: #FDA4AF !important;
+}
+
+html.dark .text-\[\#1F2937\] {
+  color: #E8DFE9 !important;
+}
+
+html.dark .text-\[\#B45309\],
+html.dark .text-\[\#92400E\] {
+  color: #FCD34D !important;
+}
+
+html.dark .bg-\[\#1F1622\] {
+  background-color: #0D0B10 !important;
+  border: 1px solid #2A2133;
+}
+
+/* Hover adjustments in dark mode */
+html.dark .hover\:bg-\[\#FAF7F9\]:hover,
+html.dark .hover\:bg-\[\#FAF7F9\]\/90:hover,
+html.dark .hover\:bg-\[\#FAF7F9\]\/70:hover,
+html.dark .hover\:bg-white\/80:hover {
+  background-color: rgba(45, 36, 54, 0.8) !important;
+}
+
+/* Print Styles for One-Page Cheat Sheet PDF Export */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #cheat-sheet-printable,
+  #cheat-sheet-printable * {
+    visibility: visible !important;
+  }
+  #cheat-sheet-printable {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: #ffffff !important;
+    color: #1F1622 !important;
+    padding: 24px !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== USER APPEARANCE CUSTOMIZATION (PALETTES, FONTS, SPACING) ==================== */
+
+/* Selectable Font Styles */
+html[data-font="editorial"] {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[data-font="modern"] {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[data-font="soft"] {
+  --font-display: "Nunito", "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Nunito", "Plus Jakarta Sans", sans-serif;
+}
+
+html[data-font="classic"] {
+  --font-display: "Lora", Georgia, serif;
+  --font-sans: "Lora", Georgia, serif;
+}
+
+html[data-font="mono"] {
+  --font-display: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html[data-font] body,
+html[data-font] p,
+html[data-font] button,
+html[data-font] input,
+html[data-font] select,
+html[data-font] textarea,
+html[data-font] td,
+html[data-font] th {
+  font-family: var(--font-sans);
+}
+
+html[data-font] h1,
+html[data-font] h2,
+html[data-font] h3,
+html[data-font] .font-display {
+  font-family: var(--font-display);
+}
+
+html[data-font] code,
+html[data-font] pre,
+html[data-font] .font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Selectable Reading Line Spacing */
+html[data-spacing="compact"] p,
+html[data-spacing="compact"] li {
+  line-height: 1.48 !important;
+}
+
+html[data-spacing="relaxed"] p,
+html[data-spacing="relaxed"] li {
+  line-height: 1.88 !important;
+  letter-spacing: 0.01em;
+}
+
+/* Selectable Accent Color Palettes (works in both Light & Editorial Night Mode) */
+html[data-palette="lavender"] {
+  --accent-primary: #6D28D9;
+  --accent-hover: #5B21B6;
+  --accent-deep: #4C1D95;
+  --accent-tint: #F5F3FF;
+  --accent-border: #DDD6FE;
+  --accent-surface: #FAF8FF;
+  --accent-dark-ink: #C4B5FD;
+  --accent-dark-tint: rgba(109, 40, 217, 0.18);
+  --accent-grid: rgba(109, 40, 217, 0.045);
+}
+
+html[data-palette="emerald"] {
+  --accent-primary: #047857;
+  --accent-hover: #065F46;
+  --accent-deep: #064E3B;
+  --accent-tint: #ECFDF5;
+  --accent-border: #A7F3D0;
+  --accent-surface: #F5FBF8;
+  --accent-dark-ink: #6EE7B7;
+  --accent-dark-tint: rgba(4, 120, 87, 0.18);
+  --accent-grid: rgba(4, 120, 87, 0.045);
+}
+
+html[data-palette="sapphire"] {
+  --accent-primary: #1D4ED8;
+  --accent-hover: #1E40AF;
+  --accent-deep: #1E3A8A;
+  --accent-tint: #EFF6FF;
+  --accent-border: #BFDBFE;
+  --accent-surface: #F6F9FE;
+  --accent-dark-ink: #93C5FD;
+  --accent-dark-tint: rgba(29, 78, 216, 0.18);
+  --accent-grid: rgba(29, 78, 216, 0.045);
+}
+
+html[data-palette="terracotta"] {
+  --accent-primary: #C2410C;
+  --accent-hover: #9A3412;
+  --accent-deep: #7C2D12;
+  --accent-tint: #FFF7ED;
+  --accent-border: #FED7AA;
+  --accent-surface: #FDF9F5;
+  --accent-dark-ink: #FDBA74;
+  --accent-dark-tint: rgba(194, 65, 12, 0.18);
+  --accent-grid: rgba(194, 65, 12, 0.045);
+}
+
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#9D174D\] {
+  background-color: var(--accent-primary) !important;
+}
+html[data-palette]:not([data-palette="rose"]) .hover\:bg-\[\#831843\]:hover {
+  background-color: var(--accent-hover) !important;
+}
+html[data-palette]:not([data-palette="rose"]) .text-\[\#9D174D\] {
+  color: var(--accent-primary) !important;
+}
+html[data-palette]:not([data-palette="rose"]) .text-\[\#881337\] {
+  color: var(--accent-deep) !important;
+}
+html[data-palette]:not([data-palette="rose"]) .border-\[\#9D174D\],
+html[data-palette]:not([data-palette="rose"]) .hover\:border-\[\#9D174D\]:hover,
+html[data-palette]:not([data-palette="rose"]) .focus\:border-\[\#9D174D\]:focus {
+  border-color: var(--accent-primary) !important;
+}
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\],
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/80,
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/75,
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/70,
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/65,
+html[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/60 {
+  background-color: var(--accent-tint) !important;
+}
+html[data-palette]:not([data-palette="rose"]) .border-\[\#FBCFE8\],
+html[data-palette]:not([data-palette="rose"]) .border-\[\#FBCFE8\]\/75,
+html[data-palette]:not([data-palette="rose"]) .border-\[\#FBCFE8\]\/70 {
+  border-color: var(--accent-border) !important;
+}
+html[data-palette]:not([data-palette="rose"]):not(.dark) .bg-\[\#FAF7F9\],
+html[data-palette]:not([data-palette="rose"]):not(.dark) .engineering-grid-bg {
+  background-color: var(--accent-surface) !important;
+}
+html[data-palette]:not([data-palette="rose"]) .engineering-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--accent-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--accent-grid) 1px, transparent 1px) !important;
+}
+
+/* Harmonized palette accents inside Dark Mode */
+html.dark[data-palette]:not([data-palette="rose"]) .text-\[\#9D174D\],
+html.dark[data-palette]:not([data-palette="rose"]) .text-\[\#881337\] {
+  color: var(--accent-dark-ink) !important;
+}
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\],
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/80,
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/75,
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/70,
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/65,
+html.dark[data-palette]:not([data-palette="rose"]) .bg-\[\#FDF2F8\]\/60 {
+  background-color: var(--accent-dark-tint) !important;
+}
+
