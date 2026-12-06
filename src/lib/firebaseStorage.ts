@@ -569,7 +569,7 @@ export async function fetchCloudKnowledge(uid: string): Promise<KnowledgeEntry[]
         sourceTitle:
           typeof data.sourceTitle === 'string' && data.sourceTitle.trim()
             ? data.sourceTitle.slice(0, 180)
-            : 'Bilgi Kaynağı',
+            : 'Teknik Doküman',
         sourceRef:
           typeof data.sourceRef === 'string' &&
           !/^\s*(javascript|data|vbscript):/i.test(data.sourceRef)
@@ -609,7 +609,7 @@ export async function saveCloudKnowledgeEntry(
 
   const safeCategory = sanitizeKnowledgeCategory(entry.category);
   const safeSourceType = sanitizeKnowledgeSource(entry.sourceType);
-  const safeSourceTitle = entry.sourceTitle.trim().slice(0, 180) || 'Bilgi Kaynağı';
+  const safeSourceTitle = entry.sourceTitle.trim().slice(0, 180) || 'Teknik Doküman';
   const rawSourceRef = (entry.sourceRef ?? '').trim().slice(0, 320);
   const safeSourceRef = /^\s*(javascript|data|vbscript):/i.test(rawSourceRef) ? '' : rawSourceRef;
   const safeTitle = entry.title.trim().slice(0, 180) || 'Başlıksız Kayıt';
@@ -720,7 +720,7 @@ export async function syncKnowledgeCorpusToCloud(
   entries: KnowledgeEntry[]
 ): Promise<KnowledgeEntry[]> {
   const synced: KnowledgeEntry[] = [];
-  for (const entry of entries.slice(0, 25)) {
+  for (const entry of entries.slice(0, 35)) {
     const saved = await saveCloudKnowledgeEntry(uid, entry);
     synced.push(saved);
   }
@@ -733,15 +733,19 @@ export async function syncMissingKnowledgeToCloud(
   remoteExisting: KnowledgeEntry[]
 ): Promise<KnowledgeEntry[]> {
   const remoteMap = new Map(remoteExisting.map((item) => [item.id, item]));
-  const toSync = curatedEntries.filter((pack) => {
+  const toSync: KnowledgeEntry[] = [];
+  for (const pack of curatedEntries) {
     const remote = remoteMap.get(pack.id);
-    if (!remote) return true;
-    // Re-sync only if local curated pack was enriched with substantially newer content
-    return pack.content.length > remote.content.length + 120;
-  });
+    if (!remote) {
+      toSync.push(pack);
+    } else if (pack.content.length > remote.content.length + 80) {
+      // Preserve user's bookmark star when updating enriched curated content
+      toSync.push({ ...pack, starred: remote.starred });
+    }
+  }
 
   const synced: KnowledgeEntry[] = [];
-  for (const entry of toSync.slice(0, 15)) {
+  for (const entry of toSync.slice(0, 25)) {
     const saved = await saveCloudKnowledgeEntry(uid, entry);
     synced.push(saved);
   }

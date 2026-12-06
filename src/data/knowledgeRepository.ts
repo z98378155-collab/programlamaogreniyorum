@@ -1,3 +1,13 @@
+import {
+  buildAuthJwtOauthContent,
+  buildBackendGlossaryProtocolsContent,
+  buildCachingRedisPerformanceContent,
+  buildCleanArchPatternsContent,
+  buildDockerK8sCicdContent,
+  buildMessagingQueuesAsyncContent,
+  buildObservabilityTestingContent,
+  buildRestApiHttpDesignContent,
+} from './backendKnowledgePacks';
 import { CYBER_LAW_DEFENSE_MODULES } from './cyberLawAndDefense';
 import { CYBER_SECURITY_MODULES, type CyberModule } from './cyberSecurity';
 import { LANGUAGE_ORDER, LANGUAGES } from './languages';
@@ -56,15 +66,15 @@ export interface KnowledgeEntry {
 }
 
 export const KNOWLEDGE_CATEGORY_LABELS: Record<KnowledgeCategoryId, string> = {
-  'dbms-ai': 'Veri Tabanları & Yapay Zeka',
-  'cloud-deploy': 'Bulut, Git & Yayına Alma',
-  'dotnet-api': 'C#, .NET & API Mimarisi',
-  'meb-cyber': 'Temel Siber Güvenlik',
+  'dbms-ai': 'Veri Tabanı, Cache & AI',
+  'cloud-deploy': 'Bulut, Docker & Git',
+  'dotnet-api': 'API, .NET & Gözlemlenebilirlik',
+  'meb-cyber': 'Kimlik & Siber Güvenlik',
   fintech: 'FinTech & Finansal Güvenlik',
   'cyber-law': 'Siber Güvenlik Hukuku',
   'cyber-defense': 'Kurumsal Siber Savunma',
-  'vtys-youtube': 'VTYS, SQL, PHP & 8 Dil',
-  'software-eng': 'Programlama Temelleri',
+  'vtys-youtube': 'SQL, PHP & Ağ Protokolleri',
+  'software-eng': 'Mimari, Kuyruk & Temeller',
   custom: 'Kişisel Bilgi Notu',
 };
 
@@ -122,8 +132,15 @@ function formatCyberModules(modules: CyberModule[]): string {
 
 function buildDbmsContent(): string {
   const dbmsItems = TECH_CATALOG_ITEMS.filter((i) => i.category === 'dbms');
+  const intro = `## 0. Veri Tabanı Temel Tanımları ve Seçim Kriterleri
+- RDBMS (İlişkisel Veri Tabanı): Verileri şeması belirli satır/sütun tablolarında saklar; Primary Key / Foreign Key ile veri bütünlüğünü ve ACID işlemlerini (finans, sipariş, envanter) garanti eder (PostgreSQL, MS SQL Server, MySQL, Oracle).
+- NoSQL (İlişkisel Olmayan Veri Tabanı): Esnek belge (MongoDB), anahtar-değer (Redis), geniş sütun (Cassandra) veya graf (Neo4j) modelleriyle yüksek yazma hızı, esnek şema ve yatay ölçekleme sunar.
+- OLTP vs OLAP: OLTP (Online Transaction Processing) saniyede binlerce kısa INSERT/UPDATE/SELECT işlemini (canlı uygulama DB'si) yürütür; OLAP (Online Analytical Processing) milyonlarca satır üzerinden raporlama ve iş zekası analizleri (BigQuery, ClickHouse, Snowflake) yapar.
+- Seçim Kuralı: Güçlü tutarlılık, karmaşık JOIN ve finansal işlemler için önce PostgreSQL veya MS SQL Server seç; oturum/önbellek/hız sınırı için yanına Redis ekle; değişken ürün katalogları veya içerik belgeleri için MongoDB değerlendir.`;
+
   return clampContent(
     [
+      intro,
       '## 1. Veri Tabanı Yönetim Sistemleri (DBMS) — Eksiksiz Karşılaştırma',
       ...dbmsItems.map(
         (item) =>
@@ -157,9 +174,18 @@ function buildLibrariesDevOpsContent(): string {
 }
 
 function buildAi2026Content(): string {
+  const aiDefinitions = `## 0. Yapay Zeka ve LLM Mühendislik Sözlüğü
+- LLM (Large Language Model): Büyük metin ve kod veri setleri üzerinde eğitilmiş, bağlamı anlayıp yeni metin, kod veya yapısal JSON üretebilen sinir ağı modelidir.
+- Token ve Bağlam Penceresi (Context Window): Modelin tek seferde okuyup işleyebildiği metin parçacığı (token) kapasitesidir; uzun kod tabanları ve doküman analizinde belirleyicidir.
+- RAG (Retrieval-Augmented Generation): Modeli yeniden eğitmek yerine önce şirketin kendi veritabanından/vektör indeksinden (pgvector, Qdrant) ilgili belgeleri çekip modele bağlam olarak vererek güncel ve doğrulanabilir yanıt üretme mimarisidir.
+- Function Calling / Tool Use: LLM'in yalnızca metin üretmek yerine geliştiricinin tanımladığı backend fonksiyonlarını (SQL sorgusu, hava durumu API'si, sipariş durumu kontrolü) yapısal JSON parametreleriyle güvenle çağırmasıdır.
+- Embedding (Vektör Gömme): Metni anlamsal yakınlığı ölçülebilir sayısal vektörlere dönüştürür; kelime eşleşmesi yerine anlam tabanlı (semantic) arama yapmayı sağlar.
+- Prompt Injection Güvenliği: Kullanıcı girdisinin sistem talimatlarını geçersiz kılmaya çalışmasıdır; üretimde sistem talimatı ile kullanıcı girdisi ayrılır, modelin araç çağrıları en az yetki ilkesiyle sınırlandırılır.`;
+
   return clampContent(
     [
-      '## 1. Genel Amaçlı Büyük Dil Modelleri (2026 Sonu Güncel Sürümler)',
+      aiDefinitions,
+      '## 1. Genel Amaçlı Büyük Dil Modelleri (2026 Güncel Sürümler)',
       ...AI_LLM_MODELS.map(
         (m) =>
           `### ${m.platform} — ${m.latestVersions}\n- Odak Alanı: ${m.focusTag}\n- Hangi Amaçla Kullanılır: ${m.purpose}\n- Nasıl Kullanılır & Platform: ${m.howToUse}`
@@ -174,7 +200,14 @@ function buildAi2026Content(): string {
 }
 
 function buildCloudDeployAndGitContent(): string {
-  return clampContent(`## 1. BaaS (Backend-as-a-Service) Platformları
+  return clampContent(`## 0. Bulut Hizmet Modelleri (IaaS, PaaS, BaaS, Serverless Tanımları)
+- IaaS (Infrastructure as a Service): Ham sanal sunucu, disk ve ağ altyapısını kiralarsın; işletim sistemi ve güvenliği sen yönetirsin (AWS EC2, Azure VM, Hetzner).
+- PaaS (Platform as a Service): Kodunu veya Dockerfile'ını gönderirsin; sunucu yaması, SSL ve otomatik ölçeklemeyi platform üstlenir (Render, Railway, Vercel, Azure App Service).
+- BaaS (Backend-as-a-Service): Kimlik doğrulama, veritabanı, dosya depolama ve anlık senkronizasyon hazır API olarak sunulur (Firebase, Supabase, Appwrite).
+- Serverless (Sunucusuz): Kod yalnızca istek geldiğinde çalışır, boşta dururken ücret yazmaz (AWS Lambda, Cloudflare Workers, Neon DB); ani soğuk başlangıç (cold start) gecikmesine dikkat edilir.
+- Ortam Değişkenleri (.env ve Secrets): API anahtarları, veritabanı şifreleri ve JWT sırları asla Git deposuna yazılmaz; geliştirme (.env.local) ve üretim ortam değişkenleri tamamen ayrı tutulur.
+
+## 1. BaaS (Backend-as-a-Service) Platformları
 - Firebase | Taban: NoSQL (Firestore) | Öne Çıkan: Google ekosistemi, güçlü mobil SDK'lar, çevrimdışı (offline) senkronizasyon, anlık bildirim | İdeal: Mobil uygulamalar (Android/iOS/Flutter) ve hızlı prototipler.
 - Supabase | Taban: PostgreSQL (SQL) | Öne Çıkan: Açık kaynak, satır bazlı güvenlik (RLS), otomatik REST/GraphQL API | İdeal: İlişkisel veri gerektiren modern web uygulamaları ve SaaS projeleri.
 - Appwrite | Taban: Belge / SQL destekli | Öne Çıkan: Tamamen açık kaynak, tek Docker komutuyla kendi sunucuna (self-host) kurulum | İdeal: Veri gizliliğine önem veren self-host projeler.
@@ -271,7 +304,14 @@ function buildCloudDeployAndGitContent(): string {
 }
 
 function buildDotNetGlobalExceptionContent(): string {
+  const archIntro = `## 0. ASP.NET Core Temel Mimari Tanımları
+- Middleware Pipeline (Ara Katman Hattı): Sunucuya gelen her HTTP isteği sırayla kayıtlı ara katmanlardan (ExceptionHandler -> HTTPS -> CORS -> Authentication -> Authorization -> Endpoint) geçer ve yanıt dönüşte ters sırayla çıkar. Sıralama hayati önem taşır.
+- DTO (Data Transfer Object): İstemciden alınan veya istemciye gönderilen veriyi taşıyan sade sözleşme nesnesidir; veritabanı Entity sınıfının doğrudan dışarı açılmasını (over-posting ve veri sızıntısı) engeller.
+- Dependency Injection (DI): Sınıfların kendi bağımlılıklarını new ile oluşturması yerine IoC konteynerinden (AddScoped / AddSingleton / AddTransient) kurucu metot aracılığıyla almasıdır.
+- GlobalExceptionHandler: Tüm kontrolsüz istisnaları tek merkezde yakalayıp Serilog ile TraceId eşliğinde kaydeden ve istemciye teknik detay sızdırmayan standart ProblemDetails JSON yanıtı dönen yapıdır.`;
+
   const ormSection = [
+    archIntro,
     '## 1. MS SQL Server Odaklı .NET ORM & Sürücü Kütüphaneleri',
     ...DOTNET_ORM_TOOLS.map(
       (o) => `- ${o.name} (${o.basedOn}): ${o.role} | Kullanım: ${o.howToUse}`
@@ -581,19 +621,147 @@ function buildCagProgramlamaTemelleriContent(): string {
 - Mantıksal Hata (Logic Error): Program hatasız çalışır ancak yanlış sonuç üretir (ör. ortalama alırken parantez unutmak); breakpoint ve adım adım izleme (step-over/step-into) ile bulunur.`);
 }
 
-const DEFAULT_ISO = '2026-12-05T05:50:00.000Z';
+const DEFAULT_ISO = '2026-12-06T02:30:00.000Z';
 
 export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
   return [
     {
+      id: 'kb_rest_api_http_design',
+      category: 'dotnet-api',
+      sourceType: 'curriculum',
+      sourceTitle: 'REST API & HTTP Mimarisi',
+      sourceRef: '',
+      title: 'REST API Tasarımı, HTTP Protokolü, Durum Kodları ve Versiyonlama Rehberi',
+      summary:
+        'HTTP/1.1–3 farkları, durumsuzluk, idempotency, kurumsal URL/sayfalama (Offset vs Cursor) kuralları, tüm HTTP durum kodları, ProblemDetails hata gövdesi, Rate Limiting, CORS ve Idempotency-Key rehberi.',
+      content: clampContent(buildRestApiHttpDesignContent()),
+      tags: ['REST API', 'HTTP/2', 'Idempotency', 'ProblemDetails', 'Cursor Pagination', 'CORS', 'Rate Limit'],
+      starred: true,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_auth_jwt_oauth_security',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'Kimlik Doğrulama & Yetkilendirme',
+      sourceRef: '',
+      title: 'Kimlik Doğrulama & Yetkilendirme: Session, JWT, OAuth 2.0, OIDC ve RBAC/ABAC',
+      summary:
+        'AuthN vs AuthZ farkı, Stateful Session vs Stateless JWT, Access/Refresh Token Rotation, OAuth 2.0 + PKCE, OIDC, RBAC/ABAC, IDOR koruması, Argon2id parola özetleme ve güvenli çerez bayrakları.',
+      content: clampContent(buildAuthJwtOauthContent()),
+      tags: ['JWT', 'OAuth 2.0', 'OIDC', 'PKCE', 'RBAC', 'ABAC', 'Session', 'Argon2id'],
+      starred: true,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_caching_redis_performance',
+      category: 'dbms-ai',
+      sourceType: 'curriculum',
+      sourceTitle: 'Önbellekleme, Redis & Performans',
+      sourceRef: '',
+      title: 'Önbellekleme (Caching), Redis Veri Yapıları ve Veritabanı Performans Rehberi',
+      summary:
+        'Cache-Aside/Write-Through stratejileri, Stampede/Penetration/Avalanche tuzakları, Redis String/Hash/ZSET/Streams kullanımı, B-Tree ve bileşik indeks kuralları, N+1 çözümü ve Connection Pooling.',
+      content: clampContent(buildCachingRedisPerformanceContent()),
+      tags: ['Redis', 'Caching', 'B-Tree Index', 'N+1', 'Connection Pool', 'TTL', 'Performans'],
+      starred: true,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_clean_arch_design_patterns',
+      category: 'software-eng',
+      sourceType: 'curriculum',
+      sourceTitle: 'Clean Architecture, SOLID & DDD',
+      sourceRef: '',
+      title: 'Clean Architecture, SOLID İlkeleri, DDD Sözlüğü ve Backend Tasarım Desenleri',
+      summary:
+        'SOLID ilkelerinin net backend tanımları, Katmanlı vs Clean vs Hexagonal mimari, DDD (Entity, Value Object, Aggregate, Bounded Context), DI yaşam süreleri, CQRS, Unit of Work ve Circuit Breaker.',
+      content: clampContent(buildCleanArchPatternsContent()),
+      tags: ['SOLID', 'Clean Architecture', 'DDD', 'CQRS', 'Dependency Injection', 'Circuit Breaker'],
+      starred: true,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_messaging_queues_async',
+      category: 'software-eng',
+      sourceType: 'curriculum',
+      sourceTitle: 'Mesaj Kuyrukları & Olay Güdümlü Mimari',
+      sourceRef: '',
+      title: 'Asenkron Mimari, Mesaj Kuyrukları, RabbitMQ, Apache Kafka ve Outbox Deseni',
+      summary:
+        'Senkron vs asenkron iletişim, Backpressure, ACK/NACK, Dead Letter Queue (DLQ), RabbitMQ Exchange türleri vs Apache Kafka Commit Log mimarisi, Idempotent Consumer ve Transactional Outbox.',
+      content: clampContent(buildMessagingQueuesAsyncContent()),
+      tags: ['RabbitMQ', 'Apache Kafka', 'Event-Driven', 'Outbox', 'DLQ', 'Asenkron'],
+      starred: false,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_docker_kubernetes_cicd',
+      category: 'cloud-deploy',
+      sourceType: 'cloud',
+      sourceTitle: 'Docker, Kubernetes & CI/CD',
+      sourceRef: '',
+      title: 'Docker Konteyner Mimarisi, Docker Compose, Kubernetes ve CI/CD Dağıtım Rehberi',
+      summary:
+        'Konteyner vs VM farkı, Multi-Stage Dockerfile ve Compose üretim şablonu, Kubernetes Pod/Deployment/Service/Ingress/HPA tanımları ile Rolling, Blue/Green ve Canary dağıtım stratejileri.',
+      content: clampContent(buildDockerK8sCicdContent()),
+      tags: ['Docker', 'Docker Compose', 'Kubernetes', 'CI/CD', 'Blue-Green', 'Canary'],
+      starred: false,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_observability_testing_reliability',
+      category: 'dotnet-api',
+      sourceType: 'curriculum',
+      sourceTitle: 'Gözlemlenebilirlik & Backend Test',
+      sourceRef: '',
+      title: 'Gözlemlenebilirlik (Log, Metrik, Tracing), SLI/SLO ve Backend Test Piramidi',
+      summary:
+        'Yapısal JSON loglama, RED metrikleri (p95/p99), OpenTelemetry Tracing, SLI/SLO/SLA/Error Budget tanımları, Liveness/Readiness sağlık kontrolleri, Graceful Shutdown, Unit/Testcontainers/Yük testleri.',
+      content: clampContent(buildObservabilityTestingContent()),
+      tags: ['Observability', 'OpenTelemetry', 'Prometheus', 'SLO/SLA', 'Testcontainers', 'Unit Test'],
+      starred: false,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_backend_glossary_protocols',
+      category: 'vtys-youtube',
+      sourceType: 'curriculum',
+      sourceTitle: 'Backend & Ağ Protokolleri Sözlüğü',
+      sourceRef: '',
+      title: 'Backend & Ağ Sözlüğü: DNS, TLS, Proxy, Load Balancer, gRPC/GraphQL ve Dağıtık Sistemler',
+      summary:
+        'DNS, TCP/TLS 1.3, Reverse Proxy, API Gateway, L4/L7 Load Balancer, CDN; REST vs GraphQL vs gRPC vs WebSocket vs SSE karşılaştırması; CAP Teoremi, Replikasyon, Sharding ve Locking tanımları.',
+      content: clampContent(buildBackendGlossaryProtocolsContent()),
+      tags: ['DNS', 'TLS', 'Load Balancer', 'API Gateway', 'gRPC', 'GraphQL', 'CAP Teoremi', 'Sharding'],
+      starred: true,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
       id: 'kb_dbms_libraries_devops',
       category: 'dbms-ai',
       sourceType: 'catalog',
-      sourceTitle: 'Veri Tabanları (DBMS), Kütüphaneler, IDE & DevOps Tam Kataloğu',
+      sourceTitle: 'Veri Tabanları (DBMS), Kütüphaneler, IDE & DevOps',
       sourceRef: '',
       title: 'Veri Tabanları (DBMS), Programlama Kütüphaneleri, IDE ve DevOps Araçları',
       summary:
-        'Tüm veri tabanı yönetim sistemleri (DBMS), web/mobil/veri bilimi/ML kütüphaneleri, IDE editörleri ve DevOps araçlarının ne işe yaradığı, hangi dil/mimari tabanlı olduğu, Windows/Linux/macOS desteği ve nasıl kullanıldığı.',
+        'RDBMS vs NoSQL ve OLTP vs OLAP temel tanımları; tüm veri tabanı yönetim sistemleri, web/veri bilimi kütüphaneleri, IDE ve DevOps araçlarının mimari karşılaştırması.',
       content: buildDbmsAndLibrariesContent(),
       tags: ['DBMS', 'MS SQL', 'PostgreSQL', 'MongoDB', 'Redis', '.NET', 'React', 'Python', 'Docker', 'VS Code'],
       starred: true,
@@ -605,14 +773,14 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       id: 'kb_ai_models_2026',
       category: 'dbms-ai',
       sourceType: 'catalog',
-      sourceTitle: '2026 Güncel Yapay Zeka Modelleri & Kodlama Ajanları',
+      sourceTitle: 'Yapay Zeka Modelleri & LLM Mühendisliği',
       sourceRef: '',
-      title: '2026 Güncel Yapay Zeka Modelleri (LLM) ve Yazılım Ajanları',
+      title: 'Yapay Zeka (LLM) Mühendislik Sözlüğü, 2026 Modelleri ve Yazılım Ajanları',
       summary:
-        '2026 sonu itibarıyla en güncel büyük dil modelleri (son sürümleri ve amaçları) ile Cursor, Claude Code, GitHub Copilot, OpenAI Codex CLI, Ollama ve v0/Lovable/Replit kullanım rehberi.',
+        'LLM, Token, RAG, Function Calling, Embedding ve Prompt Injection temel tanımları ile 2026 güncel dil modelleri ve kodlama ajanlarının kullanım alanları.',
       content: buildAi2026Content(),
-      tags: ['Yapay Zeka', 'LLM 2026', 'Gemini 4', 'GPT-6.2', 'Claude 5.5', 'DeepSeek', 'Ollama', 'Cursor'],
-      starred: true,
+      tags: ['Yapay Zeka', 'RAG', 'Embedding', 'Function Calling', 'LLM', 'Ollama', 'Cursor'],
+      starred: false,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
       updatedAt: DEFAULT_ISO,
@@ -623,9 +791,9 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceType: 'cloud',
       sourceTitle: 'Bulut Platformları, Yayına Alma & Git',
       sourceRef: '',
-      title: 'Firebase, Supabase, Vercel, Render, Netlify, Railway & Git/GitHub Rehberi',
+      title: 'IaaS/PaaS/BaaS Tanımları, Bulut Yayına Alma (Vercel, Render, Railway) & Git Rehberi',
       summary:
-        'BaaS, Hosting/PaaS, sunucusuz veritabanı ve kurumsal bulut platformları; GitHub→Vercel, Supabase, Firebase, Render, Netlify, Railway adım adım bağlantı/yayına alma adımları ve Git sürüm kontrol iş akışı.',
+        'IaaS/PaaS/BaaS/Serverless temel tanımları, ortam değişkeni güvenliği, bulut platformları karşılaştırması, adım adım yayına alma adımları ve Git sürüm kontrol iş akışı.',
       content: buildCloudDeployAndGitContent(),
       tags: ['Firebase', 'Supabase', 'Vercel', 'Render', 'Netlify', 'Railway', 'Git', 'GitHub'],
       starred: true,
@@ -640,20 +808,19 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceTitle: 'C#, .NET, WinForms & ASP.NET Core',
       sourceRef: '',
       title:
-        'C# (.NET), WinForms & ADO.NET, ASP.NET Core, Serilog & GlobalExceptionHandler',
+        'C# (.NET), ASP.NET Core Pipeline, Serilog, GlobalExceptionHandler & WinForms ADO.NET',
       summary:
-        'Windows Forms (MDI, System.IO, ADO.NET Connected/Disconnected, DataGridView CRUD) ile EF Core, Dapper, AutoMapper, FluentValidation, Serilog ve GlobalExceptionHandler Web API uygulama rehberi.',
+        'ASP.NET Core Middleware Pipeline, DTO ve DI tanımları; EF Core, Dapper, AutoMapper, FluentValidation, Serilog, GlobalExceptionHandler Web API ve WinForms ADO.NET uygulama rehberi.',
       content: buildDotNetGlobalExceptionContent(),
       tags: [
         'C#',
-        'WinForms',
-        'ADO.NET',
-        'DataGridView',
         'ASP.NET Core',
+        'Middleware',
         'GlobalExceptionHandler',
         'Serilog',
         'EF Core',
         'Dapper',
+        'ADO.NET',
       ],
       starred: true,
       isSeeded: true,
@@ -667,20 +834,38 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceTitle: 'Programlama Temelleri',
       sourceRef: '',
       title:
-        'Programlama Temelleri: Algoritma, Akış Diyagramı, Veri Tipleri, Listeler, Fonksiyonlar & Hata Yönetimi',
+        'Programlama Temelleri: Algoritma, Sayı Sistemleri, Veri Tipleri, Listeler & Hata Yönetimi',
       summary:
-        'Problem çözme, algoritma ve akış diyagramları, sayı sistemleri, değişkenler, giriş/çıkış, tür dönüşümü, karar/döngü yapıları, diziler/listeler/sözlükler, fonksiyonlar, dosya işlemleri ve istisna yönetimi.',
+        'Problem çözme adımları, algoritma ve akış diyagramları, sayı sistemleri, derleyici/yorumlayıcı farkı, değişkenler, operatör önceliği, döngüler, veri yapıları, fonksiyonlar ve istisna yönetimi.',
       content: buildCagProgramlamaTemelleriContent(),
       tags: [
         'Programlama Temelleri',
         'Algoritma',
-        'Akış Diyagramı',
         'Sayı Sistemleri',
         'Döngüler',
-        'Listeler',
+        'Veri Yapıları',
         'Fonksiyonlar',
         'Hata Yönetimi',
       ],
+      starred: false,
+      isSeeded: true,
+      createdAt: DEFAULT_ISO,
+      updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_vtys_youtube_and_curriculum',
+      category: 'vtys-youtube',
+      sourceType: 'curriculum',
+      sourceTitle: 'VTYS, SQL, PHP & 8 Programlama Dili',
+      sourceRef: '',
+      title: 'VTYS / SQL Normalizasyon, PHP/PDO Tam Rehberi ve 8 Dil Karşılaştırma Haritası',
+      summary:
+        'ER modelleme, anahtarlar, 1NF–3NF normalizasyon, ilişkisel cebir, PHP sözdizimi/form güvenliği/oturum/PDO veritabanı rehberi ve 8 programlama dilinin karşılaştırmalı özeti.',
+      content: clampContent(
+        `${buildVtysYoutubeContent()}\n\n${buildLanguagesAndSeContent()}`,
+        46000
+      ),
+      tags: ['VTYS', 'SQL', 'PHP', 'PDO', 'ER Diyagram', 'Normalizasyon', '8 Dil'],
       starred: true,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
@@ -692,9 +877,9 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceType: 'curriculum',
       sourceTitle: 'Temel Siber Güvenlik',
       sourceRef: '',
-      title: 'Siber Güvenlik Temelleri — Kapsamlı Rehber',
+      title: 'Siber Güvenlik Temelleri: Ağ, Kriptografi, OWASP Web Güvenliği ve Savunma',
       summary:
-        'Bilgi güvenliği ilkeleri, OSINT, ISO 27001, ağ ve kablosuz güvenlik, kriptografi, web uygulama güvenliği (OWASP) ve savunma komutlarının kapsamlı özeti.',
+        'Bilgi güvenliği ilkeleri, OSINT, ISO 27001, ağ ve kablosuz güvenlik, kriptografi, parola güvenliği, SQLi/XSS/CSRF/MitM savunması ve uygulama güvenliği komutları.',
       content: buildMebCyberContent(),
       tags: ['Siber Güvenlik', 'OSINT', 'ISO 27001', 'Ağ Güvenliği', 'Kriptografi', 'OWASP'],
       starred: false,
@@ -708,7 +893,7 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceType: 'curriculum',
       sourceTitle: 'FinTech & Finansal Güvenlik',
       sourceRef: '',
-      title: 'FinTech Güvenliği: Fidye Yazılımları, Yedekleme & İş Sürekliliği',
+      title: 'FinTech Güvenliği: Fidye Yazılımları, 3-2-1-1-0 Yedekleme & İş Sürekliliği',
       summary:
         'Fidye yazılımları (çift şantaj), 3-2-1-1-0 yedekleme stratejisi, sosyal mühendislik/oltalama savunması ve finansal ödeme/API güvenliği ilkeleri.',
       content: buildFinTechContent(),
@@ -726,7 +911,7 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceRef: '',
       title: 'Siber Güvenlik Hukuku: 7545 Sayılı Kanun, NIS2, CRA, KVKK & TCK',
       summary:
-        '7545 sayılı Siber Güvenlik Kanunu, Siber Güvenlik Başkanlığı, kritik altyapı yükümlülükleri, AB NIS2/CRA düzenlemeleri, KVKK ve TCK bilişim suçları özeti.',
+        '7545 sayılı Siber Güvenlik Kanunu, kritik altyapı yükümlülükleri, AB NIS2/CRA düzenlemeleri, KVKK veri güvenliği ve TCK bilişim suçları özeti.',
       content: buildCyberLawContent(),
       tags: ['Siber Hukuk', '7545 Kanun', 'NIS2', 'CRA', 'KVKK', 'TCK 243-245'],
       starred: false,
@@ -740,31 +925,12 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceType: 'curriculum',
       sourceTitle: 'Kurumsal Siber Savunma',
       sourceRef: '',
-      title: 'Kurumsal Siber Savunma: Derinlemesine Savunma, SOC & Olay Müdahale',
+      title: 'Kurumsal Siber Savunma: Derinlemesine Savunma, SOC, SIEM & Olay Müdahale',
       summary:
-        'Derinlemesine savunma mimarisi, ulusal ve kurumsal siber savunma organizasyonu, SOC/SIEM/SOME operasyonları, tehdit istihbaratı ve temel savunma araçları.',
+        'Derinlemesine savunma mimarisi, kurumsal siber savunma organizasyonu, SOC/SIEM/SOME operasyonları, tehdit istihbaratı ve temel savunma araçları.',
       content: buildBgdDefenseContent(),
       tags: ['Siber Savunma', 'SOC', 'SIEM', 'SOME', 'Olay Müdahale', 'Tehdit İstihbaratı'],
       starred: false,
-      isSeeded: true,
-      createdAt: DEFAULT_ISO,
-      updatedAt: DEFAULT_ISO,
-    },
-    {
-      id: 'kb_vtys_youtube_and_curriculum',
-      category: 'vtys-youtube',
-      sourceType: 'curriculum',
-      sourceTitle: 'VTYS, SQL, PHP & 8 Programlama Dili',
-      sourceRef: '',
-      title: 'VTYS / SQL, PHP Tam Konu Anlatımı, 8 Dil & Yazılım Mühendisliği Rehberi',
-      summary:
-        'Dosya sistemleri vs VTYS, ER modelleme, anahtarlar, normalizasyon, ilişkisel cebir, PHP sözdizimi/form/oturum/PDO veritabanı rehberi ve 8 dil + Yazılım Mühendisliği özeti.',
-      content: clampContent(
-        `${buildVtysYoutubeContent()}\n\n${buildLanguagesAndSeContent()}`,
-        46000
-      ),
-      tags: ['VTYS', 'SQL', 'PHP', 'PDO', 'ER Diyagram', 'Normalizasyon', 'Yazılım Müh.', '8 Dil'],
-      starred: true,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
       updatedAt: DEFAULT_ISO,

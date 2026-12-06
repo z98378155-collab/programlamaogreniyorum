@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   BookMarked,
+  BookOpen,
   Check,
   Cloud,
   CloudUpload,
@@ -10,6 +11,7 @@ import {
   Edit3,
   FolderPlus,
   Layers,
+  Network,
   Search,
   ShieldCheck,
   Star,
@@ -22,13 +24,15 @@ import {
   type KnowledgeCategoryId,
   type KnowledgeEntry,
 } from '../data/knowledgeRepository';
+import { KnowledgeVisualizer } from './KnowledgeVisualizer';
 
 type TopicFilter =
   | 'all'
-  | 'programming'
-  | 'dbms-ai'
-  | 'cloud-deploy'
   | 'dotnet-api'
+  | 'architecture'
+  | 'dbms-ai'
+  | 'protocols-sql'
+  | 'cloud-deploy'
   | 'cyber'
   | 'custom'
   | 'starred';
@@ -47,11 +51,12 @@ interface KnowledgeBankSectionProps {
 
 const FILTER_TABS: { id: TopicFilter; label: string }[] = [
   { id: 'all', label: 'Tümü' },
-  { id: 'programming', label: 'Programlama & SQL/PHP' },
-  { id: 'dbms-ai', label: 'Veri Tabanı & AI' },
-  { id: 'cloud-deploy', label: 'Bulut & Git' },
-  { id: 'dotnet-api', label: 'C# & .NET' },
-  { id: 'cyber', label: 'Siber Güvenlik & Hukuk' },
+  { id: 'dotnet-api', label: 'API & .NET' },
+  { id: 'architecture', label: 'Mimari & Kuyruk' },
+  { id: 'dbms-ai', label: 'Veri Tabanı & Cache' },
+  { id: 'protocols-sql', label: 'SQL, PHP & Protokol' },
+  { id: 'cloud-deploy', label: 'Bulut & Docker' },
+  { id: 'cyber', label: 'Kimlik & Güvenlik' },
   { id: 'custom', label: 'Kişisel Notlar' },
   { id: 'starred', label: 'Yıldızlılar' },
 ];
@@ -80,9 +85,8 @@ function getCategoryIcon(category: KnowledgeCategoryId) {
 function matchesTopicFilter(entry: KnowledgeEntry, filter: TopicFilter): boolean {
   if (filter === 'all') return true;
   if (filter === 'starred') return entry.starred;
-  if (filter === 'programming') {
-    return entry.category === 'software-eng' || entry.category === 'vtys-youtube';
-  }
+  if (filter === 'architecture') return entry.category === 'software-eng';
+  if (filter === 'protocols-sql') return entry.category === 'vtys-youtube';
   if (filter === 'cyber') {
     return (
       entry.category === 'meb-cyber' ||
@@ -94,6 +98,94 @@ function matchesTopicFilter(entry: KnowledgeEntry, filter: TopicFilter): boolean
   return entry.category === filter;
 }
 
+interface SectionHeading {
+  id: string;
+  label: string;
+}
+
+function extractSectionHeadings(content: string): SectionHeading[] {
+  const headings: SectionHeading[] = [];
+  content.split('\n').forEach((line, idx) => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('## ')) {
+      headings.push({
+        id: `kb-sec-${idx}`,
+        label: trimmed.slice(3).trim(),
+      });
+    }
+  });
+  return headings;
+}
+
+function estimateReadingMinutes(content: string): number {
+  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 185));
+}
+
+function isCodeLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  if (/^\d+\.\s/.test(trimmed)) return false;
+  return (
+    line.startsWith('  git ') ||
+    line.startsWith('  <?php') ||
+    line.startsWith('  $pdo') ||
+    line.startsWith('  $stmt') ||
+    line.startsWith('  $liste') ||
+    line.startsWith('  ?>') ||
+    line.startsWith('    ') ||
+    line.startsWith('  "') ||
+    line.startsWith('  {') ||
+    line.startsWith('  }') ||
+    trimmed.startsWith('public ') ||
+    trimmed.startsWith('using ') ||
+    trimmed.startsWith('var ') ||
+    trimmed.startsWith('dotnet ') ||
+    trimmed.startsWith('SELECT ') ||
+    trimmed.startsWith('CREATE ') ||
+    trimmed.startsWith('INSERT ') ||
+    trimmed.startsWith('VALUES ') ||
+    trimmed.startsWith('BEGIN TRANSACTION') ||
+    trimmed.startsWith('COMMIT') ||
+    trimmed.startsWith('SET ') ||
+    trimmed.startsWith('INCR ') ||
+    trimmed.startsWith('EXPIRE ') ||
+    trimmed.startsWith('FROM ') ||
+    trimmed.startsWith('WORKDIR ') ||
+    trimmed.startsWith('COPY ') ||
+    trimmed.startsWith('RUN ') ||
+    trimmed.startsWith('USER ') ||
+    trimmed.startsWith('EXPOSE ') ||
+    trimmed.startsWith('ENTRYPOINT ') ||
+    trimmed.startsWith('services:') ||
+    trimmed.startsWith('volumes:') ||
+    trimmed.startsWith('Assert.') ||
+    trimmed.startsWith('// ') ||
+    trimmed.startsWith('-- ') ||
+    trimmed.startsWith('{') ||
+    trimmed.startsWith('}') ||
+    trimmed.startsWith('[') ||
+    trimmed.startsWith('# ')
+  );
+}
+
+function renderDefinitionText(text: string): React.ReactNode {
+  const colonIdx = text.indexOf(':');
+  if (colonIdx > 1 && colonIdx <= 82) {
+    const term = text.slice(0, colonIdx).trim();
+    const rest = text.slice(colonIdx + 1).trim();
+    if (rest && !term.includes('http') && !term.includes('://')) {
+      return (
+        <>
+          <strong className="font-semibold text-[#1F1622]">{term}:</strong>{' '}
+          <span className="text-[#45384B]">{rest}</span>
+        </>
+      );
+    }
+  }
+  return <span className="text-[#45384B]">{text}</span>;
+}
+
 function renderStructuredContent(content: string): React.ReactNode {
   const lines = content.split('\n');
   const blocks: React.ReactNode[] = [];
@@ -101,12 +193,13 @@ function renderStructuredContent(content: string): React.ReactNode {
 
   const flushCode = (key: string) => {
     if (codeBuffer.length === 0) return;
-    const text = codeBuffer.join('\n');
+    const text = codeBuffer.join('\n').replace(/^\n+|\n+$/g, '');
     codeBuffer = [];
+    if (!text) return;
     blocks.push(
       <pre
         key={key}
-        className="my-3 p-4 rounded-xl bg-[#1F1622] border border-[#2D2231] overflow-x-auto font-mono text-xs leading-6 text-[#F5EDF7]"
+        className="my-3.5 p-4 rounded-xl bg-[#1F1622] border border-[#2D2231] overflow-x-auto font-mono text-xs leading-6 text-[#F5EDF7]"
       >
         {text}
       </pre>
@@ -115,49 +208,36 @@ function renderStructuredContent(content: string): React.ReactNode {
 
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
-    const isIndentedCode =
-      line.startsWith('  git ') ||
-      line.startsWith('  <?php') ||
-      line.startsWith('  $pdo') ||
-      line.startsWith('  $stmt') ||
-      line.startsWith('  $liste') ||
-      line.startsWith('  ?>') ||
-      line.startsWith('    ') ||
-      trimmed.startsWith('public ') ||
-      trimmed.startsWith('using ') ||
-      trimmed.startsWith('var ') ||
-      trimmed.startsWith('dotnet ') ||
-      trimmed.startsWith('SELECT ') ||
-      trimmed.startsWith('CREATE ') ||
-      trimmed.startsWith('INSERT ') ||
-      trimmed.startsWith('{') ||
-      trimmed.startsWith('}') ||
-      trimmed.startsWith('[') ||
-      trimmed.startsWith('# ');
 
-    if (isIndentedCode) {
+    if (isCodeLine(line)) {
       codeBuffer.push(line);
+      return;
+    }
+
+    if (!trimmed) {
+      if (codeBuffer.length > 0 && idx + 1 < lines.length && isCodeLine(lines[idx + 1])) {
+        codeBuffer.push('');
+        return;
+      }
+      flushCode(`code-${idx}`);
       return;
     }
 
     flushCode(`code-${idx}`);
 
-    if (!trimmed) {
-      return;
-    }
-
     if (trimmed.startsWith('## ')) {
       blocks.push(
         <h4
           key={`h2-${idx}`}
-          className="font-display text-lg sm:text-xl font-semibold text-[#1F1622] pt-4 pb-1 border-b border-[#EFE5EC] first:pt-0"
+          id={`kb-sec-${idx}`}
+          className="scroll-mt-24 font-display text-lg sm:text-xl font-semibold text-[#1F1622] pt-5 pb-1.5 border-b border-[#EFE5EC] first:pt-0"
         >
           {trimmed.slice(3)}
         </h4>
       );
     } else if (trimmed.startsWith('### ')) {
       blocks.push(
-        <h5 key={`h3-${idx}`} className="text-sm sm:text-base font-semibold text-[#9D174D] pt-3">
+        <h5 key={`h3-${idx}`} className="text-sm sm:text-base font-semibold text-[#9D174D] pt-3.5">
           {trimmed.slice(4)}
         </h5>
       );
@@ -165,15 +245,28 @@ function renderStructuredContent(content: string): React.ReactNode {
       blocks.push(
         <div
           key={`li-${idx}`}
-          className="flex items-start gap-2.5 text-xs sm:text-sm text-[#2D2231] leading-relaxed pl-1"
+          className="flex items-start gap-2.5 text-xs sm:text-sm leading-[1.7] pl-1"
         >
           <span className="text-[#9D174D] font-bold mt-0.5 shrink-0">•</span>
-          <span>{trimmed.slice(2)}</span>
+          <span>{renderDefinitionText(trimmed.slice(2))}</span>
+        </div>
+      );
+    } else if (/^\d+\.\s/.test(trimmed)) {
+      const match = trimmed.match(/^(\d+\.)\s+(.*)$/);
+      blocks.push(
+        <div
+          key={`ol-${idx}`}
+          className="flex items-start gap-2.5 text-xs sm:text-sm leading-[1.7] pl-1"
+        >
+          <span className="font-mono text-xs font-semibold text-[#9D174D] mt-0.5 shrink-0">
+            {match?.[1]}
+          </span>
+          <span>{renderDefinitionText(match?.[2] ?? trimmed)}</span>
         </div>
       );
     } else {
       blocks.push(
-        <p key={`p-${idx}`} className="text-xs sm:text-sm text-[#45384B] leading-relaxed">
+        <p key={`p-${idx}`} className="text-xs sm:text-sm text-[#45384B] leading-[1.7]">
           {trimmed}
         </p>
       );
@@ -181,7 +274,7 @@ function renderStructuredContent(content: string): React.ReactNode {
   });
 
   flushCode('code-end');
-  return <div className="space-y-2">{blocks}</div>;
+  return <div className="space-y-2.5">{blocks}</div>;
 }
 
 export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
@@ -198,6 +291,8 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
   const [filter, setFilter] = useState<TopicFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>(entries[0]?.id ?? '');
+  const [viewMode, setViewMode] = useState<'read' | 'visual'>('read');
+  const [visualExpanded, setVisualExpanded] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editingEntry, setEditingEntry] = useState<KnowledgeEntry | null>(null);
@@ -229,6 +324,16 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
 
   const activeEntry =
     filteredEntries.find((e) => e.id === selectedId) ?? filteredEntries[0] ?? null;
+
+  const activeHeadings = useMemo(
+    () => (activeEntry ? extractSectionHeadings(activeEntry.content) : []),
+    [activeEntry]
+  );
+
+  const activeReadMinutes = useMemo(
+    () => (activeEntry ? estimateReadingMinutes(activeEntry.content) : 1),
+    [activeEntry]
+  );
 
   const syncedCount = entries.filter((e) => cloudSyncedIds.has(e.id)).length;
 
@@ -311,8 +416,8 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
               Backend Bilgi Bankası
             </h1>
             <p className="text-sm sm:text-base text-[#5E5262] leading-relaxed">
-              API mimarisi, veri tabanı yönetimi, C#/.NET, PHP, bulut/Git dağıtımı ve uygulama
-              güvenliği notları tek düzenli arşivde.
+              REST API tasarımı, JWT/OAuth2, Redis önbellekleme, Clean Architecture, RabbitMQ/Kafka,
+              Docker/Kubernetes, gözlemlenebilirlik, SQL/PHP ve güvenlik tanımları tek düzenli arşivde.
             </p>
           </div>
 
@@ -470,7 +575,7 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Konularda ara (örn: PDO, SQL, Redis, GlobalExceptionHandler, git)..."
+              placeholder="Konularda ara (örn: REST, JWT, Redis, Kafka, SOLID, Docker, SQL, OpenTelemetry)..."
               className="w-full pl-10 pr-4 py-2 rounded-lg bg-[#FCF9FB] border border-[#EFE7EC] text-sm text-[#1F1622] placeholder:text-[#8C7A92] focus:outline-none focus:border-[#9D174D]"
             />
           </div>
@@ -498,8 +603,9 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
 
         {/* 2-Column Editorial Knowledge Vault */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          {/* Left Sticky Index */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-2 max-h-[780px] overflow-y-auto pr-1">
+          {/* Left Sticky Index (hides cleanly when Visualization Mode is expanded to full width) */}
+          {!(viewMode === 'visual' && visualExpanded) && (
+            <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-2 max-h-[780px] overflow-y-auto pr-1">
             {filteredEntries.length === 0 ? (
               <div className="p-6 rounded-xl bg-white border border-[#EFE7EC] text-center space-y-2">
                 <p className="text-sm font-medium text-[#1F1622]">Eşleşen kayıt bulunamadı</p>
@@ -552,16 +658,29 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                 );
               })
             )}
-          </aside>
+            </aside>
+          )}
 
-          {/* Right Spacious Document Reader */}
+          {/* Right Spacious Document Reader / Interactive Visualizer */}
           {activeEntry && (
-            <article className="lg:col-span-8 rounded-xl bg-white border border-[#EFE7EC] p-6 sm:p-8 space-y-6">
+            <article
+              className={`${
+                viewMode === 'visual' && visualExpanded ? 'lg:col-span-12' : 'lg:col-span-8'
+              } rounded-xl bg-white border border-[#EFE7EC] p-6 sm:p-8 space-y-6`}
+            >
               {/* Top Metadata & Actions */}
               <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#EFE5EC]">
                 <div className="space-y-1.5 max-w-xl">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#9D174D]">
                     <span>{KNOWLEDGE_CATEGORY_LABELS[activeEntry.category]}</span>
+                    <span className="text-[#C9B3C2]">·</span>
+                    <span className="text-[#6E6073]">~{activeReadMinutes} dk okuma</span>
+                    {activeHeadings.length > 0 && (
+                      <>
+                        <span className="text-[#C9B3C2]">·</span>
+                        <span className="text-[#6E6073]">{activeHeadings.length} bölüm</span>
+                      </>
+                    )}
                     {cloudSyncedIds.has(activeEntry.id) && (
                       <>
                         <span className="text-[#C9B3C2]">·</span>
@@ -577,7 +696,38 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {/* Segmented Reader / Visualization Mode Toggle */}
+                  <div className="flex items-center gap-1 p-1 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setViewMode('read');
+                        setVisualExpanded(false);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        viewMode === 'read'
+                          ? 'bg-white text-[#881337] font-semibold border border-[#EFE7EC]'
+                          : 'text-[#5E5262] hover:text-[#1F1622]'
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Okuma</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('visual')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        viewMode === 'visual'
+                          ? 'bg-white text-[#881337] font-semibold border border-[#EFE7EC]'
+                          : 'text-[#5E5262] hover:text-[#1F1622]'
+                      }`}
+                    >
+                      <Network className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Görselleştirme</span>
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => onToggleStar(activeEntry)}
@@ -604,7 +754,7 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                       )
                     }
                     title="Tüm içeriği kopyala"
-                    className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1] text-xs font-medium text-[#5A4B5E] hover:border-[#9D174D] hover:text-[#1F1622] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1] text-xs font-medium text-[#5A4B5E] hover:border-[#9D174D] hover:text-[#1F1622] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {copiedId === activeEntry.id ? (
                       <>
@@ -641,15 +791,58 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                 </div>
               </div>
 
-              {/* Clean Summary Callout (no source attribution clutter) */}
-              <div className="p-4 rounded-xl bg-[#FCF9FB] border border-[#EFE7EC]">
-                <p className="text-xs sm:text-sm text-[#2D2231] leading-relaxed">
-                  {activeEntry.summary}
-                </p>
-              </div>
+              {viewMode === 'visual' ? (
+                <KnowledgeVisualizer
+                  entry={activeEntry}
+                  isExpanded={visualExpanded}
+                  onToggleExpand={() => setVisualExpanded((prev) => !prev)}
+                  onSwitchToReader={(sectionTitle) => {
+                    setViewMode('read');
+                    setVisualExpanded(false);
+                    if (sectionTitle) {
+                      window.setTimeout(() => {
+                        const match = activeHeadings.find((h) => h.label === sectionTitle);
+                        if (match) {
+                          document
+                            .getElementById(match.id)
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                      }, 60);
+                    }
+                  }}
+                />
+              ) : (
+                <>
+                  {/* Clean Summary Callout (no source attribution clutter) */}
+                  <div className="p-4 rounded-xl bg-[#FCF9FB] border border-[#EFE7EC] space-y-3">
+                    <p className="text-xs sm:text-sm text-[#2D2231] leading-relaxed">
+                      {activeEntry.summary}
+                    </p>
 
-              {/* Structured Complete Content */}
-              <div className="pt-1">{renderStructuredContent(activeEntry.content)}</div>
+                    {activeHeadings.length >= 2 && (
+                      <div className="pt-2.5 border-t border-[#EFE7EC] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                        <span className="font-medium text-[#6E6073]">İçindekiler:</span>
+                        {activeHeadings.map((heading) => (
+                          <button
+                            key={heading.id}
+                            type="button"
+                            onClick={() => {
+                              const target = document.getElementById(heading.id);
+                              target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }}
+                            className="text-left text-[#881337] hover:underline underline-offset-4 cursor-pointer"
+                          >
+                            {heading.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Structured Complete Content */}
+                  <div className="pt-1">{renderStructuredContent(activeEntry.content)}</div>
+                </>
+              )}
 
               {/* Quiet Unboxed Metadata Footer */}
               {activeEntry.tags.length > 0 && (
