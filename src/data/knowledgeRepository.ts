@@ -21,8 +21,18 @@ import {
   buildKaliPart3Content,
 } from './kaliHackingBookTr';
 import { LANGUAGE_ORDER, LANGUAGES } from './languages';
+import { LESSON_MODULE_DETAILS } from './lessonDetails';
+import { LESSON_INTUITION } from './lessonIntuition';
 import { LESSON_CHAPTERS } from './lessons';
+import {
+  buildMebAiPart1DataScienceNumpyPandasStatsContent,
+  buildMebAiPart2VisualizationRegressionManipulationContent,
+  buildMebAiPart3MlModelsGameDevChatbotsContent,
+  buildPythonCetinkayaGuideContent,
+} from './mebAiTextbookTr';
 import { MEB_CYBER_11_MODULES } from './mebCyber11';
+import { PROGRAMMING_TOOLS } from './programmingTools';
+import { ECOSYSTEM_CATEGORIES } from './softwareEcosystem';
 import { SE_CHAPTERS } from './softwareEngineering';
 import {
   buildDbSecurityCoreOracleDb2InformixSybaseContent,
@@ -279,30 +289,38 @@ function buildCloudDeployAndGitContent(): string {
 - Microsoft Azure: C# (.NET) ve MS SQL Server projeleri için en doğal ve entegre kurumsal bulut.
 - Amazon Web Services (AWS): EC2, S3, RDS, Lambda ile dünyanın en büyük bulut ekosistemi.
 - Google Cloud Platform (GCP): Yapay zeka, büyük veri (BigQuery) ve Kubernetes odaklı altyapı.
+- Oracle Cloud Infrastructure (OCI — Always Free): Aylık $0 kalıcı ücretsiz katmanında 3 sunucu (Ampere A1.Flex büyük ARM sunucu + 2 küçük sunucu), her biri 20 GB olan 2 hazır veritabanı ve ayda 10 TB giden trafik sunar (oracle.com/cloud/free).
 - DigitalOcean / Hetzner: Sade arayüzlü ve öngörülebilir fiyatlı sanal sunucu (VPS) sağlayıcıları.
 
 ## 5. Adım Adım Bağlantı ve Yayına Alma (Deploy) Rehberleri
 
-### A) GitHub → Vercel Ücretsiz Yayına Alma (5 Adım)
+### A) GitHub → Vercel Ücretsiz Yayına Alma (5 Adım + Pull Request Preview Bot)
 1. GitHub deposunu kontrol et: Statik sitede index.html, React/Next.js projesinde package.json kök klasörde olmalı.
 2. vercel.com → Sign Up → Hobby (ücretsiz) → Continue with GitHub.
 3. Dashboard → Add New > Project → İlgili repoda Import butonuna tıkla.
 4. Framework Preset otomatik algılanır. .env içindeki gizli anahtarları Environment Variables sekmesine ekle.
 5. Deploy butonuna tıkla → proje-adin.vercel.app HTTPS canlı adresini al.
-- Otomatik CI/CD: main dalına her git push yaptığında Vercel siteyi otomatik günceller.
+- Otomatik CI/CD & Pull Request Botu (vercel[bot]): main dalına her git push yaptığında Vercel canlı siteyi otomatik günceller; bir feature branch açıp Pull Request (PR) oluşturduğunda ise vercel[bot] otomatik olarak izole bir Preview URL (ör. proje-git-feature-kullanici.vercel.app) derler, PR yorumuna "Ready — Visit Preview" tablosu ekler ve PR birleştirildiğinde (Merge) değişikliği sıfır kesintiyle Production ortamına taşır.
 - 404 Çözümü: Alt klasördeyse Root Directory ayarını seç; saf HTML projesinde ana dosya tam olarak index.html olmalı.
 
-### B) Supabase Bağlantısı (Web + C# .NET)
-1. supabase.com → New Project → Veri tabanı şifresi belirle ve bölge seç.
+### B) Supabase Bağlantısı (Web + C# .NET · IPv4 Pooler vs IPv6 Direct Connection)
+1. supabase.com → New Project → Veri tabanı şifresi belirle ve bölge (ör. Central EU Frankfurt) seç.
 2. Project Settings > API bölümünden Project URL ve anon public key kopyala.
 3. Web (React/Vite): npm install @supabase/supabase-js → .env dosyasına VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY ekle → createClient() ile bağlan.
-4. C# (.NET): Project Settings > Database > Connection String al, appsettings.json içine yaz; Npgsql.EntityFrameworkCore.PostgreSQL NuGet paketini kur.
+4. C# (.NET) & Bağlantı Modları (Connect Paneli):
+   - Direct Connection (Port 5432 — db.<proje-ref>.supabase.co): Varsayılan olarak yalnızca IPv6 destekler; sunucun IPv4 üzerindeyse doğrudan bağlantıda ağ hatası alabilirsin.
+   - Connection Pooler (Supavisor — IPv4 Uyumlu: aws-0-eu-central-1.pooler.supabase.com):
+     - Transaction Mode (Port 6543): Sunucusuz (Serverless) ve kısa ömürlü HTTP/API bağlantıları için idealdir (hazırlanmış ifadeleri/prepared statements desteklemez).
+     - Session Mode (Port 5432): Kalıcı arka uç bağlantıları ve Entity Framework Core (EF Core) миграsyonları (Add-Migration / Update-Database) için IPv4 uyumlu tam oturum sağlar.
+   - appsettings.json Örneği: "Host=aws-0-eu-central-1.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<proje-ref>;Password=<sifre>;SSL Mode=Require;Trust Server Certificate=true"
+   - NuGet & Program.cs: Npgsql.EntityFrameworkCore.PostgreSQL paketini kur, builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connStr)); ile kaydet.
 5. Güvenlik (RLS): Authentication > Policies üzerinden Row Level Security politikalarını tanımla; yoksa boş veri döner.
 
-### C) Firebase Bağlantısı (SDK + Hosting)
+### C) Firebase Bağlantısı (SDK + Authorized Domains + Hosting)
 1. console.firebase.google.com → Add Project → Web (</>) uygulaması ekle.
-2. npm install firebase → firebaseConfig ile initializeApp() ve getFirestore(app) başlat.
-3. Hosting CLI (opsiyonel): npm install -g firebase-tools → firebase login → firebase init hosting (dist/build klasörü) → firebase deploy.
+2. npm install firebase → firebaseConfig ile initializeApp() ve getFirestore(app, databaseId) başlat.
+3. Yetkili Alan Adları (Authorized Domains — Google OAuth / Popup Giriş İçin Zorunlu): Firebase Console → Authentication → Settings → Authorized domains sekmesine git → Add domain butonuna tıkla ve uygulamanın çalıştığı canlı veya önizleme alan adını (ör. *.run.app veya özel alan adın) ekle; aksi hâlde Google ile girişte auth/unauthorized-domain hatası alınır.
+4. Hosting CLI (opsiyonel): npm install -g firebase-tools → firebase login → firebase init hosting (dist/build klasörü) → firebase deploy.
 
 ### D) Render Bağlantısı (Backend API: C#, Node.js, Python)
 1. render.com → GitHub ile giriş → New + > Web Service → Repo seç.
@@ -321,6 +339,12 @@ function buildCloudDeployAndGitContent(): string {
 2. Canvas üzerinde + Create > Database > PostgreSQL (veya MySQL/MongoDB/Redis) ekle.
 3. Backend servisi > Variables > Add Reference ile DATABASE_URL değişkenini tek tıkla bağla.
 4. Settings > Networking > Generate Domain ile canlı API adresini oluştur.
+
+### G) Oracle Cloud (OCI) Always Free ($0/ay) Sunucu & Veritabanı Kurulumu
+1. oracle.com/cloud/free adresinden ücretsiz hesap aç (kimlik/kart doğrulaması gerekir, ücret kesilmez) ve Ana Bölgeni (Home Region) dikkatle seç.
+2. OCI CLI kur veya Claude Code üzerinden "oci compute instance launch --shape VM.Standard.A1.Flex" ile büyük ARM sunucunu (ör. 2 CPU / 12 GB RAM) ve 2 küçük web/bot sunucunu başlat.
+3. 20 GB kapasiteli 2 yönetilen Oracle Autonomous Database örneğini kurulumsuz olarak hazırla.
+4. Önemli Koruma Kuralı: Boşta kalan ücretsiz sunucuları Oracle geri alabileceği için sunucunda gerçek servis/bot veya aktif iş yükü çalıştır.
 
 ## 6. Git ve GitHub Sürüm Kontrol Rehberi
 - Git Nedir?: Bilgisayarında yerel olarak çalışan, dosyalarının her değişikliğini tarihçeli (commit) biçimde kaydeden dağıtık sürüm kontrol sistemidir (C tabanlıdır).
@@ -664,6 +688,253 @@ function buildCagProgramlamaTemelleriContent(): string {
 - Mantıksal Hata (Logic Error): Program hatasız çalışır ancak yanlış sonuç üretir (ör. ortalama alırken parantez unutmak); breakpoint ve adım adım izleme (step-over/step-into) ile bulunur.`);
 }
 
+function buildArchifyCodeXrayContent(): string {
+  return clampContent(`## 1. Archify Nedir? Spagetti Kodun Mimari Röntgeni
+- Proje Kimliği: Archify (github.com/tt-a1i/archify), GitHub üzerinde 104.000+ yıldıza (7.2K+ fork) ulaşmış, yapay zeka kodlama ajanlarıyla (Claude Code, Cursor, OpenAI Codex) bütünleşik çalışan açık kaynaklı bir mimari görselleştirme ve statik kod analizi aracıdır.
+- Temel Amaç: Özellikle büyüyen veya yapay zeka tarafından hızlıca üretilen ("vibe-coded" / spagetti) kod tabanlarının mimari röntgenini çekerek görünmeyen bağımlılık sorunlarını, modül sınır ihlallerini ve karmaşık fonksiyonları tek bakışta görünür kılmaktır.
+- İki Ana Yetenek:
+  1. Tıklanabilir Mimari Şema Üretimi: Yapay zeka ajanı projenin kaynak kodunu okur ve tarayıcıda harici sunucu gerektirmeden açılabilen tek bir bağımsız HTML dosyası (*.html) içinde 10 farklı şema tipinde etkileşimli mimari diyagram üretir.
+  2. Statik Mimari Röntgen (archify code-analysis check): Kod tabanındaki tüm dosya, fonksiyon ve modülleri tarayarak radyal bağımlılık grafiği ve bulgu raporu çıkarır; her sorunu doğrudan kaynak satır numarasıyla işaretler.
+
+## 2. Etkileşimli Mimari Şema Üretim Hattı ve Bileşenleri
+- Uçtan Uca Çalışma Akışı:
+  1. Hızlı Kurulum (llms.txt): Yapay zeka ajanı raw.githubusercontent.com/tt-a1i/archify/main/llms.txt dosyasını okuyarak Archify becerisini (SKILL.md) ve CLI araçlarını otomatik kurar.
+  2. Kod Okuma & Şema Çıkarımı: AI Ajanı (Cursor / Claude Code / Codex) proje dizinlerini tarar ve mimari yapıyı standart bir JSON Şeması formatına dönüştürür.
+  3. Diyagram Derleme (CLI + Mermaid + HTML Render): JSON verisi ve Mermaid tanımları CLI motoruyla işlenip tek bir kendi kendine yeten *.html çıktısına derlenir.
+  4. Tarayıcıda Etkileşimli İnceleme: Çıktı dosyası doğrudan tarayıcıda açılır; 40+ şema düzeni, 30+ renk teması, arama (Ara), katman filtreleme (Filtre), görünüm değiştirme (Görünüm) ve yakınlaştırma (%100 zoom) denetimleri sunar.
+- Standart Diyagram Katman Göstergesi (Legend):
+  - Mimari (Architecture): Sistem bileşenleri, CLI, SKILL.md ve servis katmanları.
+  - Akış (Flow): Ajan + Şema işleme hattı, Mermaid dönüşümü ve HTML render süreci.
+  - Veri (Data): JSON şemaları, bağımlılık grafiği ve statik analiz verileri.
+  - Çıktı (Output): Tarayıcıda açılan etkileşimli *.html dosyaları ve röntgen raporları.
+
+## 3. Kod Röntgeni (Radyal Bağımlılık Grafiği) ile Tespit Edilen 4 Kritik Mimari Sorun
+- 1) Döngüsel Bağımlılıklar (Import Cycles & Module Cycles):
+  - Tanım: A dosyasının B'yi, B'nin de doğrudan veya C üzerinden tekrar A'yı import etmesidir (A -> B -> A). Modül düzeyinde ise iki iş alanının birbirine karşılıklı kilitlenmesidir.
+  - Neden Tehlikelidir?: Yükleme sırası (initialization) hatalarına, undefined/TDZ çalışma zamanı çökmelerine, kırılgan testlere ve tek bir modülü bağımsız paketleyememeye yol açar.
+  - Çözüm: Ortak tipleri/arayüzleri ayrı bir temel modüle (types/contracts) çıkar, bağımlılık yönünü Dependency Inversion (DIP) ile tek yönlü (DAG — Yönlü Çevrimsiz Graf) hale getir.
+- 2) Aşırı Bağlılık (High Coupling / Fazla Bağlı Modüller):
+  - Tanım: Radyal bağımlılık çemberinde tek bir modülden diğer tüm modüllere yoğun çizgiler (yaylar) uzanmasıdır ("Tanrı Modülü" / spagetti düğümü).
+  - Neden Tehlikelidir?: Küçük bir değişiklik uygulamanın yarısını kırar (ripple effect); ekipler paralel geliştirme yapamaz.
+  - Çözüm: Tek Sorumluluk İlkesi (SRP) ile modülü böl, olay güdümlü iletişim veya net arayüz (interface/facade) katmanı kullan.
+- 3) Karmaşık Fonksiyonlar (Complex Functions):
+  - Tanım: Aşırı dallanma (yüksek siklomatik karmaşıklık), derin iç içe if/for blokları ve çok fazla satıra sahip fonksiyonlardır; Archify her birini kaynak dosya ve satır numarasıyla listeler.
+  - Çözüm: Erken dönüş (Guard Clauses) uygula, karmaşık blokları anlamlı isimli saf (pure) alt fonksiyonlara böl (Extract Method).
+- 4) Modül Arka Kapı İhlalleri (internal-leak & Boundary Violations):
+  - Tanım: Bir modülün dışarıya açtığı resmi giriş dosyası (barrel/public entry: index.ts) yerine, başka bir modülün doğrudan onun iç özel dosyalarına (ör. src/kit/internal/helper.ts) erişmesidir ("modüle arka kapıdan girmek").
+  - Neden Tehlikelidir?: Modül içi yeniden düzenleme (refactoring) yapıldığında dışarıdaki tüm tüketiciler kırılır; kapsülleme (encapsulation) tamamen bozulur.
+
+## 4. Gerçek Vaka Analizi: archify code-analysis check Çıktısını Okuma
+- İncelenen Kod Tabanı (Remotion Video Stüdyosu Örneği):
+  - Ölçek: 24 Dosya · 199 Fonksiyon · 8 Modül.
+  - Çalıştırılan Komut:
+  archify code-analysis check
+- Örnek Analiz Özeti:
+  - Import cycles: 0 (Dosya düzeyinde döngüsel import yok — temiz).
+  - Module cycles: 0 (Modül düzeyinde karşılıklı kilitlenme yok — temiz).
+  - Boundary violations: Not configured (Katman sınır kuralları henüz tanımlanmamış; ekip için yapılandırılmalı).
+  - Findings (3 Bulgu — "Look at first"):
+    1. src/kit is imported through its internal... (internal-leak)
+    2. src/lab is imported through its internal... (internal-leak)
+    3. src/episodes is imported through its internal... (internal-leak)
+- Vaka Yorumu: Sıfır döngüsel bağımlılık olmasına rağmen 3 farklı yerde modüllerin giriş kapısı (index.ts) atlanıp doğrudan iç dosyalarına girilmiştir. Yapay zeka ajanları hızlı kod üretirken bu tür "arka kapı" importlarını sıkça oluşturduğu için periyodik röntgen kontrolü kritik önem taşır.
+
+## 5. Adım Adım Kurulum ve AI Ajanlarıyla Kullanım (Claude Code, Cursor, Codex)
+- 1. Adım — AI Ajanına Kurulum Talimatı Ver:
+  Claude Code, Cursor veya OpenAI Codex sohbet/terminal ekranına şu tek satırlık komutu yapıştır:
+  Install Archify for me by reading raw.githubusercontent.com/tt-a1i/archify/main/llms.txt
+- llms.txt Standardı Nedir?: Geleneksel insan-odaklı README yerine yapay zeka ajanlarının bağlam penceresini şişirmeden doğrudan okuyup kurulum adımlarını, CLI komutlarını ve kural setlerini hatasız uygulayabildiği makine-dostu dokümantasyon standardıdır.
+- 2. Adım — Mimari Röntgen ve Diyagram Üretimi:
+  archify code-analysis check
+- 3. Adım — CI/CD Mimari Fitness Fonksiyonu:
+  - Pull Request aşamasında archify code-analysis check çalıştırılarak yeni import cycle veya internal-leak ekleyen değişikliklerin ana dala (main) birleşmesi otomatik engellenebilir.
+  - Boundary (Sınır) kuralları yapılandırılarak örneğin "UI katmanı doğrudan Veritabanı katmanını import edemez" veya "Domain katmanı dış framework'e bağımlı olamaz" ilkeleri kod düzeyinde zorunlu kılınabilir.
+
+## 6. internal-leak ve Döngüsel Bağımlılık Düzeltme (Önce / Sonra Örnekleri)
+### A) internal-leak (Arka Kapı Import) Düzeltmesi
+  // YANLIŞ (internal-leak): Modülün iç dosyasına doğrudan erişim
+  import { renderTimeline } from '../kit/internal/timelineEngine';
+
+  // DOĞRU (Public Entry / Barrel): Yalnızca modülün dışa açtığı giriş noktasından erişim
+  // src/kit/index.ts -> export { renderTimeline } from './internal/timelineEngine';
+  import { renderTimeline } from '../kit';
+
+### B) Döngüsel Bağımlılık (Import Cycle) Kırma Deseni
+  // YANLIŞ: orderService.ts <-> paymentService.ts birbirini doğrudan import eder
+  // DOĞRU: Ortak sözleşmeyi (types/paymentContract.ts) ayır ve bağımlılığı tek yöne indir
+  // orderService.ts -> paymentContract.ts <- paymentService.ts
+
+### C) Mimari Sağlık Kontrol Listesi (AI Destekli Geliştirme İçin)
+1. Büyük bir AI ajan üretim oturumu sonrası mutlaka archify code-analysis check ile kod röntgeni al.
+2. Import cycles ve Module cycles değerlerini daima 0 seviyesinde tut.
+3. Her modül için tek bir açık giriş dosyası (index.ts) belirle ve tüm internal-leak uyarılarını temizle.
+4. Boundary kurallarını yapılandırarak katmanlar arası (Presentation -> Application -> Domain -> Infrastructure) tek yönlü bağımlılığı güvence altına al.
+5. Üretilen etkileşimli *.html mimari şemasını yeni katılan geliştiriciler için canlı sistem haritası olarak dokümantasyona ekle.`);
+}
+
+function buildOracleCloudAlwaysFreeContent(): string {
+  return clampContent(`## 1. Oracle Cloud Infrastructure (OCI) Always Free Nedir? ($0.00 / Ay)
+- Temel Avantaj: Oracle Cloud'un kalıcı ücretsiz katmanı (Always Free), hesap açık kaldığı sürece (koşullar Oracle politikalarına göre değişebilir) aylık $0.00 maliyetle gerçek üretim seviyesinde bulut altyapısı sunar.
+- Ücretsiz Kaynak Paketi Özeti:
+  1. 3 Adet 7/24 Çalışan Sunucu (1 Büyük ARM Ampere A1 Sunucu + 2 Küçük Sunucu).
+  2. 2 Adet Yönetilen Veritabanı (Her biri 20 GB depolamalı, toplam 40 GB — kurulum gerektirmeden hazır).
+  3. Ayda 10 TB Giden İnternet Trafiği (Outbound Data Transfer) — bireysel siteler, API'ler, botlar ve SaaS projeleri için fazlasıyla yeterli.
+- 7/24 Kesintisiz Çalışma: Kendi bilgisayarın veya laptopun tamamen kapalıyken bile sunucuların haftalarca/aylarca kesintisiz açık kalır (ör. ssh big-server bağlantısıyla 41+ gün kesintisiz çalışma).
+
+## 2. Sunucu Mimarisi ve Kapasite Dağılımı
+### A) Büyük Sunucu: Ampere ARM (VM.Standard.A1.Flex)
+- Örnek Konfigürasyon: 2 İşlemci (OCPU) ve 12 GB RAM (Always Free A1 esnek havuzu toplamda 4 OCPU ve 24 GB RAM'e kadar bölünerek veya tek sunucu olarak yapılandırılabilir; örnek kurulumda 2 CPU / 12 GB RAM dengeli bir büyük sunucu olarak ayrılır).
+- Neler Çalıştırılabilir?:
+  - Yerel küçük/orta açık kaynak yapay zeka modelleri (Ollama üzerinden: ollama run llama3 / qwen / mistral).
+  - Gece gündüz 7/24 çalışan çoklu yapay zeka ajanları (ör. eşzamanlı çalışan ajan 1, ajan 2, ajan 3 — planlı görevler, izleme, otomasyon).
+  - Docker Compose ile çoklu mikroservis, arka plan iş kuyruğu ve geliştirme ortamları.
+
+### B) İki Küçük Sunucu (VM.Standard.E2.1.Micro)
+- Görev Dağılımı: Hafif web siteleri, kurumsal tanıtım/randevu sayfaları, dükkan/sipariş botları (Telegram, WhatsApp, Discord), ters vekil sunucu (Nginx/Caddy) ve küçük REST API servislerini 7/24 barındırmak için idealdir.
+- İzolasyon Avantajı: Büyük sunucudaki yapay zeka/ajan iş yükü ile halka açık web sitelerini ve botları ayrı sunuculara bölerek performans ve güvenlik izolasyonu sağlanır.
+
+### C) İki Adet 20 GB Hazır Veritabanı (Autonomous Database)
+- Her biri 20 GB depolama alanına sahip 2 ayrı yönetilen veritabanı örneği tek tıkla başlatılır ("Veritabanı kuruluyor -> HAZIR").
+- İşletim sistemi yaması, yedekleme ve temel yönetim işlerini Oracle bulut servisi üstlenir; manuel veritabanı sunucusu kurulumuna gerek kalmaz.
+
+### D) Ayda 10 TB Giden Trafik Kotası
+- Standart web projeleri, randevu sistemleri, mağaza vitrinleri, mobil backend API'leri ve sohbet botları için aylık 10 TB bant genişliği son derece yüksek bir ücretsiz limittir.
+
+## 3. Claude Code & OCI CLI ile Otomatik Sunucu Kurulumu
+- 1. Adım — Hesap Açma (Kullanıcı Tarafından):
+  - Resmi adres: oracle.com/cloud/free
+  - Kayıt sırasında kimlik ve banka/kredi kartı doğrulaması gerekir (ücretsiz katman kaynaklarında ücret kesilmez; yalnızca sahte hesapları engellemek için doğrulama yapılır).
+- 2. Adım — Claude Code ile Otomatik Kurulum:
+  - Hesap açılıp OCI CLI profili (~/.oci/config) bağlandıktan sonra Claude Code üzerinden sunucular, ağ kuralları (VCN/Security List), SSH erişimi ve Docker servisleri otomatik kurulabilir.
+- Örnek OCI CLI Başlatma Komutu:
+  oci compute instance launch --shape VM.Standard.A1.Flex --shape-config '{"ocpus":2,"memoryInGBs":12}' --display-name big-server
+- Büyük Sunucuda Yerel AI Modeli & 7/24 SSH Yönetimi Örneği:
+  ssh big-server
+  curl -fsSL https://ollama.com/install.sh | sh
+  ollama run llama3.2
+
+## 4. Kurulumda Dikkat Edilecek 3 Altın Kural
+1. Kaydolurken Ana Bölgeni (Home Region) Dikkatle Seç:
+   - Oracle Cloud'da hesap açılırken seçilen Ana Bölge (Home Region) ücretsiz katmanda sonradan kolayca değiştirilemez.
+   - Türkiye ve Avrupa kullanıcıları için düşük gecikme ve Ampere A1 kapasitesi açısından Frankfurt, Amsterdam, Milano veya Stockholm gibi Avrupa bölgeleri bilinçli seçilmelidir.
+2. Kurulumu Claude Code / OCI CLI ile Otomatikleştir:
+   - Manuel panel tıklamalarıyla hata yapmak yerine OCI CLI + Claude Code kullanarak tekrarlanabilir, temiz güvenlik duvarı (yalnızca 22/SSH, 80/HTTP, 443/HTTPS açık) ve SSH anahtarı tabanlı kurulum yap.
+3. Sunucun Boşta Kalmasın (Idle Instance Reclamation Kuralı):
+   - Kritik Uyarı: Oracle, belirli bir süre (genellikle 7 gün boyunca CPU, ağ ve bellek kullanımı çok düşük olan) tamamen boşta kalan Always Free sunucuları kaynak israfını önlemek için durdurabilir veya geri alabilir.
+   - Önlem: Sunucularında gerçekten aktif web siteleri, düzenli çalışan botlar, izleme/health-check servisleri veya aktif ajan görevleri barındır ve önemli verilerinin düzenli harici yedeğini (GitHub / nesne depolama) al.
+
+## 5. Güvenlik ve Sürdürülebilirlik Kontrol Listesi
+- Parola ile SSH girişini kapat; yalnızca Ed25519 SSH anahtar çifti kullan.
+- Hem OCI Security List (bulut güvenlik duvarı) hem de sunucu içi UFW/iptables kurallarında yalnızca gerekli portları aç.
+- Ücretsiz katman bütçe alarmı (Budget Alert) tanımlayarak yanlışlıkla ücretli bir kaynak (ör. ek blok disk veya ücretli shape) açılmasını en baştan engelle.
+- Kritik uygulama verilerini 3-2-1 yedekleme ilkesiyle sunucu dışında da yedekle (koşulların değişme veya boşta geri alma riskine karşı).`);
+}
+
+function buildCompleteAllLanguagesCurriculumContent(): string {
+  const sections = LANGUAGE_ORDER.map((lid) => {
+    const lang = LANGUAGES[lid];
+    const chapters = LESSON_CHAPTERS.filter((c) => c.languageId === lid);
+    const chapterBlocks = chapters
+      .map((ch) => {
+        const detail = LESSON_MODULE_DETAILS[ch.id];
+        const intuition = LESSON_INTUITION[ch.id];
+        const concepts =
+          detail?.concepts
+            .map((c) => `  - ${c.term} (${c.syntax}): ${c.detail}`)
+            .join('\n') ?? '';
+        const takeaways = ch.keyTakeaways.map((k, i) => `  ${i + 1}. ${k}`).join('\n');
+        return [
+          `### ${lang.name} · Modül ${String(ch.chapterNumber).padStart(2, '0')}: ${ch.title} (${detail?.level ?? 'Temel'})`,
+          `- Alt Başlık: ${ch.subtitle}`,
+          intuition
+            ? `- Gerçek Hayat Benzetmesi (${intuition.analogyTitle}): ${intuition.analogy} | Neden Var?: ${intuition.whyItExists}`
+            : '',
+          `- Konu Anlatımı: ${ch.paragraphs.join(' ')}`,
+          detail?.deepDive ? `- Mühendislik Derinliği: ${detail.deepDive}` : '',
+          concepts ? `- Sözdizimi & Kavramlar:\n${concepts}` : '',
+          `- Temel Kurallar:\n${takeaways}`,
+          detail?.commonMistake
+            ? `- Sık Yapılan Hata vs Doğru Yaklaşım: Yanlış: ${detail.commonMistake.wrong.replace(/\n/g, ' ')} | Doğru: ${detail.commonMistake.right.replace(/\n/g, ' ')} (${detail.commonMistake.reason})`
+            : '',
+          `- Örnek Kod:\n${ch.codeExample}\n- Beklenen Çıktı: ${ch.expectedOutput}`,
+        ]
+          .filter(Boolean)
+          .join('\n');
+      })
+      .join('\n\n');
+    return `## ${lang.name} (${lang.paradigm}) — Tam Ders Modülleri (${chapters.length} Modül)\n${chapterBlocks}`;
+  });
+  return clampContent(sections.join('\n\n'), 46000);
+}
+
+function buildCompleteSoftwareEngineeringHekzonContent(): string {
+  const blocks = SE_CHAPTERS.map((ch) => {
+    const topicLines = ch.topics
+      .map((t) => {
+        const paras = t.paragraphs.join(' ');
+        const keyPoints =
+          t.keyPoints && t.keyPoints.length > 0
+            ? `\n  - Önemli Noktalar: ${t.keyPoints.join(' · ')}`
+            : '';
+        const caseLine = t.caseStudy
+          ? `\n  - Vaka Analizi (${t.caseStudy.title} · ${t.caseStudy.yearOrDate}): ${t.caseStudy.summary} | Ders: ${t.caseStudy.engineeringLesson}`
+          : '';
+        return `### Konu ${t.id}: ${t.title} (${t.leadQuestion})\n- Anlatım: ${paras}${keyPoints}${caseLine}`;
+      })
+      .join('\n\n');
+    const qLines = ch.questions
+      .map((q) => {
+        if (q.type === 'mcq') {
+          return `  - Soru ${q.number} [Çoktan Seçmeli]: ${q.prompt} -> Doğru Seçenek: ${q.correctKey} | Çözüm: ${q.explanation}`;
+        }
+        return `  - Soru ${q.number} [Açık Uçlu]: ${q.prompt} -> Doğru Cevap: ${q.displayAnswer} | Çözüm: ${q.explanation}`;
+      })
+      .join('\n');
+    return [
+      `## Bölüm ${String(ch.number).padStart(2, '0')}: ${ch.title} (${ch.subtitle})`,
+      `- Bölüm Özeti: ${ch.overview}`,
+      topicLines,
+      `### Bölüm ${ch.number} Alıştırma Soruları ve Çözümleri (${ch.questions.length} Soru)\n${qLines}`,
+    ].join('\n\n');
+  });
+  return clampContent(blocks.join('\n\n'), 46000);
+}
+
+function buildCompleteSoftwareEcosystemAndToolsContent(): string {
+  const ecoLines = ECOSYSTEM_CATEGORIES.map((cat) => {
+    const subLines = cat.subgroups
+      .map((sg) => {
+        const items = sg.items
+          .map(
+            (it) =>
+              `  - ${it.name}: ${it.purpose}${it.usageArea ? ` (Kullanım Alanı: ${it.usageArea})` : ''}`
+          )
+          .join('\n');
+        return `### ${cat.number}. ${cat.title} — ${sg.title}\n${items}`;
+      })
+      .join('\n\n');
+    return `## Kategori ${cat.number}: ${cat.title}\n- Özet: ${cat.summary}\n\n${subLines}`;
+  }).join('\n\n');
+
+  const toolLines = PROGRAMMING_TOOLS.map((t) => {
+    return [
+      `### ${t.name} (${t.categoryLabel} · ${t.license})`,
+      `- Platformlar: ${t.platforms} | Kaynak Tüketimi: ${t.resourceFootprint} | Öğrenme Eğrisi: ${t.learningCurve}`,
+      `- Desteklenen Teknolojiler: ${t.supportedTech}`,
+      `- Ne İşe Yarar: ${t.whatItDoes}`,
+      `- Öne Çıkan Özellikler: ${t.keyFeatures.join(' · ')}`,
+      `- Avantajları: ${t.advantages.join(' · ')}`,
+      `- Dezavantajları: ${t.disadvantages.join(' · ')}`,
+      `- Kimler İçin En Uygun: ${t.bestFor} | Alternatifler: ${t.alternatives.join(', ')}`,
+    ].join('\n');
+  }).join('\n\n');
+
+  return clampContent(
+    `${ecoLines}\n\n## 12. 16 Programlama Aracı & IDE Karşılaştırma Rehberi\n\n${toolLines}`,
+    46000
+  );
+}
+
 const DEFAULT_ISO = '2026-12-06T02:30:00.000Z';
 
 export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
@@ -804,13 +1075,13 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceRef: '',
       title: 'Veri Tabanları (DBMS), Programlama Kütüphaneleri, IDE ve DevOps Araçları',
       summary:
-        'RDBMS vs NoSQL ve OLTP vs OLAP temel tanımları; tüm veri tabanı yönetim sistemleri, web/veri bilimi kütüphaneleri, IDE ve DevOps araçlarının mimari karşılaştırması.',
+        'RDBMS vs NoSQL ve OLTP vs OLAP temel tanımları; tüm veri tabanı yönetim sistemleri, web/veri bilimi kütüphaneleri, IDE, Oracle Cloud Always Free ve DevOps araçlarının mimari karşılaştırması.',
       content: buildDbmsAndLibrariesContent(),
-      tags: ['DBMS', 'MS SQL', 'PostgreSQL', 'MongoDB', 'Redis', '.NET', 'React', 'Python', 'Docker', 'VS Code'],
+      tags: ['DBMS', 'MS SQL', 'PostgreSQL', 'MongoDB', 'Redis', '.NET', 'React', 'Python', 'Docker', 'Oracle Cloud'],
       starred: true,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
-      updatedAt: DEFAULT_ISO,
+      updatedAt: '2026-12-07T06:15:00.000Z',
     },
     {
       id: 'kb_ai_models_2026',
@@ -820,13 +1091,13 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceRef: '',
       title: 'Yapay Zeka (LLM) Mühendislik Sözlüğü, 2026 Modelleri ve Yazılım Ajanları',
       summary:
-        'LLM, Token, RAG, Function Calling, Embedding ve Prompt Injection temel tanımları ile 2026 güncel dil modelleri ve kodlama ajanlarının kullanım alanları.',
+        'LLM, Token, RAG, Function Calling, Embedding ve Prompt Injection temel tanımları ile 2026 güncel dil modelleri, kodlama ajanları ve Archify mimari röntgen aracının kullanım alanları.',
       content: buildAi2026Content(),
-      tags: ['Yapay Zeka', 'RAG', 'Embedding', 'Function Calling', 'LLM', 'Ollama', 'Cursor'],
+      tags: ['Yapay Zeka', 'RAG', 'Embedding', 'Function Calling', 'LLM', 'Ollama', 'Cursor', 'Archify'],
       starred: false,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
-      updatedAt: DEFAULT_ISO,
+      updatedAt: '2026-12-07T06:10:00.000Z',
     },
     {
       id: 'kb_cloud_baas_deploy_git',
@@ -834,15 +1105,15 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       sourceType: 'cloud',
       sourceTitle: 'Bulut Platformları, Yayına Alma & Git',
       sourceRef: '',
-      title: 'IaaS/PaaS/BaaS Tanımları, Bulut Yayına Alma (Vercel, Render, Railway) & Git Rehberi',
+      title: 'IaaS/PaaS/BaaS Tanımları, Bulut Yayına Alma (Vercel, Render, Railway, OCI) & Git Rehberi',
       summary:
-        'IaaS/PaaS/BaaS/Serverless temel tanımları, ortam değişkeni güvenliği, bulut platformları karşılaştırması, adım adım yayına alma adımları ve Git sürüm kontrol iş akışı.',
+        'IaaS/PaaS/BaaS/Serverless temel tanımları, ortam değişkeni güvenliği, bulut platformları karşılaştırması, Oracle Cloud Always Free dahil adım adım yayına alma adımları ve Git sürüm kontrol iş akışı.',
       content: buildCloudDeployAndGitContent(),
-      tags: ['Firebase', 'Supabase', 'Vercel', 'Render', 'Netlify', 'Railway', 'Git', 'GitHub'],
+      tags: ['Firebase', 'Supabase', 'Vercel', 'Render', 'Netlify', 'Railway', 'Oracle Cloud', 'Git'],
       starred: true,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
-      updatedAt: DEFAULT_ISO,
+      updatedAt: '2026-12-07T06:15:00.000Z',
     },
     {
       id: 'kb_dotnet_global_exception',
@@ -1393,6 +1664,234 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       isSeeded: true,
       createdAt: '2026-12-07T04:45:00.000Z',
       updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_archify_code_xray_architecture',
+      category: 'software-eng',
+      sourceType: 'curriculum',
+      sourceTitle: 'Archify · Mimari Görselleştirme & Kod Röntgeni',
+      sourceRef: 'https://github.com/tt-a1i/archify',
+      title:
+        'Archify ile Spagetti Kodun Röntgeni: Etkileşimli Mimari Şema, Döngüsel Bağımlılık, Yüksek Bağlılık & internal-leak Analizi',
+      summary:
+        'GitHub’da 104K+ yıldızlı Archify aracının Claude Code, Cursor ve Codex ile llms.txt kurulumu; tek HTML dosyasında 10 şema tipli mimari görselleştirme; archify code-analysis check ile import/module cycle, karmaşık fonksiyon ve internal-leak (arka kapı import) tespiti ve çözümü.',
+      content: buildArchifyCodeXrayContent(),
+      tags: [
+        'Archify',
+        'Mimari Şema',
+        'Kod Röntgeni',
+        'Import Cycle',
+        'Internal Leak',
+        'Coupling',
+        'llms.txt',
+        'Claude Code',
+        'Cursor',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T06:10:00.000Z',
+      updatedAt: '2026-12-07T06:10:00.000Z',
+    },
+    {
+      id: 'kb_oracle_cloud_always_free_guide',
+      category: 'cloud-deploy',
+      sourceType: 'cloud',
+      sourceTitle: 'Oracle Cloud (OCI) Always Free · $0/ay Rehberi',
+      sourceRef: 'https://www.oracle.com/cloud/free/',
+      title:
+        'Oracle Cloud Always Free ($0/ay): 3 Sunucu (A1.Flex 12 GB RAM), 2x 20 GB Veritabanı, 10 TB Trafik & Claude Code Kurulumu',
+      summary:
+        'Oracle Cloud kalıcı ücretsiz katmanında 1 büyük ARM (VM.Standard.A1.Flex — 2 CPU/12 GB RAM ile Ollama & 7/24 AI ajanları), 2 küçük web/bot sunucusu, 2x 20 GB hazır veritabanı, ayda 10 TB trafik, OCI CLI/Claude Code kurulumu, Home Region seçimi ve boşta geri alma (idle reclamation) koruması.',
+      content: buildOracleCloudAlwaysFreeContent(),
+      tags: [
+        'Oracle Cloud',
+        'OCI Always Free',
+        'VM.Standard.A1.Flex',
+        'Ollama',
+        'Claude Code',
+        '10 TB Trafik',
+        'Autonomous DB',
+        'Home Region',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T06:15:00.000Z',
+      updatedAt: '2026-12-07T06:15:00.000Z',
+    },
+    {
+      id: 'kb_meb_ai_part1_datascience_numpy_pandas_stats',
+      category: 'dbms-ai',
+      sourceType: 'pdf',
+      sourceTitle: 'MEB Yapay Zekâ Uygulamaları Ders Kitabı (Ünite 1–3)',
+      sourceRef: 'ISBN 978-975-11-9133-5 · Sayfa 14–117',
+      title:
+        'MEB Yapay Zekâ Uygulamaları I (Ünite 1–3): Veri Bilimi, Veri Etiği/KVKK, Anaconda/Jupyter, NumPy, Pandas & Temel İstatistik',
+      summary:
+        'Veri bilimi 4 soru tipi, veri döngüsü, nicel/nitel veri, 70 bin kullanıcılı veri açığı vakası ve 6698 KVKK; Anaconda/Jupyter kurulumu; NumPy dizileri (reshape/concatenate/split/sort), Pandas DataFrame (loc/iloc/query/merge) ve Merkezî Eğilim/Yayılım (Ortalama, Mod, Medyan, Varyans, Standart Sapma, IQR).',
+      content: clampContent(buildMebAiPart1DataScienceNumpyPandasStatsContent(), 46000),
+      tags: [
+        'MEB Yapay Zekâ',
+        'Veri Bilimi',
+        'NumPy',
+        'Pandas',
+        'loc ve iloc',
+        'Temel İstatistik',
+        'Varyans',
+        'IQR',
+        'KVKK',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-07T07:30:00.000Z',
+    },
+    {
+      id: 'kb_meb_ai_part2_visualization_regression_manipulation',
+      category: 'dbms-ai',
+      sourceType: 'pdf',
+      sourceTitle: 'MEB Yapay Zekâ Uygulamaları Ders Kitabı (Ünite 4–7)',
+      sourceRef: 'ISBN 978-975-11-9133-5 · Sayfa 118–211',
+      title:
+        'MEB Yapay Zekâ Uygulamaları II (Ünite 4–7): Veri Görselleştirme (Matplotlib/Seaborn), Doğrusal Regresyon, Veri Manipülasyonu & Kaggle',
+      summary:
+        'Veri hikâyesi anlatıcılığı; Matplotlib ve Seaborn ile Çizgi, Histogram, Kutu (Boxplot), Bar ve Saçılma grafikleri; bağımlı/bağımsız değişken, korelasyon vs nedensellik, En Küçük Kareler Doğrusal Regresyon (diamonds veri seti); veri kalitesi 5 kriteri, eksik/aykırı değer (IQR + np.where baskılama), One-Hot, LabelEncoder, StandardScaler, Normalizasyon ve Kaggle.',
+      content: clampContent(buildMebAiPart2VisualizationRegressionManipulationContent(), 46000),
+      tags: [
+        'MEB Yapay Zekâ',
+        'Matplotlib',
+        'Seaborn',
+        'Doğrusal Regresyon',
+        'Aykırı Değer (IQR)',
+        'One-Hot Encoding',
+        'LabelEncoder',
+        'StandardScaler',
+        'Kaggle',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-07T07:30:00.000Z',
+    },
+    {
+      id: 'kb_meb_ai_part3_ml_models_gamedev_chatbots',
+      category: 'dbms-ai',
+      sourceType: 'pdf',
+      sourceTitle: 'MEB Yapay Zekâ Uygulamaları Ders Kitabı (Ünite 8–9)',
+      sourceRef: 'ISBN 978-975-11-9133-5 · Sayfa 212–345',
+      title:
+        'MEB Yapay Zekâ Uygulamaları III (Ünite 8–9): Cahit Arf Bildirisi, Scikit-Learn Modelleri, Karmaşıklık Matrisi, K-Means, Minimaks Oyun YZ & NLP Sohbet Robotları',
+      summary:
+        'Ord. Prof. Dr. Cahit Arf 1959 bildirisi; Pearson korelasyon formülü, train_test_split (%80/%20), Çoklu/Karar Ağacı/Rastgele Orman Regresyonu; Lojistik Regresyon, Karar Ağacı, Rastgele Orman, KNN, SVM, Naive Bayes; Karmaşıklık Matrisi (DP/YP/DN/YN, Doğruluk, Kesinlik, Duyarlılık, F1); K-Means kümeleme ve 16 renkli görüntü sıkıştırma; FSM, Minimaks Tic-Tac-Toe, Turing Testi, Duygu Analizi ve ChatterBot.',
+      content: clampContent(buildMebAiPart3MlModelsGameDevChatbotsContent(), 46000),
+      tags: [
+        'MEB Yapay Zekâ',
+        'Cahit Arf',
+        'Scikit-Learn',
+        'Random Forest',
+        'KNN & SVM',
+        'Karmaşıklık Matrisi',
+        'K-Means Sıkıştırma',
+        'Minimaks (Minimax)',
+        'ChatterBot & NLP',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-07T07:30:00.000Z',
+    },
+    {
+      id: 'kb_python_programlama_rehberi_cetinkaya',
+      category: 'software-eng',
+      sourceType: 'curriculum',
+      sourceTitle: 'Python Programlama Dili Rehberi (Öğr. Gör. Ali Çetinkaya — 2025)',
+      sourceRef: 'https://github.com/acetinkaya/Python-Programlama-Rehberi',
+      title:
+        'Python Programlama Dili Rehberi (Ali Çetinkaya): 6 Ders Videosu, Genel/Özel Kütüphaneler, 12 Try-Except Hata Türü & 10 Tam Uygulama (Bubble Sort, Sayı Tahmin, Taş-Kağıt-Makas)',
+      summary:
+        'Öğr. Gör. Ali Çetinkaya (MSc.) Python rehberindeki 6 YouTube ders videosu, temel sözdizimi, genel (time, sys, os, math, random, builtins) ve özel (string, re, assert, locale, errno) kütüphane tabloları, 12 try-except hata türü ve 9.1–9.10 arasındaki 10 tam algoritma örneği ile IEEE/APA atıf formatları.',
+      content: clampContent(buildPythonCetinkayaGuideContent(), 46000),
+      tags: [
+        'Python Rehberi',
+        'Ali Çetinkaya',
+        'Try-Except 12 Hata',
+        'Bubble Sort',
+        'Sayı Tahmin Oyunu',
+        'Taş-Kağıt-Makas',
+        'Standart Kütüphane',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-07T07:30:00.000Z',
+    },
+    {
+      id: 'kb_se_complete_hekzon_curriculum',
+      category: 'software-eng',
+      sourceType: 'pdf',
+      sourceTitle: 'Yazılım Mühendisliği Ders Notları ve Alıştırmalar (Hekzon · Bölüm 0–12)',
+      sourceRef: 'hekzon.com/dersler · 13 Bölüm · 37 Konu · 104 Soru & Çözüm',
+      title:
+        'Yazılım Mühendisliği Tam Ders Kitabı (Bölüm 0–12): 37 Konu, Halı Saha Vaka Analizi ve 104 Alıştırma Sorusu & Çözümü',
+      summary:
+        '1968 NATO Garmisch konferansı ve OS/360 yazılım krizinden başlayarak Süreç Modelleri, Çevik/Scrum/Kanban, Gereksinim & Kullanım Senaryoları, Alan Modeli, Mimari, UML Davranış Diyagramları, SOLID & Tasarım Desenleri, Test, Git Konfigürasyon Yönetimi, Bakım, Proje Yönetimi (CPM/EVM) ve Kalite/CMMI konularının 104 çözümlü soruyla tam metni.',
+      content: buildCompleteSoftwareEngineeringHekzonContent(),
+      tags: [
+        'Yazılım Mühendisliği',
+        'Hekzon',
+        'Scrum & Kanban',
+        'UML & Alan Modeli',
+        'SOLID & Desenler',
+        'Yazılım Testi',
+        'Kritik Yol & EVM',
+        '104 Çözümlü Soru',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-07T07:30:00.000Z',
+    },
+    {
+      id: 'kb_all_languages_complete_lessons',
+      category: 'software-eng',
+      sourceType: 'curriculum',
+      sourceTitle: '8 Programlama Dili Tam Konu Anlatım Külliyatı',
+      sourceRef: 'C · C++ · C# · Java · Python · JavaScript · PHP · SQL',
+      title:
+        '8 Programlama Dili Tam Ders Modülleri: C, C++, C#, Java, Python (Ch 1–14), JavaScript, PHP ve SQL (Ch 1–14) Konu Anlatımları & Kodları',
+      summary:
+        'Platformdaki 8 programlama diline ait tüm konu anlatım modüllerinin gerçek hayat benzetmeleri, teorik açıklamaları, mühendislik derinliği, sözdizimi tabloları, sık yapılan hata karşılaştırmaları ve tam çalışan kod örnekleri.',
+      content: buildCompleteAllLanguagesCurriculumContent(),
+      tags: ['C', 'C++', 'C#', 'Java', 'Python', 'JavaScript', 'PHP', 'SQL', 'Tam Müfredat'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-07T07:30:00.000Z',
+    },
+    {
+      id: 'kb_software_ecosystem_and_tools_complete',
+      category: 'software-eng',
+      sourceType: 'catalog',
+      sourceTitle: '11 Kategoride Yazılım Ekosistemi & 16 Programlama Aracı Rehberi',
+      sourceRef: 'İşletim Sistemleri · IDE · Veritabanı · DevOps · Test · Tasarım',
+      title:
+        '11 Kategoride Yazılım Dünyası Ekosistemi ve 16 Programlama Aracı & IDE Karşılaştırma Matrisi',
+      summary:
+        'İşletim sistemleri, masaüstü/mobil/web uygulamaları, programlama dilleri, frameworkler, veritabanları, bulut/DevOps, siber güvenlik, tasarım/CAD, oyun motorları ve yapay zeka araçları ile 16 profesyonel geliştirme aracının (VS Code, IntelliJ, Visual Studio, PyCharm, DataGrip, Docker, Git, Postman vb.) avantaj/dezavantaj analizi.',
+      content: buildCompleteSoftwareEcosystemAndToolsContent(),
+      tags: [
+        'Yazılım Ekosistemi',
+        'VS Code',
+        'Visual Studio',
+        'IntelliJ IDEA',
+        'PyCharm',
+        'Docker',
+        'Postman',
+        'İşletim Sistemleri',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-07T07:30:00.000Z',
     },
   ];
 }

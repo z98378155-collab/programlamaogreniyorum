@@ -1319,4 +1319,109 @@ export const LESSON_MODULE_DETAILS: Record<string, LessonModuleDetail> = {
       explanation: 'Seçme (`σ`, Selection) operatörü satır bazlı filtreleme yapar ve SQL’de `WHERE` cümlesine karşılık gelir.',
     },
   },
+  'python-ch10': {
+    level: 'Orta',
+    deepDive:
+      'Öğr. Gör. Ali Çetinkaya’nın Python Programlama Dili Rehberi’nde sınıflandırıldığı üzere Python kütüphaneleri genel amaçlı (`time`, `sys`, `os`, `math`, `random`, `builtins`) ve özel amaçlı (`string`, `re`, `assert`, `locale`, `errno`) modüller olarak ikiye ayrılır. Çalışma zamanında ise 12 temel istisna türü (`ValueError`, `TypeError`, `ZeroDivisionError`, `IndexError`, `KeyError`, `NameError`, `AttributeError`, `FileNotFoundError`, `ImportError`, `IndentationError`, `SyntaxError`, `Exception`) program akışını güvenceye alır.',
+    concepts: [
+      { term: 'Genel Kütüphaneler', syntax: 'time · sys · os · math · random · builtins', detail: 'Zaman damgası/bekleme, sistem argümanları, dizin yönetimi, matematik ve rastgele sayı üretir.' },
+      { term: 'Özel Kütüphaneler', syntax: 'string · re · assert · locale · errno', detail: 'Hazır karakter kümeleri, Regex arama/değiştirme, hata ayıklama doğrulaması ve yerel ayar yönetimi sağlar.' },
+      { term: '12 Hata Sınıfı', syntax: 'ValueError · TypeError · KeyError · IndexError · Exception', detail: 'Her hata türünü kendi spesifik `except` dalında yakalayarak sessiz hataları önler.' },
+    ],
+    commonMistake: {
+      wrong: 'sayi = int(input("Sayı: ")) # Kullanıcı "merhaba" yazarsa program çöker!',
+      right: 'try:\n    sayi = int(input("Sayı: "))\nexcept ValueError:\n    print("Geçersiz karakter girişi yaptınız.")',
+      reason: '`int("merhaba")` çağrısı `ValueError` fırlatır; kullanıcı girdileri daima `try-except ValueError` ile korunmalıdır.',
+    },
+    miniCheck: {
+      question: 'Bir sözlükte (`{"ad": "Ali"}`) var olmayan `"soyad"` anahtarına köşeli parantezle erişildiğinde Python hangi hatayı fırlatır?',
+      options: ['KeyError', 'IndexError', 'ZeroDivisionError'],
+      correctIndex: 0,
+      explanation: 'Sözlükte (dict) bulunmayan bir anahtara doğrudan erişim `KeyError`, listede sınır dışı indekse erişim ise `IndexError` üretir.',
+    },
+  },
+  'python-ch11': {
+    level: 'Orta',
+    deepDive:
+      'Kullanıcıdan alınan verilerin doğrulanıp listeye eklenmesi, tek/çift sayımı, ortalama hesabı ve Bubble Sort ile sıralanması temel algoritma pratiğini oluşturur. `random.randint` ve `random.choice` ile birleştirilen `while` döngüleri ise Sayı Tahmin ve Taş-Kağıt-Makas gibi durum takipli etkileşimli oyunların temelini kurar.',
+    concepts: [
+      { term: 'Bubble Sort Takası', syntax: 'sayilar[j], sayilar[j+1] = sayilar[j+1], sayilar[j]', detail: 'Yan yana duran iki elemandan soldaki büyükse yerlerini değiştirerek en büyüğü sona taşır.' },
+      { term: 'Eksik/Fazla Giriş Kontrolü', syntax: 'if istenen_adet > len(sayilar): ...', detail: 'Hatalı girişler (`ValueError`) yüzünden listeye eklenemeyen sayı adedini tespit eder.' },
+      { term: 'Skor Takipli Oyun Döngüsü', syntax: 'while True: ... if secim in ["çık", "q"]: break', detail: 'Kullanıcı çıkış isteyene kadar tur skorlarını biriktiren oyun döngüsü kurar.' },
+    ],
+    commonMistake: {
+      wrong: 'for j in range(len(sayilar)):\n    if sayilar[j] > sayilar[j + 1]: ...',
+      right: 'for j in range(len(sayilar) - 1):\n    if sayilar[j] > sayilar[j + 1]: ...',
+      reason: 'İç döngüde `j + 1` indeksine bakıldığı için üst sınır `len(sayilar) - 1` olmalıdır; aksi hâlde son elemanda `IndexError` oluşur.',
+    },
+    miniCheck: {
+      question: 'Taş-Kağıt-Makas oyununda kullanıcı `"taş"`, `"kağıt"`, `"makas"` dışında geçersiz bir kelime yazdığında skoru değiştirmeden yeni tura geçmek için hangi komut kullanılır?',
+      options: ['continue', 'break', 'return'],
+      correctIndex: 0,
+      explanation: '`continue` mevcut turdaki kalan kodları atlayıp doğrudan `while` döngüsünün başına döner.',
+    },
+  },
+  'python-ch12': {
+    level: 'Orta',
+    deepDive:
+      'MEB Yapay Zekâ Uygulamaları kitabının 1, 2, 3 ve 6. ünitelerinde ele alındığı üzere NumPy çok boyutlu vektör ve matris işlemlerini (`reshape`, `concatenate`, `vsplit`/`hsplit`), Pandas ise tablo verisi üzerinde etiket (`loc`) ve tam sayı (`iloc`) indekslemeyi, eksik veri doldurmayı (`fillna`) ve IQR tabanlı aykırı değer baskılamayı sağlar.',
+    concepts: [
+      { term: 'Pandas loc vs iloc', syntax: 'df.loc[2:4, "Ad":"Yaş"] vs df.iloc[2:5, 0:2]', detail: '`loc` etiket tabanlıdır ve bitiş sınırını dahil eder; `iloc` 0-tabanlı tam sayı indeks kullanır ve bitişi hariç tutar.' },
+      { term: 'IQR Aykırı Değer Formülü', syntax: 'IQR = Q3 - Q1 · Alt = Q1 - 1.5*IQR · Üst = Q3 + 1.5*IQR', detail: 'Alt ve üst sınırların dışına taşan uç değerleri tespit edip `np.where` ile eşik değerlere baskılar.' },
+      { term: 'Kategorik & Ölçek Dönüşümü', syntax: 'pd.get_dummies() · LabelEncoder() · StandardScaler()', detail: 'Nitel verileri makine öğrenmesi için 0-1 sütunlarına çevirir ve sayısal verileri ort=0, std=1 ölçeğine getirir.' },
+    ],
+    commonMistake: {
+      wrong: 'df[df["Yaş"] > 25 and df["Maas"] > 30000]',
+      right: 'df[(df["Yaş"] > 25) & (df["Maas"] > 30000)]',
+      reason: 'Pandas serilerinde eleman bazlı mantıksal filtreleme yaparken `and`/`or` yerine parantez içinde `&` ve `|` operatörleri kullanılmalıdır.',
+    },
+    miniCheck: {
+      question: 'İlk çeyrekliği $Q_1 = 10$ ve üçüncü çeyrekliği $Q_3 = 20$ olan bir veri setinde çeyrekler açıklığı ($IQR$) ve üst aykırı değer sınırı ($Q_3 + 1.5 \\times IQR$) kaçtır?',
+      options: ['IQR = 10, Üst Sınır = 35', 'IQR = 30, Üst Sınır = 50', 'IQR = 5, Üst Sınır = 25'],
+      correctIndex: 0,
+      explanation: '$IQR = Q_3 - Q_1 = 20 - 10 = 10$ ve $\\text{Üst Sınır} = 20 + 1.5 \\times 10 = 35$ olur.',
+    },
+  },
+  'python-ch13': {
+    level: 'İleri',
+    deepDive:
+      'Veri görselleştirme (`matplotlib`, `seaborn`) değişkenlerin dağılımını ve korelasyonunu ortaya çıkarır. Scikit-Learn (`sklearn`) ile kurulan denetimli regresyon/sınıflandırma modelleri `train_test_split` (%80 eğitim, %20 test) ile sınanır; sınıflandırma kalitesi yalnızca Doğruluk (Accuracy) ile değil Karmaşıklık Matrisi üzerinden Kesinlik, Duyarlılık ve $F_1$ Skoru ile değerlendirilir.',
+    concepts: [
+      { term: 'Eğitim / Test Ayrımı', syntax: 'train_test_split(x, y, test_size=0.2, random_state=42)', detail: 'Modelin ezberlemesini (overfitting) önlemek için verinin %20’sini hiç görülmemiş test kümesi olarak ayırır.' },
+      { term: 'Karmaşıklık Matrisi', syntax: 'DP (Doğru Pozitif) · YP · DN · YN -> F1 Skoru', detail: 'Sınıflandırma modelinin pozitif ve negatif sınıflardaki isabetini ve hata türlerini ayrıntılı ölçer.' },
+      { term: 'K-Means Görüntü Sıkıştırma', syntax: 'KMeans(n_clusters=16).fit(img_np.reshape(-1, 3))', detail: '24-bit RGB görüntüdeki pikselleri 16 baskın renk kümesi merkezine kuantize ederek boyutu küçültür.' },
+    ],
+    commonMistake: {
+      wrong: 'model.fit(x, y)\nskor = model.score(x, y) # Eğitim verisiyle test etmek!',
+      right: 'x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)\nmodel.fit(x_train, y_train)\nskor = model.score(x_test, y_test)',
+      reason: 'Modeli eğittiğin aynı veri kümesi üzerinde test etmek gerçek dünya başarısını ölçmez; daima ayrılmış `x_test, y_test` kullanılmalıdır.',
+    },
+    miniCheck: {
+      question: 'Bir hastalık teşhis modelinde gerçekte hasta olan kişileri kaçırmamak (Yanlış Negatif `YN` sayısını en aza indirmek) hangi metriğin yüksek olmasına bağlıdır?',
+      options: ['Duyarlılık (Recall = DP / (DP + YN))', 'Sadece Eğitim Süresi', 'K-Means Küme Sayısı'],
+      correctIndex: 0,
+      explanation: 'Duyarlılık ($\\frac{DP}{DP + YN}$), gerçek pozitif vakaların ne kadarının başarıyla yakalandığını ölçer.',
+    },
+  },
+  'python-ch14': {
+    level: 'İleri',
+    deepDive:
+      'MEB 9. Ünitede işlenen oyun yapay zekâsı, NPC’lerin durum geçişlerini Sonlu Durum Makinesi (FSM) ile, sıra tabanlı strateji hamlelerini ise özyinelemeli Minimaks (`minimax`) ağacıyla çözer. Doğal Dil İşleme (NLP) tarafında ise Kural Tabanlı (`match-case`), Örüntü Eşleştirme, Duygu Analizi (`+1/-1/0` kelime puanlama) ve `ChatterBot` (`ListTrainer`) mimarileri kullanılır.',
+    concepts: [
+      { term: 'Sonlu Durum Makinesi (FSM)', syntax: 'Durum (State) · Geçiş (Transition) · Eylem (Action)', detail: 'NPC karakterin Devriye, Takip ve Saldırı gibi sonlu durumlar arasında olaylara göre geçiş yapmasını sağlar.' },
+      { term: 'Minimaks & Budama', syntax: 'minimax(board, depth, is_maximizing)', detail: 'AI kazancını maksimize, rakip kazancını minimize eden oyun ağacını özyinelemeli tarar.' },
+      { term: 'Duygu Analizi & ChatterBot', syntax: 'duygu_puani_hesapla(cumle) · ListTrainer(chatbot)', detail: 'Metindeki pozitif/negatif kelimelerden duygu skoru üretir ve JSON/liste diyaloğuyla sohbet botu eğitir.' },
+    ],
+    commonMistake: {
+      wrong: 'board[row][col] = "O"\nskor = minimax(board, depth + 1, False)\n# Hamleyi geri almayı (board[row][col] = " ") unutmak!',
+      right: 'board[row][col] = "O"\nskor = minimax(board, depth + 1, False)\nboard[row][col] = " "',
+      reason: 'Minimaks simülasyonunda denenen hamle geri alınmazsa (`" "` yapılmazsa) oyun tahtası kalıcı olarak bozulur.',
+    },
+    miniCheck: {
+      question: 'İki oyunculu sıfır toplamlı bir oyunda yapay zekânın kendi kazancını en üst düzeye çıkarırken rakibin olası en iyi hamlesini en alt düzeye indirmeye çalıştığı algoritma hangisidir?',
+      options: ['Minimaks (Minimax) Algoritması', 'One-Hot Encoding', 'Kabarcık Sıralama (Bubble Sort)'],
+      correctIndex: 0,
+      explanation: 'Minimaks algoritması maksimize eden (AI) ve minimize eden (rakip) katmanları sırayla değerlendirerek en uygun hamleyi bulur.',
+    },
+  },
 };

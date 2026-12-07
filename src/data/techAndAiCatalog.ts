@@ -374,6 +374,18 @@ export const TECH_CATALOG_ITEMS: TechCatalogItem[] = [
       'API uç noktası (URL) ve JSON gövdesi girilerek sunucudan dönen yanıt kodları ve süreleri doğrulanır.',
     osTags: ['Windows', 'Linux', 'macOS'],
   },
+  {
+    id: 'oracle-cloud-always-free',
+    category: 'devops',
+    categoryLabel: 'IDE & DevOps',
+    name: 'Oracle Cloud (OCI Always Free)',
+    purpose: 'Aylık $0 ücretle 3 sunucu (büyük ARM Ampere A1.Flex + 2 küçük sunucu), her biri 20 GB olan 2 yönetilen veritabanı ve ayda 10 TB trafik ile 7/24 web sitesi, bot, küçük Ollama LLM ve Claude ajanları barındırma.',
+    basedOn: 'Kurumsal IaaS / ARM64 (Ampere A1) & x86 Bulut Altyapısı + OCI CLI',
+    osSupport: 'Bulut (Ubuntu / Oracle Linux / Rocky Linux — SSH & OCI CLI: Windows, Linux, macOS)',
+    howToUse:
+      'oracle.com/cloud/free üzerinden kart doğrulaması ve doğru Ana Bölge (Home Region) seçimiyle açılır; OCI CLI veya Claude Code (`oci compute instance launch --shape VM.Standard.A1.Flex`) ile kurulur.',
+    osTags: ['Linux', 'Windows', 'macOS'],
+  },
 ];
 
 // ==================== 2026 GÜNCEL YAPAY ZEKA MODELLERİ ====================
@@ -485,6 +497,14 @@ export const AI_CODING_TOOLS: AiCodingTool[] = [
     basedOn: 'Bulut Web Platformu (React / Next.js / Çoklu Dil)',
     osSupport: 'Tarayıcı (Windows, Linux, macOS)',
     howToUse: 'Tarayıcı üzerinden istenen ekran ve işlev tarif edilir; üretilen kod canlı önizlenip GitHub’a aktarılır.',
+  },
+  {
+    id: 'archify',
+    name: 'Archify (Kod Röntgeni & Mimari Şema)',
+    purpose: 'Yapay zeka ajanının kod tabanını okuyup tek HTML dosyasında tıklanabilir mimari şema (10 şema tipi) üretmesini ve döngüsel bağımlılık, yüksek bağlılık, karmaşık fonksiyon ile internal-leak (arka kapı import) ihlallerini kaynak satırıyla tespit etmesini sağlar.',
+    basedOn: 'Açık Kaynak CLI / AI Ajan Yeteneği (SKILL.md · llms.txt · Mermaid/HTML)',
+    osSupport: 'Windows, Linux, macOS (Claude Code, Cursor, OpenAI Codex)',
+    howToUse: 'Claude Code, Cursor veya Codex’e `Install Archify for me by reading raw.githubusercontent.com/tt-a1i/archify/main/llms.txt` komutu verilir; ardından `archify code-analysis check` ile kod röntgeni alınır.',
   },
 ];
 

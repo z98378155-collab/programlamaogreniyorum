@@ -902,6 +902,143 @@ while sayac < len(denemeler):
         break`,
     expectedOutput: 'Doğru tahmin (7) 3. denemede bulundu!',
   },
+  {
+    id: 'python-ch10',
+    languageId: 'python',
+    chapterNumber: 10,
+    title: 'Standart & Özel Kütüphaneler ve 12 Try-Except Hata Türü',
+    readMinutes: 6,
+    subtitle: 'time, sys, os, math, random, string, re, assert, locale, errno ve 12 istisna sınıfı (Öğr. Gör. Ali Çetinkaya Rehberi)',
+    paragraphs: [
+      'Python zengin standart kütüphanesiyle ek kurulum gerektirmeden güçlü araçlar sunar: genel amaçlı `time` (`time()`, `localtime()`, `strftime()`, `sleep()`), `sys` (`argv`, `exit()`, `getsizeof()`), `os` (`mkdir()`, `remove()`, `system()`, `getcwd()`), `math` (`sqrt()`, `pow()`, `sin()`, `log()`, `ceil()`), `random` (`random()`, `randint()`, `choice()`, `shuffle()`) ve `builtins` (`len()`, `type()`, `input()`, `print()`); özel amaçlı olarak da `string` (`ascii_letters`, `digits`, `punctuation`), `re` (`match()`, `search()`, `findall()`, `sub()`), `assert`, `locale` (`setlocale()`, `localeconv()`) ve `errno` (`os.strerror()`) modülleri kullanılır.',
+      'Kullanıcı girdisi veya dış kaynak hatalarında programın çökmesini önlemek için `try-except` bloğu içinde 12 temel hata türü hedef alınır: `ValueError` (`int("merhaba")`), `TypeError` (`"Ali" + 5`), `ZeroDivisionError` (`10 / 0`), `IndexError` (`[1,2,3][5]`), `KeyError` (`{"ad":"Ali"}["soyad"]`), `NameError`, `AttributeError` (`"Ali".append("x")`), `FileNotFoundError`, `ImportError`, `IndentationError`, `SyntaxError` ve tüm hataların üst sınıfı olan `Exception`.',
+    ],
+    keyTakeaways: [
+      'Kullanıcıdan `int(input(...))` ile sayı okurken harf girilme ihtimaline karşı daima `except ValueError:` kullanın.',
+      'Düzenli ifadeler (`re.findall`, `re.sub`) ve hazır karakter kümeleri (`string.digits`, `string.ascii_letters`) metin doğrulamayı tek satıra indirir.',
+      '`assert kosul, "Hata mesajı"` geliştirme aşamasında varsayımları doğrulamak için C’deki `assert.h` gibi çalışır.',
+    ],
+    codeExample: `import re
+import string
+
+def guvenli_tamsayi_oku(metin: str) -> int | str:
+    try:
+        return int(metin)
+    except ValueError:
+        rakamlar = "".join(re.findall(r"\\d+", metin))
+        return f"ValueError yakalandı -> Rakamlar: {rakamlar} (Havuz: {string.digits[:5]}...)"
+
+print(guvenli_tamsayi_oku("42"))
+print(guvenli_tamsayi_oku("Not: 95 puan"))`,
+    expectedOutput: '42\nValueError yakalandı -> Rakamlar: 95 (Havuz: 01234...)',
+  },
+  {
+    id: 'python-ch11',
+    languageId: 'python',
+    chapterNumber: 11,
+    title: 'Uygulamalı Algoritma Örnekleri: Bubble Sort, Sayı Tahmin & Taş-Kağıt-Makas',
+    readMinutes: 6,
+    subtitle: 'Tek-çift sayacı, eksik/fazla veri kontrolü, kabarcık sıralama ve skor takipli oyun döngüleri',
+    paragraphs: [
+      'Kullanıcıdan döngüyle alınan sayıların `try-except ValueError` ile doğrulanıp listeye eklenmesi (`sayilar.append(sayi)`), istenen adetle girilen geçerli sayı adedinin (`len(sayilar)`) karşılaştırılması, `sum(sayilar) / len(sayilar)` ile ortalama hesabı ve `% 2 == 0` ile tek/çift sayaçlarının ayrıştırılması algoritma geliştirmenin temel taşlarıdır.',
+      'Listeyi hazır metot kullanmadan küçükten büyüğe sıralamak için iç içe iki `for` döngüsüyle Kabarcık Sıralama (Bubble Sort: `if sayilar[j] > sayilar[j + 1]: sayilar[j], sayilar[j + 1] = sayilar[j + 1], sayilar[j]`) uygulanır. Etkileşimli oyunlarda ise `random.randint(1, 10)` ile Sayı Tahmin Oyunu ve `random.choice(["taş", "kağıt", "makas"])` ile skor takipli Taş-Kağıt-Makas döngüsü kurulur.',
+    ],
+    keyTakeaways: [
+      'Python’da iki eleman takası geçici değişken gerektirmeden `sayilar[j], sayilar[j + 1] = sayilar[j + 1], sayilar[j]` ile tek satırda yapılır.',
+      'Sayı tahmin oyununda `while tahmin != hedef_sayi:` döngüsü içinde `tahmin < hedef_sayi` ve `tahmin > hedef_sayi` yönlendirmeleriyle arama aralığı daraltılır.',
+      'Taş-Kağıt-Makas oyununda `if oyuncu_secimi in ["çık", "q"]: break` ile güvenli çıkış, `if oyuncu_secimi not in secenekler: continue` ile hatalı giriş koruması sağlanır.',
+    ],
+    codeExample: `sayilar = [42, 15, 8, 99, 23, 4]
+tek_sayac = sum(1 for s in sayilar if s % 2 != 0)
+cift_sayac = sum(1 for s in sayilar if s % 2 == 0)
+
+# Bubble Sort ile küçükten büyüğe sıralama
+for i in range(len(sayilar)):
+    for j in range(len(sayilar) - 1):
+        if sayilar[j] > sayilar[j + 1]:
+            sayilar[j], sayilar[j + 1] = sayilar[j + 1], sayilar[j]
+
+print(f"Sıralı: {sayilar} | Tek: {tek_sayac}, Çift: {cift_sayac}, Ort: {sum(sayilar)/len(sayilar):.1f}")`,
+    expectedOutput: 'Sıralı: [4, 8, 15, 23, 42, 99] | Tek: 3, Çift: 3, Ort: 31.8',
+  },
+  {
+    id: 'python-ch12',
+    languageId: 'python',
+    chapterNumber: 12,
+    title: 'Veri Bilimi: NumPy Dizileri, Pandas DataFrame, İstatistik ve Veri Manipülasyonu',
+    readMinutes: 7,
+    subtitle: 'MEB Yapay Zekâ Uygulamaları (Ünite 1–3 & 6): NumPy, Pandas loc/iloc, IQR aykırı değer ve One-Hot/StandardScaler',
+    paragraphs: [
+      'Veri bilimi döngüsü araştırma sorusu sorma, veri toplama/düzenleme, keşifçi veri analizi (EDA) ve çıkarım adımlarından oluşur. Python’da `import numpy as np` ile çok boyutlu diziler (`np.array`, `zeros`, `ones`, `full`, `arange`, `linspace`, `random.randint`, `reshape`, `concatenate`, `split`/`vsplit`/`hsplit`, `np.sort`) C hızında işlenir; `import pandas as pd` ile `DataFrame` üzerinde `head()`, `info()`, `describe()`, `query()`, `isin()`, etiket tabanlı `loc[satir, sutun]`, indeks tabanlı `iloc[satir, sutun]`, `pd.concat()` ve ortak anahtarlı `pd.merge()` kullanılır.',
+      'Temel istatistikte merkezî eğilim ölçüleri (`mean()`, `mode()`, `median()`) ve yayılım ölçüleri (`var()`, `std()`, açıklık `max - min`, çeyrekler açıklığı `IQR = Q3 - Q1`) hesaplanır. Veri manipülasyonunda eksik veriler (`isnull()`, `dropna()`, `fillna(median/bfill/ffill)`) ve IQR sınırları (`Q1 - 1.5*IQR`, `Q3 + 1.5*IQR`) dışındaki aykırı değerler `np.where()` ile baskılanır; kategorik sütunlar `pd.get_dummies()` (One-Hot) veya `LabelEncoder` ile sayısallaştırılıp `StandardScaler` / `normalize` ile ölçeklenir.',
+    ],
+    keyTakeaways: [
+      'Pandas’ta `loc[2:4, "Ad":"Puan"]` bitiş etiketini DAHİL ederken, tam sayı indeksli `iloc[2:5, 0:3]` Python dilimleme kuralıyla bitiş indeksini HARİÇ tutar.',
+      'Örneklem varyansı ($S^2$) kareli sapmalar toplamını $n - 1$’e böler (`df.var()`); karekökü standart sapmayı (`df.std()`) verir.',
+      'Aykırı değerleri veri setinden silmek yerine `np.where(df["x"] > ust, ust, df["x"])` ile alt/üst eşiklere baskılamak veri kaybını önler.',
+    ],
+    codeExample: `import numpy as np
+
+veriler = np.array([12.0, 15.0, 14.0, 16.0, 15.0, 13.0, 95.0])  # 95.0 aykırı değer
+q1, q3 = np.percentile(veriler, [25, 75])
+iqr = q3 - q1
+alt_sinir, ust_sinir = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+baskilanmis = np.where(veriler > ust_sinir, ust_sinir, np.where(veriler < alt_sinir, alt_sinir, veriler))
+print(f"Q1={q1:.1f}, Q3={q3:.1f}, IQR={iqr:.1f}, Üst={ust_sinir:.1f} -> {np.round(baskilanmis, 1).tolist()}")`,
+    expectedOutput: 'Q1=13.5, Q3=15.5, IQR=2.0, Üst=18.5 -> [12.0, 15.0, 14.0, 16.0, 15.0, 13.0, 18.5]',
+  },
+  {
+    id: 'python-ch13',
+    languageId: 'python',
+    chapterNumber: 13,
+    title: 'Veri Görselleştirme (Matplotlib/Seaborn) ve Makine Öğrenmesi (Scikit-Learn)',
+    readMinutes: 7,
+    subtitle: 'MEB Yapay Zekâ Uygulamaları (Ünite 4–5 & 8): Grafikler, Regresyon, Sınıflandırma, Karmaşıklık Matrisi & K-Means',
+    paragraphs: [
+      'Veri hikâyesi anlatıcılığında `matplotlib.pyplot as plt` ve `seaborn as sns` ile zaman serileri için Çizgi Grafiği (`plt.plot`, `linestyle="--"`), frekans dağılımı için Histogram (`plt.hist(bins=10)`), çeyreklikler ve aykırı değerler için Kutu Grafiği (`sns.boxplot`), kategorik kıyas için Bar Grafiği (`plt.bar`) ve iki sayısal değişken arasındaki korelasyon (`df.corr()`) için Saçılma Grafiği (`sns.scatterplot(hue=...)`) çizilir.',
+      'Makine öğrenmesinde veriler `train_test_split(x, y, test_size=0.2, random_state=42)` ile %80 eğitim / %20 test olarak ayrılır. Tahmin (regresyon) için Basit/Çoklu Doğrusal Regresyon (`LinearRegression()`), `DecisionTreeRegressor` ve `RandomForestRegressor(n_estimators=100)`; sınıflandırma için `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, `KNeighborsClassifier` (KNN), `SVC` (SVM) ve `GaussianNB` (Naive Bayes) kullanılır. Performans Karmaşıklık Matrisi (DP, YP, DN, YN), Doğruluk, Kesinlik, Duyarlılık ve $F_1$ Skoru ile ölçülür; denetimsiz öğrenmede ise `KMeans` kümeleme ve 16 renkli görüntü sıkıştırma uygulanır.',
+    ],
+    keyTakeaways: [
+      'İki değişken arasında yüksek korelasyon ($r \\approx \\pm 1$) bulunması tek başına nedensellik (sebep-sonuç) kanıtı değildir.',
+      '$F_1$ Skoru, Kesinlik ($\\frac{DP}{DP+YP}$) ve Duyarlılık ($\\frac{DP}{DP+YN}$) metriklerinin harmonik ortalamasıdır: $2 \\cdot \\frac{\\text{Kesinlik} \\cdot \\text{Duyarlılık}}{\\text{Kesinlik} + \\text{Duyarlılık}}$.',
+      'K-Means görüntü sıkıştırmada $(Y \\times G, 3)$ boyutuna açılan RGB pikseller $k=16$ küme merkezine (`cluster_centers_`) atanarak $16.7$ milyon renkten 16 renge indirgenir.',
+    ],
+    codeExample: `dp, yp, dn, yn = 123, 9, 52, 8  # MEB Ünite 8 Diyabet Karmaşıklık Matrisi
+dogruluk = (dp + dn) / (dp + yp + dn + yn)
+kesinlik = dp / (dp + yp)
+duyarlilik = dp / (dp + yn)
+f1_skoru = 2 * (kesinlik * duyarlilik) / (kesinlik + duyarlilik)
+print(f"Doğruluk: {dogruluk:.4f} | Kesinlik: {kesinlik:.4f} | Duyarlılık: {duyarlilik:.4f} | F1: {f1_skoru:.4f}")`,
+    expectedOutput: 'Doğruluk: 0.9115 | Kesinlik: 0.9318 | Duyarlılık: 0.9389 | F1: 0.9354',
+  },
+  {
+    id: 'python-ch14',
+    languageId: 'python',
+    chapterNumber: 14,
+    title: 'Yapay Zekâ Tabanlı Oyun Geliştirme (FSM, Minimaks) ve NLP Sohbet Robotları',
+    readMinutes: 7,
+    subtitle: 'MEB Yapay Zekâ Uygulamaları (Ünite 9): Sonlu Durum Makinesi, Minimaks Tic-Tac-Toe, Duygu Analizi & ChatterBot',
+    paragraphs: [
+      'Oyunlarda yapay zekâ ve NPC (Oyuncu Olmayan Karakter) davranışları Sonlu Durum Makinesi (FSM: Durum, Geçiş, Eylem), Arama Ağaçları ve Minimaks (Minimax) algoritmasıyla modellenir. Sıfır toplamlı iki oyunculu Tic-Tac-Toe oyununda `minimax(board, depth, is_maximizing)` özyinelemeli (recursive) fonksiyonu AI (`O`) için puanı maksimize (`max`), rakip (`X`) için minimize (`min`) ederek yenilmez hamleyi seçer; Alpha-Beta budaması gereksiz dalları keser.',
+      'Doğal Dil İşleme (NLP) tabanlı sohbet robotları 1950 Alan Turing Testi ("Taklitçilik Oyunu") vizyonuna dayanır: `match-case` ve `datetime` kullanan Kural Tabanlı botlar, karar ağacıyla arıza/uçuş çözen Örüntü Eşleştirme botları, pozitif (`+1`) / negatif (`-1`) / nötr (`0`) kelime sözlüğüyle çalışan Duygu Analizi algoritmaları ve özel JSON veri kümesiyle (`ListTrainer`) eğitilen `ChatterBot` asistanları geliştirilir.',
+    ],
+    keyTakeaways: [
+      'Minimaks algoritmasında AI kazanırsa `+1`, insan kazanırsa `-1`, beraberlikte `0` döner; her olası hamleden sonra tahta hücresi `" "` olarak geri alınır (backtracking).',
+      'Kullanıcı duygu analizinde cümle `.lower().split()` ile kelimelere ayrılır ve sözlükteki `+1 / -1 / 0` değerleri toplanarak genel duygu durumu belirlenir.',
+      '`ChatterBot` eğitiminde `ListTrainer` sıralı soru-cevap çiftlerini öğrenir ve yeni sorulara en yakın örüntüyle yanıt üretir.',
+    ],
+    codeExample: `duygu_sozlugu = {"harika": 1, "hızlı": 1, "teşekkürler": 1, "kötü": -1, "yavaş": -1, "bozuk": -1}
+
+def duygu_analizi(cumle: str) -> str:
+    kelimeler = cumle.lower().replace(",", "").replace(".", "").split()
+    puan = sum(duygu_sozlugu.get(k, 0) for k in kelimeler)
+    durum = "Pozitif" if puan > 0 else ("Negatif" if puan < 0 else "Nötr")
+    return f"Puan: {puan:+d} ({durum})"
+
+print(duygu_analizi("Sistem harika ve çok hızlı çalışıyor, teşekkürler."))
+print(duygu_analizi("Bağlantı çok yavaş ve ekran bozuk."))`,
+    expectedOutput: 'Puan: +3 (Pozitif)\nPuan: -2 (Negatif)',
+  },
 
   // ==================== JAVASCRIPT ====================
   {

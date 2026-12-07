@@ -246,7 +246,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               </Command.Item>
 
               <Command.Item
-                value="dbms veritabani mssql postgresql mysql sqlite mongodb redis oracle react nextjs django fastapi spring boot flutter pytorch tensorflow opencv docker postman kutuphaneler"
+                value="dbms veritabani mssql postgresql mysql sqlite mongodb redis oracle cloud oci always free a1.flex 10 tb 20 gb react nextjs django fastapi spring boot flutter pytorch tensorflow opencv docker postman kutuphaneler"
                 onSelect={() => closeAnd(() => onNavigateSection('uygulamalar'))}
                 className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
               >
@@ -258,7 +258,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               </Command.Item>
 
               <Command.Item
-                value="yapay zeka 2026 llm chatgpt gpt-6 claude opus sonnet gemini 4 deepseek llama 4 grok qwen mistral cursor claude code copilot codex cli ollama automapper fluentvalidation ef core dapper semantic kernel ml.net globalexceptionhandler middleware serilog exception handling apierrorresponse"
+                value="yapay zeka 2026 llm chatgpt gpt-6 claude opus sonnet gemini 4 deepseek llama 4 grok qwen mistral cursor claude code copilot codex cli ollama archify spagetti kod rontgeni mimari sema internal-leak import cycle llms.txt automapper fluentvalidation ef core dapper semantic kernel ml.net globalexceptionhandler middleware serilog exception handling apierrorresponse"
                 onSelect={() => closeAnd(() => onNavigateSection('uygulamalar'))}
                 className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
               >

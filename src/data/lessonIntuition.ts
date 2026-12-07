@@ -737,6 +737,71 @@ export const LESSON_INTUITION: Record<string, ModuleIntuition> = {
     ],
     thinkPrompt: '`while sayac < 5:` döngüsünün içinde `sayac += 1` satırını yazmayı unutursan program neden hiç durmaz?',
   },
+  'python-ch10': {
+    analogyTitle: 'Mühendisin Alet Çantası ve Sigorta Kutusu (Kütüphaneler & Try-Except)',
+    analogy:
+      'Her vida için sıfırdan tornavida üretmezsin; alet çantasından hazır uç (`math`, `random`, `re`, `os`) seçersin. Evdeki sigorta kutusu (`try-except`) ise tek bir cihaz kısa devre yaptığında (`ValueError`, `ZeroDivisionError`) tüm binanın elektriğinin kesilmesini önler.',
+    whyItExists:
+      'Standart kütüphaneler tekerleği yeniden icat etmeni önler; 12 hata sınıfını tanıyan `try-except` yapısı ise kullanıcı yanlış tuşa bastığında programın çökmesini engeller.',
+    logicSteps: [
+      'İhtiyacın olan hazır modülü dosya başında `import math, random, re` ile çağırırsın.',
+      'Hata çıkarabilecek kullanıcı girdisini veya dosya okumasını `try:` bloğuna alırsın.',
+      'Oluşabilecek spesifik hatayı (`except ValueError:`) yakalayıp kullanıcıya anlaşılır mesaj verirsin.',
+    ],
+    thinkPrompt: 'Tüm hataları tek bir `except Exception:` ile gizlemek yerine neden `ValueError` ve `ZeroDivisionError` gibi spesifik hataları ayrı ayrı yakalamak daha güvenlidir?',
+  },
+  'python-ch11': {
+    analogyTitle: 'Sıraya Dizilen Kartlar ve Akıllı Oyun Hakemi (Bubble Sort & Oyun Döngüsü)',
+    analogy:
+      'Elindeki karışık numaralı kartları yan yana ikişerli karşılaştırıp büyük olanı sağa kaydırarak sıraya dizmek Kabarcık Sıralamadır (Bubble Sort). Taş-Kağıt-Makas oyunundaki `while True` döngüsü ise oyuncular "çık" diyene kadar her turu yöneten ve skor tablosunu tutan hakemdir.',
+    whyItExists:
+      'Ham kullanıcı verilerini doğrulayıp sıralamak ve durum (skor/deneme sayısı) koruyan etkileşimli döngüler kurmak algoritma tasarımının omurgasıdır.',
+    logicSteps: [
+      'Döngüyle alınan girdileri `try-except` ile doğrulayıp listeye (`append`) eklersin.',
+      'İç içe döngü ve `a, b = b, a` takasıyla listeyi küçükten büyüğe sıralarsın.',
+      'Oyun döngüsünde hedefe ulaşılınca veya `"q"` girilince `break` ile güvenli çıkış yaparsın.',
+    ],
+    thinkPrompt: 'Sayı tahmin oyununda bilgisayar her tahminde "Daha büyük" veya "Daha küçük" ipucu verdiğinde 1–100 arasındaki bir sayıyı en fazla kaç tahminde garantili bulabilirsin?',
+  },
+  'python-ch12': {
+    analogyTitle: 'Laboratuvar Mikroskobu ve Akıllı Veri Tablosu (NumPy, Pandas & IQR)',
+    analogy:
+      'Ham veri dağınık bir not defteri gibidir: NumPy binlerce sayıyı tek hamlede işleyen yüksek hızlı bir hesap matrisi, Pandas ise satır ve sütunları etiketleriyle (`loc`/`iloc`) süzebildiğin akıllı bir laboratuvar tablosudur. IQR filtresi ise hatalı ölçümle tabloya karışmış aşırı uç değerleri tespit edip hizaya getirir.',
+    whyItExists:
+      'Yapay zekâ modellerine kirli, eksik (`NaN`) veya ölçeği bozuk veri verirsen model yanlış öğrenir; veri bilimi ve manipülasyon veriyi modele hazırlar.',
+    logicSteps: [
+      'Veriyi `pd.read_csv()` ile okuyup `info()` ve `describe()` ile röntgenini çekersin.',
+      'Eksik değerleri `fillna(median)` ile doldurur, IQR sınırları dışındaki aykırı değerleri `np.where` ile baskılarsın.',
+      'Kategorik sütunları `get_dummies` / `LabelEncoder` ile sayısallaştırıp `StandardScaler` ile ölçeklersin.',
+    ],
+    thinkPrompt: 'Bir sınıftaki 29 öğrencinin harçlığı 100–200 TL arasındayken 1 öğrencinin harçlığı 50.000 TL ise, sınıfı temsil etmek için Ortalama (`mean`) mı yoksa Medyan (`median`) mı daha doğru bilgi verir?',
+  },
+  'python-ch13': {
+    analogyTitle: 'Verinin Hikâyesini Çizmek ve Geleceği Tahmin Etmek (Grafikler & Scikit-Learn)',
+    analogy:
+      'Binlerce satırlık tabloya bakmak sisli havada yürümeye benzer; Matplotlib ve Seaborn grafikleri sisi dağıtan haritadır. Scikit-Learn modelleri ise geçmiş örneklerin %80’inden kuralları öğrenip, daha önce hiç görmediği %20’lik sınav sorularında (test verisi) başarısını kanıtlayan öğrenci gibidir.',
+    whyItExists:
+      'Verideki gizli örüntüleri görselleştirmek ve geçmiş veriden yeni durumlar için sayısal tahmin (regresyon) veya kategori kararı (sınıflandırma) üretmek için kullanılır.',
+    logicSteps: [
+      'Değişkenler arası ilişkiyi saçılma/kutu grafiği ve korelasyon (`df.corr()`) ile incelersin.',
+      'Veriyi `train_test_split` ile %80 eğitim ve %20 test olarak ayırıp modeli `.fit(x_train, y_train)` ile eğitirsin.',
+      'Test tahminlerini Karmaşıklık Matrisi (`DP, YP, DN, YN`), Doğruluk ve $F_1$ Skoru ile değerlendirirsin.',
+    ],
+    thinkPrompt: 'Dondurma satışları ile denizde boğulma vakaları arasında pozitif korelasyon çıkması, dondurmanın boğulmaya sebep olduğunu mu gösterir yoksa gizli üçüncü bir değişken (yaz sıcaklığı) mı vardır?',
+  },
+  'python-ch14': {
+    analogyTitle: 'Satranç Ustası NPC ve İnsanı Anlayan Dijital Asistan (Minimaks & NLP)',
+    analogy:
+      'Oyunlardaki bir bekçi NPC’nin "Devriye → Şüphe → Takip" geçişleri bir trafik lambası (Sonlu Durum Makinesi) gibidir. Tic-Tac-Toe oynayan Minimaks yapay zekâsı ise "Ben buraya oynarsam rakibim en iyi nereye oynar?" diye tüm hamle ağacını zihninde canlandıran bir satranç ustasıdır.',
+    whyItExists:
+      'Oyunlarda zeki rakipler (NPC) oluşturmak ve insan dilindeki duyguyu/niyeti anlayıp doğal yanıt veren sohbet robotları geliştirmek için kullanılır.',
+    logicSteps: [
+      'Oyun durumlarını FSM veya özyinelemeli `minimax(board, depth, is_maximizing)` ağacıyla kurarsın.',
+      'Kullanıcı mesajını kelimelere ayırıp pozitif/negatif duygu sözlüğüyle puanlarsın.',
+      'Kural tabanlı (`match-case`), örüntü eşleştirme veya `ChatterBot` (`ListTrainer`) ile bağlama uygun yanıt üretirsin.',
+    ],
+    thinkPrompt: 'Minimaks algoritması Tic-Tac-Toe gibi 9 karelik bir tahtada tüm olasılıkları sonuna kadar tarayabilirken, satrançta neden belirli bir derinlikte durup Alpha-Beta budaması yapmak zorundadır?',
+  },
   'sql-ch10': {
     analogyTitle: 'Doğru Boyutta Arşiv Kutuları ve Toplu Taşıma',
     analogy:

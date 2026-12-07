@@ -468,6 +468,86 @@ export const PRACTICE_CHALLENGES: PracticeChallenge[] = [
     explanation:
       'Python 3’te `/` operatörü daima `float` üretir (`4.0`). Tamsayı bölmesi sonucu `int` almak için `8 // 2` kullanılmalıdır.',
   },
+  {
+    id: 'python-try-except-valueerror',
+    languageId: 'python',
+    category: 'Tür Dönüşümü',
+    format: 'code-fill',
+    difficulty: 'Temel',
+    title: 'Kullanıcı Girdisinde ValueError Yakalama (Ali Çetinkaya Rehberi 9.1)',
+    prompt:
+      '`int(input(...))` dönüşümünde kullanıcı rakam yerine harf girdiğinde fırlatılan spesifik Python hata türünü `except` satırına yazın.',
+    codeBefore: 'try:\n    sayi = int(input("Bir sayı girin: "))\nexcept ',
+    codeAfter: ':\n    print("Geçersiz karakter girişi yaptınız.")',
+    placeholder: 'ValueError',
+    acceptedAnswers: ['valueerror'],
+    hint: 'Tür (`str`) uygun olduğu hâlde içerik sayıya çevrilemediğinde oluşan istisna sınıfı.',
+    solutionCode: 'except ValueError:',
+    explanation:
+      '`int("merhaba")` gibi uygun olmayan değer dönüşümleri `ValueError` fırlatır; yanlış türler arası işlem (`"Ali" + 5`) ise `TypeError` üretir.',
+  },
+  {
+    id: 'python-pandas-loc-vs-iloc',
+    languageId: 'python',
+    category: 'Algoritma',
+    format: 'choice',
+    difficulty: 'Orta',
+    title: 'MEB Yapay Zekâ Uygulamaları: Pandas loc vs iloc Farkı',
+    prompt:
+      'Bir Pandas `DataFrame` nesnesinde `data.loc[2:4, :]` ile `data.iloc[2:4, :]` dilimlemeleri arasındaki temel fark nedir?',
+    codeBefore: 'kesit1 = data.loc[2:4, :]\nkesit2 = data.iloc[2:4, :]',
+    choices: [
+      { id: 'a', label: 'loc bitiş etiketini (4) dahil eder (3 satır); iloc bitiş indeksini (4) hariç tutar (2 satır)' },
+      { id: 'b', label: 'İkisi de her zaman 4. satırı hariç tutar' },
+      { id: 'c', label: 'loc yalnızca sütunları, iloc yalnızca satırları seçer' },
+      { id: 'd', label: 'iloc metin etiketleriyle çalışır' },
+    ],
+    correctChoiceId: 'a',
+    hint: '`loc` etiket tabanlıdır, `iloc` ise standart Python 0-tabanlı indeks dilimleme kuralını izler.',
+    solutionCode: '# data.loc[2:4] -> 2, 3, 4 | data.iloc[2:4] -> 2, 3',
+    explanation:
+      'MEB Yapay Zekâ Uygulamaları Ünite 1 ve 3’te vurgulandığı üzere `loc` etiket sınırlarını dahil ederken, `iloc` bitiş indeksini hariç tutar.',
+  },
+  {
+    id: 'python-iqr-outlier-formula',
+    languageId: 'python',
+    category: 'Algoritma',
+    format: 'code-fill',
+    difficulty: 'Orta',
+    title: 'MEB Ünite 6: Çeyrekler Açıklığı (IQR) Üst Aykırı Değer Sınırı',
+    prompt:
+      'İlk çeyrekliği `q1` ve üçüncü çeyrekliği `q3` olan bir veri setinde `iqr = q3 - q1` hesaplanmıştır. Üst aykırı değer sınırını (`ust_sinir`) veren standart formülü yazın.',
+    codeBefore: 'iqr = q3 - q1\nust_sinir = ',
+    codeAfter: '',
+    placeholder: 'q3 + 1.5 * iqr',
+    acceptedAnswers: ['q3+1.5*iqr', '1.5*iqr+q3'],
+    hint: 'Üçüncü çeyrekliğe (`q3`), `iqr` değerinin `1.5` katını ekleyin.',
+    solutionCode: 'ust_sinir = q3 + 1.5 * iqr',
+    explanation:
+      'IQR yönteminde alt aykırı değer sınırı `q1 - 1.5 * iqr`, üst aykırı değer sınırı ise `q3 + 1.5 * iqr` olarak tanımlanır.',
+  },
+  {
+    id: 'python-minimax-game-ai',
+    languageId: 'python',
+    category: 'Algoritma',
+    format: 'choice',
+    difficulty: 'İleri',
+    title: 'MEB Ünite 9: Tic-Tac-Toe Minimaks (Minimax) Algoritması',
+    prompt:
+      'Özyinelemeli `minimax(board, depth, is_maximizing)` fonksiyonunda yapay zekâ (`"O"`) bir hücreye deneme hamlesi yaptıktan hemen sonra neden `board[row][col] = " "` satırını çalıştırır?',
+    codeBefore: 'board[row][col] = "O"\nscore = minimax(board, depth + 1, False)\nboard[row][col] = " "',
+    choices: [
+      { id: 'a', label: 'Denenen simülasyon hamlesini geri alıp (backtracking) tahtanın orijinal durumunu diğer dallar için korumak için' },
+      { id: 'b', label: 'Oyunu sıfırlayıp kapatmak için' },
+      { id: 'c', label: 'Rakibin taşlarını silmek için' },
+      { id: 'd', label: 'Sadece beraberlik durumunda çalışır' },
+    ],
+    correctChoiceId: 'a',
+    hint: 'Aynı tahta matrisi üzerinde tüm olası dallar sırayla denenmektedir.',
+    solutionCode: 'board[row][col] = " "  # Backtracking (Geri izleme)',
+    explanation:
+      'Minimaks arama ağacında her olası hamle simüle edildikten sonra tahta hücresi boşaltılmazsa (`" "`), sonraki dallar bozuk tahta üzerinde yanlış hesaplanır.',
+  },
 
   // ==================== JAVA ====================
   {
