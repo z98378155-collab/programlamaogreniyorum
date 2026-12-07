@@ -61,7 +61,7 @@
         },
         "completedCyberModules": {
           "type": "array",
-          "description": "Bounded list of completed cybersecurity module IDs (max 60)."
+          "description": "Bounded list of completed cybersecurity module IDs (max 120)."
         },
         "createdAt": {
           "type": "string",

@@ -237,7 +237,7 @@ export function buildUserProfileSeed(
     readChapters: sanitizeBoundedStringList(localState.readChapters, 150),
     starredChapters: sanitizeBoundedStringList(localState.starredChapters, 150),
     completedMilestones: sanitizeBoundedStringList(localState.completedMilestones, 150),
-    completedCyberModules: sanitizeBoundedStringList(localState.completedCyberModules, 60),
+    completedCyberModules: sanitizeBoundedStringList(localState.completedCyberModules, 120),
   };
 }
 
@@ -272,7 +272,7 @@ export async function ensureCloudUserProfile(
       readChapters: sanitizeBoundedStringList(data.readChapters, 150),
       starredChapters: sanitizeBoundedStringList(data.starredChapters, 150),
       completedMilestones: sanitizeBoundedStringList(data.completedMilestones, 150),
-      completedCyberModules: sanitizeBoundedStringList(data.completedCyberModules, 60),
+      completedCyberModules: sanitizeBoundedStringList(data.completedCyberModules, 120),
     };
     return { profile: remoteProfile, existed: true };
   }
@@ -289,7 +289,7 @@ export async function ensureCloudUserProfile(
     readChapters: sanitizeBoundedStringList(localSeed.readChapters, 150),
     starredChapters: sanitizeBoundedStringList(localSeed.starredChapters, 150),
     completedMilestones: sanitizeBoundedStringList(localSeed.completedMilestones, 150),
-    completedCyberModules: sanitizeBoundedStringList(localSeed.completedCyberModules, 60),
+    completedCyberModules: sanitizeBoundedStringList(localSeed.completedCyberModules, 120),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
@@ -350,7 +350,7 @@ export async function updateCloudUserProfile(
   if (patch.completedCyberModules !== undefined) {
     updatePayload.completedCyberModules = sanitizeBoundedStringList(
       patch.completedCyberModules,
-      60
+      120
     );
   }
 
@@ -723,7 +723,7 @@ export async function syncKnowledgeCorpusToCloud(
   entries: KnowledgeEntry[],
   knownRemoteIds?: ReadonlySet<string>
 ): Promise<KnowledgeEntry[]> {
-  const target = entries.slice(0, 35);
+  const target = entries.slice(0, 60);
   const synced: KnowledgeEntry[] = [];
   const batchSize = 5;
   for (let i = 0; i < target.length; i += batchSize) {
@@ -753,13 +753,19 @@ export async function syncMissingKnowledgeToCloud(
     const remote = remoteMap.get(pack.id);
     if (!remote) {
       toSync.push({ entry: pack, knownExists: false });
-    } else if (pack.content.length > remote.content.length + 80) {
+    } else if (
+      pack.content.length > remote.content.length + 80 ||
+      (remote.isSeeded &&
+        (pack.content !== remote.content ||
+          pack.summary !== remote.summary ||
+          pack.title !== remote.title))
+    ) {
       // Preserve user's bookmark star when updating enriched curated content
       toSync.push({ entry: { ...pack, starred: remote.starred }, knownExists: true });
     }
   }
 
-  const target = toSync.slice(0, 25);
+  const target = toSync.slice(0, 60);
   const synced: KnowledgeEntry[] = [];
   const batchSize = 5;
   for (let i = 0; i < target.length; i += batchSize) {

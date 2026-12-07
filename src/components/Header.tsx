@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  CloudUpload,
   FileText,
   Focus,
   LogOut,
@@ -59,6 +60,10 @@ interface HeaderProps {
   onOpenPomodoro: () => void;
   cloudUser?: { displayName: string | null; photoURL: string | null } | null;
   authBusy?: boolean;
+  syncingCorpus?: boolean;
+  syncedDocsCount?: number;
+  totalDocsCount?: number;
+  onSyncCloud?: () => void;
   onSignIn?: () => void;
   onSignOut?: () => void;
 }
@@ -78,6 +83,10 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenPomodoro,
   cloudUser = null,
   authBusy = false,
+  syncingCorpus = false,
+  syncedDocsCount = 0,
+  totalDocsCount = 40,
+  onSyncCloud,
   onSignIn,
   onSignOut,
 }) => {
@@ -148,6 +157,26 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3: Calm Minimal Right Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
+          {cloudUser && onSyncCloud && (
+            <button
+              type="button"
+              onClick={onSyncCloud}
+              disabled={syncingCorpus}
+              title="Tüm Bilgi Bankası dokümanlarını ve ilerlemeni Firestore bulut veritabanıyla senkronize et"
+              className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-[#FDF2F8] border border-[#E6D7E1] text-xs font-medium text-[#881337] hover:border-[#9D174D] hover:bg-[#FCE7F3] transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <CloudUpload
+                className={`w-3.5 h-3.5 text-[#9D174D] ${syncingCorpus ? 'animate-pulse' : ''}`}
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">
+                {syncingCorpus
+                  ? 'Senkronize Ediliyor...'
+                  : `Senkronize (${syncedDocsCount}/${totalDocsCount})`}
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenPalette}

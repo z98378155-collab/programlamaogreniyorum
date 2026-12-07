@@ -164,8 +164,13 @@ function loadInitialKnowledgeEntries(): KnowledgeEntry[] {
     const mergedCurated = curated.map((pack) => {
       const cached = savedMap.get(pack.id);
       if (!cached) return pack;
-      // If built-in corpus has newer enriched content, adopt new pack while keeping user's star
-      if (pack.updatedAt > (cached.updatedAt ?? '')) {
+      // If built-in corpus has newer or enriched content, adopt new pack while keeping user's star
+      if (
+        pack.updatedAt > (cached.updatedAt ?? '') ||
+        pack.content !== cached.content ||
+        pack.summary !== cached.summary ||
+        pack.title !== cached.title
+      ) {
         return { ...pack, starred: cached.starred };
       }
       return cached;
@@ -371,6 +376,11 @@ export default function App() {
           saveLocalKnowledgeEntries(merged);
           return merged;
         });
+        if (syncedCloudEntries.length > 0 && active) {
+          toast.success(
+            `${syncedCloudEntries.length} yeni/güncel doküman bulut veritabanıyla otomatik senkronize edildi (${allCloudKnowledge.length}/${curatedCorpus.length})`
+          );
+        }
 
         // 3. Merge progress lists (union of remote + local)
         const mergedRead = Array.from(
@@ -384,7 +394,7 @@ export default function App() {
         ).slice(0, 150);
         const mergedCyber = Array.from(
           new Set([...remoteProfile.completedCyberModules, ...snap.completedCyberModules])
-        ).slice(0, 60);
+        ).slice(0, 120);
 
         if (existed) {
           setActiveLanguage(remoteProfile.activeLanguage);
@@ -925,7 +935,7 @@ export default function App() {
   };
 
   const handleChangeCyberModules = (nextIds: string[]) => {
-    const bounded = Array.from(new Set(nextIds)).slice(0, 60);
+    const bounded = Array.from(new Set(nextIds)).slice(0, 120);
     setCompletedCyberModules(bounded);
     if (firebaseUser && firebaseUser.emailVerified && cloudHydratedRef.current) {
       void updateCloudUserProfile(firebaseUser.uid, { completedCyberModules: bounded }).catch(
@@ -989,18 +999,33 @@ export default function App() {
     if (!firebaseUser || !firebaseUser.emailVerified || syncingCorpus) return;
     setSyncingCorpus(true);
     try {
-      const synced = await syncKnowledgeCorpusToCloud(
-        firebaseUser.uid,
-        knowledgeEntries,
-        cloudKnowledgeIds
-      );
+      const snap = latestStateRef.current;
+      const [synced] = await Promise.all([
+        syncKnowledgeCorpusToCloud(
+          firebaseUser.uid,
+          knowledgeEntries,
+          cloudKnowledgeIds
+        ),
+        updateCloudUserProfile(firebaseUser.uid, {
+          activeLanguage: snap.activeLanguage,
+          theme: snap.isDark ? 'dark' : 'light',
+          palette: snap.appearance.palette,
+          fontSizePx: snap.appearance.fontSizePx,
+          fontStyle: snap.appearance.fontStyle,
+          lineSpacing: snap.appearance.lineSpacing,
+          readChapters: snap.readChapters,
+          starredChapters: snap.starredChapters,
+          completedMilestones: snap.completedMilestones,
+          completedCyberModules: snap.completedCyberModules,
+        }),
+      ]);
       setCloudKnowledgeIds((prev) => {
         const next = new Set(prev);
         for (const item of synced) next.add(item.id);
         return next;
       });
       toast.success(
-        `${synced.length} doküman bulut veritabanına kaydedildi`
+        `${synced.length} bilgi bankası dokümanı ve tüm çalışma ilerlemen bulut veritabanıyla senkronize edildi`
       );
     } catch (error) {
       if (isFirestoreOfflineError(error)) {
@@ -1160,6 +1185,10 @@ export default function App() {
               : null
           }
           authBusy={authBusy}
+          syncingCorpus={syncingCorpus}
+          syncedDocsCount={cloudKnowledgeIds.size}
+          totalDocsCount={knowledgeEntries.length}
+          onSyncCloud={() => void handleSyncKnowledgeCorpus()}
           onSignIn={() => void handleSignIn()}
           onSignOut={() => void handleSignOut()}
         />

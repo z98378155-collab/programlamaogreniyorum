@@ -116,7 +116,7 @@ service cloud.firestore {
       && isValidBoundedStringList(data.readChapters, 150, 128)
       && isValidBoundedStringList(data.starredChapters, 150, 128)
       && isValidBoundedStringList(data.completedMilestones, 150, 128)
-      && isValidBoundedStringList(data.completedCyberModules, 60, 128)
+      && isValidBoundedStringList(data.completedCyberModules, 120, 128)
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
     }

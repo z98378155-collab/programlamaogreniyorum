@@ -87,7 +87,7 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
       icon: ShieldCheck,
       title: 'Uygulama & Sistem Güvenliği',
       description:
-        'Kali Linux komutları, ağ/kablosuz tarama, izinler, kriptografi, OWASP ve kurumsal savunma.',
+        'Sızma testi metodolojisi, veritabanı sunucusu sertleştirme, SS7 telekom, Kali Linux, kriptografi ve kurumsal savunma.',
     },
     {
       id: 'practice' as const,

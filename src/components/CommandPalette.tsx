@@ -23,8 +23,14 @@ import {
 import { ALGORITHMS } from '../data/algorithms';
 import { CYBER_LAW_DEFENSE_MODULES } from '../data/cyberLawAndDefense';
 import { CYBER_SECURITY_MODULES } from '../data/cyberSecurity';
+import { EXPLOITATION_ART_MODULES } from '../data/exploitationArtTr';
 import { KALI_BOOK_MODULES } from '../data/kaliHackingBookTr';
 import { MEB_CYBER_11_MODULES } from '../data/mebCyber11';
+import { PENTEST_AND_DB_SECURITY_MODULES } from '../data/pentestAndDbSecurityTr';
+import { PHYSICAL_ZENKO_SOCIAL_MODULES } from '../data/physicalZenkoSocialTr';
+import { RED_TEAM_AND_IOT_MODULES } from '../data/redTeamAndIotSecurityTr';
+import { SS7_SECURITY_MODULES } from '../data/ss7SecurityTr';
+import { WEB_APP_SECURITY_MODULES } from '../data/webAppSecurityTr';
 import { LANGUAGE_ORDER, LANGUAGES, type LanguageId } from '../data/languages';
 import { LESSON_CHAPTERS } from '../data/lessons';
 import { PRACTICE_CHALLENGES } from '../data/practice';
@@ -264,9 +270,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               </Command.Item>
             </Command.Group>
 
-            {/* Cybersecurity Academy (36 Modules: MEB 11 + Law/Defense/FinTech + Foundations + Kali Guide) */}
+            {/* Cybersecurity Academy (102 Modules: 12 Tracks) */}
             <Command.Group
-              heading="Siber Güvenlik Akademisi (Temel Eğitim, Hukuk, Savunma, Altyapı & Kali Linux · 36 Modül)"
+              heading="Siber Güvenlik Akademisi (Temel, Hukuk, Kali, SS7, Sızma Testi, DB, Red Team, IoT, Sistem/Bellek, Web, Fiziksel & Sosyal Medya · 102 Modül)"
               className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-[#9D174D]"
             >
               {[
@@ -274,10 +280,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 ...CYBER_LAW_DEFENSE_MODULES,
                 ...CYBER_SECURITY_MODULES,
                 ...KALI_BOOK_MODULES,
+                ...SS7_SECURITY_MODULES,
+                ...PENTEST_AND_DB_SECURITY_MODULES,
+                ...RED_TEAM_AND_IOT_MODULES,
+                ...EXPLOITATION_ART_MODULES,
+                ...WEB_APP_SECURITY_MODULES,
+                ...PHYSICAL_ZENKO_SOCIAL_MODULES,
               ].map((mod) => (
                 <Command.Item
                   key={mod.id}
-                  value={`siber guvenlik cybersecurity meb 11 hukuk 7545 nis2 cra kvkk fintech savunma kali linux bash chmod bluez ipsec kriptografi modul ${mod.number} ${mod.shortTitle} ${mod.title} ${mod.focusTag} ${mod.whatItDoes}`}
+                  value={`siber guvenlik cybersecurity meb 11 hukuk 7545 nis2 cra kvkk fintech savunma kali linux bash chmod bluez ipsec kriptografi ss7 telecom stp scp mtp sccp isup tcap sigtran m2pa m3ua sua sctp femtocell sip diameter home routing sizma testi pentest osint nmap lm hash sqli xss rootkit raporlama veritabani guvenligi oracle tns plsql db2 drda informix csm sybase tds mysql innodb mssql xp_cmdshell postgresql pg_hba red team c2 ttd ttm redirector s3 trufflehog ssti ssrf xxe active directory bloodhound kerberoasting dcsync detectionlab lolbins wdac osquery iot uart spi i2c jtag openocd gdb binwalk qemu fat firmadyne firmwalker apk jadx sdr gnuradio hackrf zigbee killerbee ble gatt gatttool ubertooth gcc objdump x86 stack heap buffer overflow format string dtors got plt relro libpcap syncookies shellcode pic ret2libc aslr rsa fms wep rc4 ppm web uygulama guvenligi wahh sop cors csp csrf dom xss race condition http smuggling burp hsts pin tumbler wafer tubular warded kilit fiziksel guvenlik spool serrated micah zenko groupthink millennium challenge sosyal medya facebook whatsapp instagram twitter e2ee fido2 sim swap modul ${mod.number} ${mod.shortTitle} ${mod.title} ${mod.focusTag} ${mod.whatItDoes}`}
                   onSelect={() => closeAnd(() => onNavigateCyberModule(mod.id))}
                   className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
                 >

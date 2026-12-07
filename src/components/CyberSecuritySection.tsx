@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Binary,
   BookOpen,
   Check,
   CheckCircle2,
@@ -7,7 +8,13 @@ import {
   Compass,
   Copy,
   Cpu,
+  Crosshair,
+  Database,
+  Globe,
   HelpCircle,
+  KeyRound,
+  Radar,
+  Radio,
   Scale,
   ShieldCheck,
   Terminal,
@@ -17,10 +24,34 @@ import {
 import { toast } from 'sonner';
 import { CYBER_SECURITY_MODULES, type CyberModule } from '../data/cyberSecurity';
 import { CYBER_LAW_DEFENSE_MODULES } from '../data/cyberLawAndDefense';
+import { EXPLOITATION_ART_MODULES } from '../data/exploitationArtTr';
 import { KALI_BOOK_MODULES } from '../data/kaliHackingBookTr';
 import { MEB_CYBER_11_MODULES } from '../data/mebCyber11';
+import {
+  DB_DEFENSE_MODULES,
+  PENTEST_METHODOLOGY_MODULES,
+} from '../data/pentestAndDbSecurityTr';
+import { PHYSICAL_ZENKO_SOCIAL_MODULES } from '../data/physicalZenkoSocialTr';
+import {
+  IOT_SECURITY_MODULES,
+  RED_TEAM_DETECTION_MODULES,
+} from '../data/redTeamAndIotSecurityTr';
+import { SS7_SECURITY_MODULES } from '../data/ss7SecurityTr';
+import { WEB_APP_SECURITY_MODULES } from '../data/webAppSecurityTr';
 
-type CyberTrackId = 'meb11' | 'law-defense' | 'foundations' | 'kali-guide';
+type CyberTrackId =
+  | 'meb11'
+  | 'law-defense'
+  | 'foundations'
+  | 'kali-guide'
+  | 'ss7-telecom'
+  | 'pentest-method'
+  | 'db-defense'
+  | 'red-team'
+  | 'iot-security'
+  | 'exploitation-art'
+  | 'web-app-sec'
+  | 'physical-zenko-social';
 
 const CYBER_TRACKS: {
   id: CyberTrackId;
@@ -51,6 +82,54 @@ const CYBER_TRACKS: {
     label: 'Kali Linux & Etik Hacking',
     subtitle: 'Linux CLI, Ağ/Wi-Fi/BlueZ, İzinler & Kriptografi · 9 Bölüm',
     modules: KALI_BOOK_MODULES,
+  },
+  {
+    id: 'ss7-telecom',
+    label: 'SS7 & Telekom Güvenliği',
+    subtitle: 'SSP/STP/SCP, MTP/SCCP, SIGTRAN, Konum/CAMEL, Femtocell & Savunma · 7 Bölüm',
+    modules: SS7_SECURITY_MODULES,
+  },
+  {
+    id: 'pentest-method',
+    label: 'Sızma Testi Metodolojisi',
+    subtitle: 'İzole Lab, OSINT/DNS, Tarama, Web/LM Savunması, Rootkit & Rapor · 5 Bölüm',
+    modules: PENTEST_METHODOLOGY_MODULES,
+  },
+  {
+    id: 'db-defense',
+    label: 'Veritabanı Sunucusu Savunması',
+    subtitle: 'Oracle, DB2, Informix, Sybase ASE, MySQL, MS SQL & PostgreSQL · 7 Bölüm',
+    modules: DB_DEFENSE_MODULES,
+  },
+  {
+    id: 'red-team',
+    label: 'Red Team & Tespit Mühendisliği',
+    subtitle: 'C2/TTD-TTM, Sürekli Keşif/S3, Node/SSTI, AD/BloodHound, EDR/LOLBins & DetectionLab · 8 Bölüm',
+    modules: RED_TEAM_DETECTION_MODULES,
+  },
+  {
+    id: 'iot-security',
+    label: 'IoT Donanım, Firmware & Radyo',
+    subtitle: 'FCC/UART, I2C/SPI, JTAG/OpenOCD, Binwalk/QEMU/FAT, APK, SDR/GNURadio & ZigBee/BLE · 10 Bölüm',
+    modules: IOT_SECURITY_MODULES,
+  },
+  {
+    id: 'exploitation-art',
+    label: 'Sistem, Bellek & Kriptanaliz',
+    subtitle: 'x86/GDB, Bellek Segmentleri, Stack/Heap/Format String, Raw Socket/libpcap, PIC/ret2libc/ASLR & RSA/WEP · 9 Bölüm',
+    modules: EXPLOITATION_ART_MODULES,
+  },
+  {
+    id: 'web-app-sec',
+    label: 'Web Uygulama Güvenliği (WAHH)',
+    subtitle: 'SOP/Haritalama, Auth/Session/IDOR, SQLi/İş Mantığı, XSS/CSRF, SSRF/Smuggling, TLS & Kod Denetimi · 10 Bölüm',
+    modules: WEB_APP_SECURITY_MODULES,
+  },
+  {
+    id: 'physical-zenko-social',
+    label: 'Fiziksel Kilit, Stratejik Red Team & Sosyal Medya',
+    subtitle: 'Pin Tumbler/Güvenlik Pimleri, Micah Zenko 7 Kriter & Sosyal Medya Hesap Savunması · 10 Bölüm',
+    modules: PHYSICAL_ZENKO_SOCIAL_MODULES,
   },
 ];
 
@@ -232,11 +311,11 @@ export const CyberSecuritySection: React.FC<CyberSecuritySectionProps> = ({
           </div>
         </div>
 
-        {/* Clean 4-Track Curriculum Switcher */}
+        {/* Clean Curriculum Switcher */}
         <div
           role="tablist"
           aria-label="Siber güvenlik eğitim programları"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
         >
           {CYBER_TRACKS.map((track) => {
             const isActive = track.id === activeTrackId;
@@ -247,6 +326,22 @@ export const CyberSecuritySection: React.FC<CyberSecuritySectionProps> = ({
                 ? Scale
                 : track.id === 'kali-guide'
                 ? Terminal
+                : track.id === 'ss7-telecom'
+                ? Radio
+                : track.id === 'pentest-method'
+                ? Radar
+                : track.id === 'db-defense'
+                ? Database
+                : track.id === 'red-team'
+                ? Crosshair
+                : track.id === 'iot-security'
+                ? Cpu
+                : track.id === 'exploitation-art'
+                ? Binary
+                : track.id === 'web-app-sec'
+                ? Globe
+                : track.id === 'physical-zenko-social'
+                ? KeyRound
                 : ShieldCheck;
             return (
               <button

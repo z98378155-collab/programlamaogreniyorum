@@ -11,6 +11,11 @@ import {
 import { CYBER_LAW_DEFENSE_MODULES } from './cyberLawAndDefense';
 import { CYBER_SECURITY_MODULES, type CyberModule } from './cyberSecurity';
 import {
+  buildArtOfExploitationCryptoWepContent,
+  buildArtOfExploitationNetShellcodeContent,
+  buildArtOfExploitationProgMemContent,
+} from './exploitationArtTr';
+import {
   buildKaliPart1Content,
   buildKaliPart2Content,
   buildKaliPart3Content,
@@ -19,6 +24,39 @@ import { LANGUAGE_ORDER, LANGUAGES } from './languages';
 import { LESSON_CHAPTERS } from './lessons';
 import { MEB_CYBER_11_MODULES } from './mebCyber11';
 import { SE_CHAPTERS } from './softwareEngineering';
+import {
+  buildDbSecurityCoreOracleDb2InformixSybaseContent,
+  buildDbSecurityMysqlMssqlPostgresContent,
+  buildPentestMethodologyContent,
+  DB_DEFENSE_MODULES,
+  PENTEST_METHODOLOGY_MODULES,
+} from './pentestAndDbSecurityTr';
+import {
+  buildPhysicalLockPickingDefenseContent,
+  buildRedTeamZenkoAnalysisContent,
+  buildSocialMediaAccountDefenseContent,
+  PHYSICAL_ZENKO_SOCIAL_MODULES,
+} from './physicalZenkoSocialTr';
+import {
+  buildIotHardwareFirmwareAuditContent,
+  buildIotMobileWebRadioContent,
+  buildRedTeamOpsAndReconContent,
+  buildRedTeamSePhysicalEvasionDefenseContent,
+  IOT_SECURITY_MODULES,
+  RED_TEAM_DETECTION_MODULES,
+} from './redTeamAndIotSecurityTr';
+import {
+  buildIpAddressingAndPrivacyContent,
+  buildSs7ArchitectureContent,
+  buildSs7SecurityAndDefenseContent,
+} from './ss7SecurityTr';
+import {
+  buildWahhPart1MappingAuthAccessContent,
+  buildWahhPart2InjectionLogicUsersContent,
+  buildWahhPart3AutomationArchAuditContent,
+  WEB_APP_SECURITY_MODULES,
+} from './webAppSecurityTr';
+import { EXPLOITATION_ART_MODULES } from './exploitationArtTr';
 import {
   AI_CODING_TOOLS,
   AI_LLM_MODELS,
@@ -987,6 +1025,374 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       isSeeded: true,
       createdAt: '2026-12-07T03:15:00.000Z',
       updatedAt: '2026-12-07T03:15:00.000Z',
+    },
+    {
+      id: 'kb_ss7_architecture_protocol',
+      category: 'vtys-youtube',
+      sourceType: 'curriculum',
+      sourceTitle: 'SS7 Mimarisi & Protokol Yığını',
+      sourceRef: '',
+      title: 'SS7 (Signaling System 7) Mimarisi: SSP/STP/SCP, Bağlantılar, Çağrı Akışı, MTP/SCCP/ISUP ve MSU Yapısı',
+      summary:
+        'Bant dışı sinyalleşme, ilişkili ve yarı ilişkili ağlar, SSP/STP/SCP, A-F link türleri, IAM/ACM/ANM/REL çağrı akışı, 800 SCP sorgusu, MTP/SCCP/GTT/ISUP/TCAP/OMAP katmanları, Point Code ve FISU/LSSU/MSU çerçeve yapısı.',
+      content: clampContent(buildSs7ArchitectureContent()),
+      tags: ['SS7', 'SSP/STP/SCP', 'MTP', 'SCCP', 'GTT', 'ISUP', 'TCAP', 'MSU'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:35:00.000Z',
+      updatedAt: '2026-12-07T03:35:00.000Z',
+    },
+    {
+      id: 'kb_ss7_security_attacks_defense',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'SS7 Telekom Güvenliği & Savunma',
+      sourceRef: '',
+      title: 'SS7 Telekom Güvenliği: Hücre/GPS Konum Takibi, HLR/mTAN, CAMEL, TMSI ve SMS Home Routing Savunması',
+      summary:
+        'Kapalı bahçe güven modeli, ATI/provideSubscriberInfo, mlc-Number sahteciliği, updateLocation ile mTAN ele geçirme, CAMEL çağrı köprüleme, TMSI/oturum anahtarı riskleri, LTE/Diameter ve SMS Home Routing + SS7 Firewall savunması.',
+      content: clampContent(buildSs7SecurityAndDefenseContent()),
+      tags: ['SS7 Güvenliği', 'MAP/CAP', 'SMS Home Routing', 'SS7 Firewall', 'Diameter', 'LCS', 'CAMEL', 'TMSI'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:35:00.000Z',
+      updatedAt: '2026-12-07T03:35:00.000Z',
+    },
+    {
+      id: 'kb_ip_addressing_dns_basics',
+      category: 'vtys-youtube',
+      sourceType: 'curriculum',
+      sourceTitle: 'IP Adresleme & Ağ Gizliliği',
+      sourceRef: '',
+      title: 'IP Adresleme Temelleri: Yerel/Genel IP, Dinamik DHCP vs Statik IP, DHCP Rezervasyonu & Dinamik DNS',
+      summary:
+        'Internet Protocol (IP) çalışma mantığı, 4 IP türü (Yerel, Genel, Dinamik, Statik), port yönlendirme ve sunucu barındırma senaryoları, DHCP MAC rezervasyonu, Dinamik DNS ve VPN/Tor gizlilik ilkeleri.',
+      content: clampContent(buildIpAddressingAndPrivacyContent()),
+      tags: ['IP Adresi', 'DHCP', 'Statik IP', 'Dinamik DNS', 'Port Yönlendirme', 'VPN', 'Tor'],
+      starred: false,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:42:00.000Z',
+      updatedAt: '2026-12-07T03:42:00.000Z',
+    },
+    {
+      id: 'kb_pentest_methodology_ethics',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'Etik Hacking & Sızma Testi Metodolojisi',
+      sourceRef: '',
+      title:
+        'Etik Hacking ve Sızma Testi Metodolojisi: İzole Lab, Keşif (OSINT), Ağ/Zafiyet Taraması, Web Savunması, Rootkit & Raporlama',
+      summary:
+        'Zafiyet taraması vs sızma testi, etik sınırlar, izole sanal lab, Google/DNS/Metadata keşfi, TCP 3-way handshake/SYN/UDP/RFC tarama mantığı, LM hash/switch fail-open/SQLi/XSS savunması, rootkit temizliği ve 3 katmanlı raporlama.',
+      content: clampContent(
+        `${buildPentestMethodologyContent()}\n\n## Sıralı Modül Detayları (Bölüm 01–05)\n\n${formatCyberModules(PENTEST_METHODOLOGY_MODULES)}`,
+        46000
+      ),
+      tags: ['Sızma Testi', 'OSINT', 'Nmap', 'LM Hash', 'SQLi/XSS', 'Rootkit Savunması', 'Raporlama'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:50:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_db_security_core_oracle_db2_sybase',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Veritabanı Sunucusu Güvenliği I',
+      sourceRef: '',
+      title:
+        'Veritabanı Güvenliği Mimarisi I: 8 Zafiyet Sınıfı, 6 Denetim İlkesi ve Oracle, IBM DB2, Informix, Sybase ASE Sertleştirme',
+      summary:
+        'Veritabanı 8 bug sınıfı ve 6 güvenlik denetim ilkesi; Oracle TNS/PL-SQL Definer vs Invoker/OWA/AUD$ sertleştirme; IBM DB2 DRDA/EBCDIC/DAS/-AUTH; Informix CSM/DUMPSHMEM ve Sybase ASE TDS/Java/CIS savunması.',
+      content: clampContent(
+        `${buildDbSecurityCoreOracleDb2InformixSybaseContent()}\n\n## Sıralı Modül Detayları (Bölüm 01–04)\n\n${formatCyberModules(DB_DEFENSE_MODULES.slice(0, 4))}`,
+        46000
+      ),
+      tags: ['Oracle', 'IBM DB2', 'Informix', 'Sybase ASE', 'TNS Listener', 'DRDA', 'Sertleştirme'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:50:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_db_security_mysql_mssql_postgres',
+      category: 'dbms-ai',
+      sourceType: 'curriculum',
+      sourceTitle: 'Veritabanı Sunucusu Güvenliği II',
+      sourceRef: '',
+      title:
+        'Veritabanı Güvenliği Mimarisi II: MySQL (.frm/InnoDB/UDF), Microsoft SQL Server (XP Envanteri) & PostgreSQL Savunması',
+      summary:
+        'MySQL dosya yapısı, MyISAM/InnoDB, hash evrimi, File_priv/UDF ve my.cnf sertleştirme; MS SQL Server TDS 1433/UDP 1434, 0xA5, tehlikeli Extended Stored Procedure envanteri ve sertleştirme; PostgreSQL pg_hba.conf, SSL ve PQexecParams.',
+      content: clampContent(
+        `${buildDbSecurityMysqlMssqlPostgresContent()}\n\n## Sıralı Modül Detayları (Bölüm 05–07)\n\n${formatCyberModules(DB_DEFENSE_MODULES.slice(4))}`,
+        46000
+      ),
+      tags: ['MySQL', 'MS SQL Server', 'PostgreSQL', 'pg_hba.conf', 'xp_cmdshell', 'InnoDB', 'Sertleştirme'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:50:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_redteam_ops_recon_ad',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Red Team Operasyonları & AD Savunması',
+      sourceRef: '',
+      title:
+        'Red Team Operasyonları: C2 Altyapısı, TTD/TTM, Sürekli Keşif (S3/GitHub), Node.js SSTI/SSRF & Active Directory Savunması',
+      summary:
+        'Assumed Breach, C2 redirector ve Malleable C2; ndiff/Masscan/Sublist3r/TruffleHog/S3 ACL ve Subdomain Takeover; Node.js NoSQLi/SSTI/SSRF/XXE savunması; LLMNR kapatma, BloodHound ACL, Kerberoasting/gMSA, LAPS ve DCSync koruması.',
+      content: clampContent(
+        `${buildRedTeamOpsAndReconContent()}\n\n## Sıralı Modül Detayları (Bölüm 01–04)\n\n${formatCyberModules(RED_TEAM_DETECTION_MODULES.slice(0, 4))}`,
+        46000
+      ),
+      tags: ['Red Team', 'TTD/TTM', 'C2 Redirector', 'TruffleHog', 'SSTI/SSRF', 'BloodHound', 'Kerberoasting', 'LAPS'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:05:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_redteam_evasion_detection_lab',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Red Team Tespit Mühendisliği & DetectionLab',
+      sourceRef: '',
+      title:
+        '2FA Oltalama Farkındalığı, Fiziksel Erişim (RFID/NAC), EDR Davranışsal Tespit & DetectionLab Mimarisi',
+      summary:
+        'dnstwist ve FIDO2/WebAuthn ile AiTM oltalama savunması; Proxmark3/DESFire, 802.1X NAC, Wi-Fi EAP-TLS; bellek içi çalıştırma/LOLBins/ETW/AMSI izleme; DetectionLab (DC + WEF + Sysmon + Splunk) ve TTD/TTM raporlama.',
+      content: clampContent(
+        `${buildRedTeamSePhysicalEvasionDefenseContent()}\n\n## Sıralı Modül Detayları (Bölüm 05–08)\n\n${formatCyberModules(RED_TEAM_DETECTION_MODULES.slice(4))}`,
+        46000
+      ),
+      tags: ['FIDO2/WebAuthn', 'dnstwist', '802.1X NAC', 'EDR Tespit', 'AMSI/ETW', 'DetectionLab', 'Sysmon'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:05:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_iot_hardware_jtag_firmware',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'IoT Donanım & Firmware Güvenliği',
+      sourceRef: '',
+      title:
+        'IoT Donanım ve Firmware Analizi: Saldırı Yüzeyi, FCC ID, UART, I2C/SPI EEPROM, JTAG/OpenOCD, Binwalk, QEMU/FAT & Firmwalker',
+      summary:
+        'Mirai/Nest/Hue/Lifx vakaları; 3 katmanlı saldırı yüzeyi; PCB/FCC ID, UART 8N1 & multimetre pin tespiti; I2C/SPI Flash dökümü; JTAG Boundary Scan, JTAGulator, OpenOCD/gdb-multiarch; Binwalk -E, radare2, QEMU/FAT ve Firmwalker.',
+      content: clampContent(
+        `${buildIotHardwareFirmwareAuditContent()}\n\n## Sıralı Modül Detayları (Bölüm 01–05)\n\n${formatCyberModules(IOT_SECURITY_MODULES.slice(0, 5))}`,
+        46000
+      ),
+      tags: ['IoT Güvenliği', 'UART', 'SPI/I2C', 'JTAG', 'OpenOCD', 'Binwalk', 'QEMU/FAT', 'Firmwalker'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:05:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_iot_mobile_web_sdr_zigbee_ble',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'IoT Mobil, Web, SDR, ZigBee & BLE Güvenliği',
+      sourceRef: '',
+      title:
+        'IoT Mobil (APKTool/JADx), Gömülü Web/Firmware Diffing (kdiff3), SDR (GNURadio/HackRF), ZigBee (KillerBee) & BLE (GATT/Ubertooth)',
+      summary:
+        'Android APK tersine mühendislik ve .so AES-ECB anahtar analizi; gömülü Web komut enjeksiyonu ve kdiff3/Bindiff yama kıyası; RTL-SDR/HackRF/GNURadio; ZigBee 802.15.4 KillerBee; BLE GATT, Ubertooth One ve BTLEJuice savunması.',
+      content: clampContent(
+        `${buildIotMobileWebRadioContent()}\n\n## Sıralı Modül Detayları (Bölüm 06–10)\n\n${formatCyberModules(IOT_SECURITY_MODULES.slice(5))}`,
+        46000
+      ),
+      tags: ['Android JADx', 'Firmware Diffing', 'SDR', 'GNURadio', 'HackRF', 'ZigBee', 'KillerBee', 'BLE/Ubertooth'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:05:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_art_of_exploitation_prog_mem',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'Sistem Programlama, Bellek Mimarisi & Zafiyet Kökleri',
+      sourceRef: '',
+      title:
+        'Sistem & Bellek Güvenliği I: GCC/x86/GDB, Bellek Segmentleri, Stack/Heap Taşmaları, Format String, .dtors, PLT/GOT & RELRO',
+      summary:
+        'x86 yazmaçlar ve Little-Endian; 5 süreç bellek segmenti (Text/Data/BSS/Heap/Stack) ve setuid; Off-by-One, Stack/Heap/BSS taşmaları; %x/%s/%n Format String, .dtors, PLT/GOT ve Full RELRO + Stack Canary savunması.',
+      content: clampContent(
+        `${buildArtOfExploitationProgMemContent()}\n\n## Sıralı Modül Detayları (Bölüm 01–04)\n\n${formatCyberModules(EXPLOITATION_ART_MODULES.slice(0, 4))}`,
+        46000
+      ),
+      tags: ['x86 Assembly', 'GDB', 'Stack Overflow', 'Heap Overflow', 'Format String', 'PLT/GOT', 'Full RELRO'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:15:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_art_of_exploitation_net_shellcode',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Ağ Soketleri, Sistem Çağrıları & Çalışma Zamanı Savunması',
+      sourceRef: '',
+      title:
+        'Sistem & Ağ Güvenliği II: Raw Socket/libpcap, DoS/syncookies, PIC Shellcode, Log Bütünlüğü, ret2libc & ASLR',
+      summary:
+        'TCP/IP/Ethernet başlıkları, libpcap paket çözme, ARP/SYN Flood/Teardrop/Smurf ve syncookies/shroud savunması; Linux int 0x80 syscalls, PIC null-byte temizliği, setresuid; IDS polimorfik analiz, NX/ret2libc ve 64-bit ASLR+PIE.',
+      content: clampContent(
+        `${buildArtOfExploitationNetShellcodeContent()}\n\n## Sıralı Modül Detayları (Bölüm 05–07)\n\n${formatCyberModules(EXPLOITATION_ART_MODULES.slice(4, 7))}`,
+        46000
+      ),
+      tags: ['libpcap', 'SYN Cookies', 'Shellcode PIC', 'int 0x80', 'setresuid', 'ret2libc', 'ASLR/PIE'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:15:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_art_of_exploitation_crypto_wep',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'Kriptoloji, Kuantum & Kriptanaliz',
+      sourceRef: '',
+      title:
+        'Kriptoloji ve Kriptanaliz: Shannon, OTP, BB84, Big-O, AES/RSA, Grover/Shor Kuantum, SSH MitM, PPM & WEP RC4/FMS',
+      summary:
+        'Confusion/Diffusion, OTP, BB84 QKD, Big-O karmaşıklığı; DES/AES/RC4, RSA Euler/Extended Euclidean, Grover ve Shor algoritmaları; SSH ffp bulanık parmak izi; crypt()/PPM tuzlama; 802.11b WEP CRC32/24-bit IV/FMS çöküşü ve WPA2/WPA3.',
+      content: clampContent(
+        `${buildArtOfExploitationCryptoWepContent()}\n\n## Sıralı Modül Detayları (Bölüm 08–09)\n\n${formatCyberModules(EXPLOITATION_ART_MODULES.slice(7))}`,
+        46000
+      ),
+      tags: ['Kriptoloji', 'RSA', 'AES-256', 'Grover/Shor', 'SSH MitM', 'PPM/Salt', 'WEP FMS', 'WPA3'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:15:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_wahh_part1_mapping_auth_access',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'Web Uygulama Güvenliği I (WAHH Bölüm 1–8)',
+      sourceRef: '',
+      title:
+        'Web Uygulama Güvenliği I: Savunma Mimarisi, Saldırı Yüzeyi Haritalama, Oturum Yönetimi & Erişim Kontrolü',
+      summary:
+        'Web güvenlik evrimi, HTTP/URL/MIME/SOP temel mekanizmaları, istemci tarafı doğrulama tuzakları, otomatik/manuel uygulama haritalama, kimlik doğrulama tasarım zafiyetleri, oturum token zayıflıkları ve erişim denetimi (IDOR/RBAC).',
+      content: clampContent(
+        `${buildWahhPart1MappingAuthAccessContent()}\n\n## Sıralı Modül Detayları (Bölüm 01–04)\n\n${formatCyberModules(WEB_APP_SECURITY_MODULES.slice(0, 4))}`,
+        46000
+      ),
+      tags: ['Web Güvenliği', 'SOP', 'Saldırı Yüzeyi', 'Session Management', 'Access Control', 'IDOR', 'CSRF', 'OAuth'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:45:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_wahh_part2_injection_logic_users',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Web Uygulama Güvenliği II (WAHH Bölüm 9–13)',
+      sourceRef: '',
+      title:
+        'Web Uygulama Güvenliği II: SQL/NoSQL/LDAP/Command Enjeksiyonu, İş Mantığı Kusurları, XSS/CSRF & Tarayıcı Güvenliği',
+      summary:
+        'SQL/XPath/LDAP/OS komut enjeksiyonlarının kök nedenleri ve parametreli sorgu savunması; çok adımlı iş mantığı ve yarış koşulları; Reflected/Stored/DOM XSS, CSP/HttpOnly ve HTML5 PostMessage/CORS/Clickjacking savunması.',
+      content: clampContent(
+        `${buildWahhPart2InjectionLogicUsersContent()}\n\n## Sıralı Modül Detayları (Bölüm 05–07)\n\n${formatCyberModules(WEB_APP_SECURITY_MODULES.slice(4, 7))}`,
+        46000
+      ),
+      tags: ['SQL Injection', 'İş Mantığı', 'Race Condition', 'XSS', 'CSP', 'CSRF', 'CORS', 'Clickjacking'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:45:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_wahh_part3_automation_arch_audit',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Web Uygulama Güvenliği III (WAHH Bölüm 14–21)',
+      sourceRef: '',
+      title:
+        'Web Uygulama Güvenliği III: HTTP Parser/SSRF, Sunucu/TLS Yapılandırması, Kaynak Kod Denetimi & 21 Bölümlük Test Metodolojisi',
+      summary:
+        'Özel tarama otomasyonu, HTTP Request Smuggling ve SSRF savunması; bileşen yamaları, TLS/HSTS ve kaynak kod sink-to-source denetimi; 21 bölümlük tam web uygulama güvenlik kontrol listesi.',
+      content: clampContent(
+        `${buildWahhPart3AutomationArchAuditContent()}\n\n## Sıralı Modül Detayları (Bölüm 08–10)\n\n${formatCyberModules(WEB_APP_SECURITY_MODULES.slice(7))}`,
+        46000
+      ),
+      tags: ['SSRF', 'HTTP Smuggling', 'TLS/HSTS', 'Kaynak Kod Denetimi', 'Web Pentest', 'WAHH Metodoloji'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:45:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_physical_lock_picking_defense',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Fiziksel Erişim & Kilit Güvenliği',
+      sourceRef: '',
+      title:
+        'Fiziksel Güvenlik ve Kilit Mekanikleri: Pin Tumbler, Wafer/Tubular/Warded Kilitler, Güvenlik Pimleri & Bypass Savunması',
+      summary:
+        'Fiziksel sızma testi etiği ve mülkiyet kuralı; Pin Tumbler iç anatomisi ve üretim toleransı (binding order); Spool/Serrated/Mushroom pimleri ve side-bar tasarımı; Wafer/Tubular/Warded/Dimple analiz ve kilit mandalı koruma plakası.',
+      content: clampContent(
+        `${buildPhysicalLockPickingDefenseContent()}\n\n## Sıralı Modül Detayları (Bölüm 01–04)\n\n${formatCyberModules(PHYSICAL_ZENKO_SOCIAL_MODULES.slice(0, 4))}`,
+        46000
+      ),
+      tags: ['Fiziksel Güvenlik', 'Pin Tumbler', 'Güvenlik Pimi', 'Bypass Savunması', 'Kilit Mimarisi', 'Erişim Kontrolü'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:45:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_redteam_zenko_cognitive_analysis',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Stratejik Red Teaming (Micah Zenko)',
+      sourceRef: '',
+      title:
+        'Stratejik Red Teaming (Micah Zenko): Bilişsel Önyargılar, 7 Kurumsal Başarı Kriteri, Askeri/İstihbarat & İş Dünyası Vaka Analizi',
+      summary:
+        'Grup düşüncesi (Groupthink) ve onay önyargısını aşma yöntemleri; Devil’s Advocate, Alternatif Analiz ve Kırmızı Takım farkı; Zenko’nun 7 kurumsal başarı kriteri; Millennium Challenge 2002/Uruzgan/NPT dersleri ve kurumsal siber tatbikatlar.',
+      content: clampContent(
+        `${buildRedTeamZenkoAnalysisContent()}\n\n## Sıralı Modül Detayları (Bölüm 05–08)\n\n${formatCyberModules(PHYSICAL_ZENKO_SOCIAL_MODULES.slice(4, 8))}`,
+        46000
+      ),
+      tags: ['Micah Zenko', 'Red Team Stratejisi', 'Groupthink', 'Alternatif Analiz', 'Millennium Challenge', 'Kurumsal Risk'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:45:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
+    },
+    {
+      id: 'kb_social_media_account_defense',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'Sosyal Medya Hesap & Kimlik Savunması',
+      sourceRef: '',
+      title:
+        'Sosyal Medya Hesap Güvenliği ve Savunması: Oltalama, SIM Swap/SS7, WhatsApp Web/QR, İzin Denetimi & Platform Sertleştirme',
+      summary:
+        'Facebook, WhatsApp, Instagram ve X/Twitter hesaplarına yönelik oltalama, kimlik avı klonlama, SIM Swap ve sahte destek tehdit vektörleri; E2EE doğrulama kodu, Uygulama Şifreleri, Donanım FIDO2 MFA ve olay kurtarma kontrol listesi.',
+      content: clampContent(
+        `${buildSocialMediaAccountDefenseContent()}\n\n## Sıralı Modül Detayları (Bölüm 09–10)\n\n${formatCyberModules(PHYSICAL_ZENKO_SOCIAL_MODULES.slice(8))}`,
+        46000
+      ),
+      tags: ['Sosyal Medya Güvenliği', 'FIDO2/MFA', 'WhatsApp E2EE', 'SIM Swap', 'Phishing Savunması', 'Hesap Kurtarma'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T04:45:00.000Z',
+      updatedAt: '2026-12-07T04:45:00.000Z',
     },
   ];
 }
