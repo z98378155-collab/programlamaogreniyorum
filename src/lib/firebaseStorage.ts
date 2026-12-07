@@ -601,7 +601,8 @@ export async function fetchCloudKnowledge(uid: string): Promise<KnowledgeEntry[]
 
 export async function saveCloudKnowledgeEntry(
   uid: string,
-  entry: KnowledgeEntry
+  entry: KnowledgeEntry,
+  knownExists?: boolean
 ): Promise<KnowledgeEntry> {
   const safeId = sanitizeDocId(entry.id, 'kb');
   const path = `users/${uid}/knowledge/${safeId}`;
@@ -619,12 +620,14 @@ export async function saveCloudKnowledgeEntry(
   const safeStarred = Boolean(entry.starred);
   const safeIsSeeded = Boolean(entry.isSeeded);
 
-  let exists = false;
-  try {
-    const existingSnap = await getDoc(entryRef);
-    exists = existingSnap.exists();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, path);
+  let exists = knownExists ?? false;
+  if (knownExists === undefined) {
+    try {
+      const existingSnap = await getDoc(entryRef);
+      exists = existingSnap.exists();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
   }
 
   if (exists) {
@@ -717,12 +720,24 @@ export async function deleteCloudKnowledgeEntry(uid: string, entryId: string): P
 
 export async function syncKnowledgeCorpusToCloud(
   uid: string,
-  entries: KnowledgeEntry[]
+  entries: KnowledgeEntry[],
+  knownRemoteIds?: ReadonlySet<string>
 ): Promise<KnowledgeEntry[]> {
+  const target = entries.slice(0, 35);
   const synced: KnowledgeEntry[] = [];
-  for (const entry of entries.slice(0, 35)) {
-    const saved = await saveCloudKnowledgeEntry(uid, entry);
-    synced.push(saved);
+  const batchSize = 5;
+  for (let i = 0; i < target.length; i += batchSize) {
+    const chunk = target.slice(i, i + batchSize);
+    const results = await Promise.all(
+      chunk.map((entry) =>
+        saveCloudKnowledgeEntry(
+          uid,
+          entry,
+          knownRemoteIds ? knownRemoteIds.has(sanitizeDocId(entry.id, 'kb')) : undefined
+        )
+      )
+    );
+    synced.push(...results);
   }
   return synced;
 }
@@ -733,21 +748,26 @@ export async function syncMissingKnowledgeToCloud(
   remoteExisting: KnowledgeEntry[]
 ): Promise<KnowledgeEntry[]> {
   const remoteMap = new Map(remoteExisting.map((item) => [item.id, item]));
-  const toSync: KnowledgeEntry[] = [];
+  const toSync: { entry: KnowledgeEntry; knownExists: boolean }[] = [];
   for (const pack of curatedEntries) {
     const remote = remoteMap.get(pack.id);
     if (!remote) {
-      toSync.push(pack);
+      toSync.push({ entry: pack, knownExists: false });
     } else if (pack.content.length > remote.content.length + 80) {
       // Preserve user's bookmark star when updating enriched curated content
-      toSync.push({ ...pack, starred: remote.starred });
+      toSync.push({ entry: { ...pack, starred: remote.starred }, knownExists: true });
     }
   }
 
+  const target = toSync.slice(0, 25);
   const synced: KnowledgeEntry[] = [];
-  for (const entry of toSync.slice(0, 25)) {
-    const saved = await saveCloudKnowledgeEntry(uid, entry);
-    synced.push(saved);
+  const batchSize = 5;
+  for (let i = 0; i < target.length; i += batchSize) {
+    const chunk = target.slice(i, i + batchSize);
+    const results = await Promise.all(
+      chunk.map((item) => saveCloudKnowledgeEntry(uid, item.entry, item.knownExists))
+    );
+    synced.push(...results);
   }
   return synced;
 }

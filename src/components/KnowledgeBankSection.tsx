@@ -137,6 +137,10 @@ function isCodeLine(line: string): boolean {
     line.startsWith('  "') ||
     line.startsWith('  {') ||
     line.startsWith('  }') ||
+    trimmed.startsWith('kali >') ||
+    trimmed.startsWith('mysql >') ||
+    trimmed.startsWith('pi >') ||
+    trimmed.startsWith('root@kali:') ||
     trimmed.startsWith('public ') ||
     trimmed.startsWith('using ') ||
     trimmed.startsWith('var ') ||

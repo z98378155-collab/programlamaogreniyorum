@@ -61,7 +61,12 @@ import {
   buildCuratedKnowledgeCorpus,
   type KnowledgeEntry,
 } from './data/knowledgeRepository';
-import { auth, signInWithGoogle, signOutFromGoogle } from './lib/firebase';
+import {
+  auth,
+  isFirestoreOfflineError,
+  signInWithGoogle,
+  signOutFromGoogle,
+} from './lib/firebase';
 import {
   buildUserProfileSeed,
   deleteCloudKnowledgeEntry,
@@ -297,11 +302,209 @@ export default function App() {
     }
   }, [completedCyberModules]);
 
-  // Firebase Auth listener & automatic local-to-cloud sync
+  // Firebase Auth listener & automatic local-to-cloud sync with offline resilience
   useEffect(() => {
     let active = true;
+    let currentUser: User | null = null;
+    let hydrating = false;
+
+    const hydrateCloudForUser = async (user: User, isRetry = false) => {
+      if (!active || hydrating) return;
+      hydrating = true;
+      const snap = latestStateRef.current;
+
+      try {
+        const localSeed = buildUserProfileSeed(user, {
+          activeLanguage: snap.activeLanguage,
+          isDark: snap.isDark,
+          appearance: snap.appearance,
+          readChapters: snap.readChapters,
+          starredChapters: snap.starredChapters,
+          completedMilestones: snap.completedMilestones,
+          completedCyberModules: snap.completedCyberModules,
+        });
+
+        // 1. Ensure parent /users/{uid} exists before reading subcollections
+        const { profile: remoteProfile, existed } = await ensureCloudUserProfile(
+          user,
+          localSeed
+        );
+        if (!active) return;
+
+        // 2. Fetch cloud notes, practice records, and knowledge repository in parallel
+        const [remoteNotes, remotePractice, remoteKnowledge] = await Promise.all([
+          fetchCloudNotes(user.uid),
+          fetchCloudPractice(user.uid),
+          fetchCloudKnowledge(user.uid),
+        ]);
+        if (!active) return;
+
+        // Merge Firestore knowledge documents with curated corpus & auto-persist missing packs
+        const curatedCorpus = buildCuratedKnowledgeCorpus();
+        let syncedCloudEntries: KnowledgeEntry[] = [];
+        try {
+          syncedCloudEntries = await syncMissingKnowledgeToCloud(
+            user.uid,
+            curatedCorpus,
+            remoteKnowledge
+          );
+        } catch (kbErr) {
+          if (!isFirestoreOfflineError(kbErr)) {
+            console.error('Otomatik bilgi bankası bulut aktarımı atlandı:', kbErr);
+          }
+        }
+        if (!active) return;
+
+        const allCloudKnowledge = [
+          ...remoteKnowledge.filter(
+            (r) => !syncedCloudEntries.some((s) => s.id === r.id)
+          ),
+          ...syncedCloudEntries,
+        ];
+        const remoteKbMap = new Map(allCloudKnowledge.map((k) => [k.id, k]));
+        setCloudKnowledgeIds(new Set(allCloudKnowledge.map((k) => k.id)));
+        setKnowledgeEntries((prev) => {
+          const prevIds = new Set(prev.map((e) => e.id));
+          const updatedPrev = prev.map((item) => remoteKbMap.get(item.id) ?? item);
+          const remoteOnly = allCloudKnowledge.filter((k) => !prevIds.has(k.id));
+          const merged = [...remoteOnly, ...updatedPrev];
+          saveLocalKnowledgeEntries(merged);
+          return merged;
+        });
+
+        // 3. Merge progress lists (union of remote + local)
+        const mergedRead = Array.from(
+          new Set([...remoteProfile.readChapters, ...snap.readChapters])
+        ).slice(0, 150);
+        const mergedStarred = Array.from(
+          new Set([...remoteProfile.starredChapters, ...snap.starredChapters])
+        ).slice(0, 150);
+        const mergedMilestones = Array.from(
+          new Set([...remoteProfile.completedMilestones, ...snap.completedMilestones])
+        ).slice(0, 150);
+        const mergedCyber = Array.from(
+          new Set([...remoteProfile.completedCyberModules, ...snap.completedCyberModules])
+        ).slice(0, 60);
+
+        if (existed) {
+          setActiveLanguage(remoteProfile.activeLanguage);
+          setIsDark(remoteProfile.theme === 'dark');
+          setAppearance({
+            palette: remoteProfile.palette,
+            fontSizePx: remoteProfile.fontSizePx,
+            fontStyle: remoteProfile.fontStyle,
+            lineSpacing: remoteProfile.lineSpacing,
+          });
+        }
+
+        setReadChapters(mergedRead);
+        setStarredChapters(mergedStarred);
+        setCompletedMilestones(mergedMilestones);
+        setCompletedCyberModules(mergedCyber);
+        saveReadChapters(mergedRead);
+        saveLocalRoadmap(mergedMilestones);
+
+        const hasExtraLocalProgress =
+          existed &&
+          (mergedRead.length > remoteProfile.readChapters.length ||
+            mergedStarred.length > remoteProfile.starredChapters.length ||
+            mergedMilestones.length > remoteProfile.completedMilestones.length ||
+            mergedCyber.length > remoteProfile.completedCyberModules.length);
+
+        if (hasExtraLocalProgress) {
+          await updateCloudUserProfile(user.uid, {
+            readChapters: mergedRead,
+            starredChapters: mergedStarred,
+            completedMilestones: mergedMilestones,
+            completedCyberModules: mergedCyber,
+          });
+        }
+
+        // 4. Merge study notes & upload local-only notes
+        const remoteNoteIds = new Set(remoteNotes.map((n) => n.id));
+        const localOnlyNotes = snap.notes
+          .filter((n) => !remoteNoteIds.has(sanitizeDocId(n.id, 'note')))
+          .slice(0, 20);
+
+        const uploadedNotes: StudyNote[] = [];
+        for (const localNote of localOnlyNotes) {
+          const saved = await saveCloudNote(user.uid, localNote);
+          uploadedNotes.push(saved);
+        }
+
+        const mergedNotes = [...remoteNotes, ...uploadedNotes].sort((a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt)
+        );
+        if (active) {
+          setNotes(mergedNotes);
+          saveLocalNotes(mergedNotes);
+        }
+
+        // 5. Merge practice records & upload local-only or higher-progress ones
+        const mergedPractice: Record<string, PracticeRecord> = { ...remotePractice };
+        const toUploadPractice: PracticeRecord[] = [];
+        for (const [key, localRec] of Object.entries(snap.progress)) {
+          const safeKey = sanitizeDocId(key, 'challenge');
+          const remoteRec = mergedPractice[safeKey];
+          if (!remoteRec) {
+            const normalized = { ...localRec, challengeId: safeKey };
+            mergedPractice[safeKey] = normalized;
+            toUploadPractice.push(normalized);
+          } else if (
+            (localRec.completed && !remoteRec.completed) ||
+            localRec.attempts > remoteRec.attempts
+          ) {
+            const combined: PracticeRecord = {
+              ...remoteRec,
+              completed: remoteRec.completed || localRec.completed,
+              attempts: Math.max(remoteRec.attempts, localRec.attempts),
+              lastAnswer: localRec.lastAnswer || remoteRec.lastAnswer,
+              updatedAt: localRec.updatedAt,
+            };
+            mergedPractice[safeKey] = combined;
+            toUploadPractice.push(combined);
+          }
+        }
+
+        for (const rec of toUploadPractice.slice(0, 30)) {
+          await saveCloudPracticeRecord(user.uid, rec);
+        }
+
+        if (active) {
+          setProgress(mergedPractice);
+          saveLocalProgress(mergedPractice);
+          cloudHydratedRef.current = true;
+          if (isRetry) {
+            toast.success('Bulut bağlantısı sağlandı ve verilerin eşitlendi');
+          }
+        }
+      } catch (error) {
+        if (isFirestoreOfflineError(error)) {
+          if (active && !isRetry) {
+            toast('Çevrimdışı mod: yerel verilerinle çalışabilirsin, bağlantı kurulunca otomatik eşitlenecek');
+          }
+        } else {
+          console.error('Bulut senkronizasyonu başarısız:', error);
+          if (active) {
+            toast.error('Bulut verileri yüklenirken bir sorun oluştu');
+          }
+        }
+      } finally {
+        hydrating = false;
+      }
+    };
+
+    const handleOnline = () => {
+      if (currentUser && currentUser.emailVerified && !cloudHydratedRef.current) {
+        void hydrateCloudForUser(currentUser, true);
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (!active) return;
+      currentUser = user;
       setFirebaseUser(user);
       setAuthReady(true);
 
@@ -319,180 +522,12 @@ export default function App() {
       }
 
       cloudHydratedRef.current = false;
-      const snap = latestStateRef.current;
-
-      void (async () => {
-        try {
-          const localSeed = buildUserProfileSeed(user, {
-            activeLanguage: snap.activeLanguage,
-            isDark: snap.isDark,
-            appearance: snap.appearance,
-            readChapters: snap.readChapters,
-            starredChapters: snap.starredChapters,
-            completedMilestones: snap.completedMilestones,
-            completedCyberModules: snap.completedCyberModules,
-          });
-
-          // 1. Ensure parent /users/{uid} exists before reading subcollections
-          const { profile: remoteProfile, existed } = await ensureCloudUserProfile(
-            user,
-            localSeed
-          );
-          if (!active) return;
-
-          // 2. Fetch cloud notes, practice records, and knowledge repository in parallel
-          const [remoteNotes, remotePractice, remoteKnowledge] = await Promise.all([
-            fetchCloudNotes(user.uid),
-            fetchCloudPractice(user.uid),
-            fetchCloudKnowledge(user.uid),
-          ]);
-          if (!active) return;
-
-          // Merge Firestore knowledge documents with curated corpus & auto-persist missing PDF/curriculum packs
-          const curatedCorpus = buildCuratedKnowledgeCorpus();
-          let syncedCloudEntries: KnowledgeEntry[] = [];
-          try {
-            syncedCloudEntries = await syncMissingKnowledgeToCloud(
-              user.uid,
-              curatedCorpus,
-              remoteKnowledge
-            );
-          } catch (kbErr) {
-            console.error('Otomatik bilgi bankası bulut aktarımı atlandı:', kbErr);
-          }
-          if (!active) return;
-
-          const allCloudKnowledge = [
-            ...remoteKnowledge.filter(
-              (r) => !syncedCloudEntries.some((s) => s.id === r.id)
-            ),
-            ...syncedCloudEntries,
-          ];
-          const remoteKbMap = new Map(allCloudKnowledge.map((k) => [k.id, k]));
-          setCloudKnowledgeIds(new Set(allCloudKnowledge.map((k) => k.id)));
-          setKnowledgeEntries((prev) => {
-            const prevIds = new Set(prev.map((e) => e.id));
-            const updatedPrev = prev.map((item) => remoteKbMap.get(item.id) ?? item);
-            const remoteOnly = allCloudKnowledge.filter((k) => !prevIds.has(k.id));
-            const merged = [...remoteOnly, ...updatedPrev];
-            saveLocalKnowledgeEntries(merged);
-            return merged;
-          });
-
-          // 3. Merge progress lists (union of remote + local)
-          const mergedRead = Array.from(
-            new Set([...remoteProfile.readChapters, ...snap.readChapters])
-          ).slice(0, 150);
-          const mergedStarred = Array.from(
-            new Set([...remoteProfile.starredChapters, ...snap.starredChapters])
-          ).slice(0, 150);
-          const mergedMilestones = Array.from(
-            new Set([...remoteProfile.completedMilestones, ...snap.completedMilestones])
-          ).slice(0, 150);
-          const mergedCyber = Array.from(
-            new Set([...remoteProfile.completedCyberModules, ...snap.completedCyberModules])
-          ).slice(0, 60);
-
-          if (existed) {
-            setActiveLanguage(remoteProfile.activeLanguage);
-            setIsDark(remoteProfile.theme === 'dark');
-            setAppearance({
-              palette: remoteProfile.palette,
-              fontSizePx: remoteProfile.fontSizePx,
-              fontStyle: remoteProfile.fontStyle,
-              lineSpacing: remoteProfile.lineSpacing,
-            });
-          }
-
-          setReadChapters(mergedRead);
-          setStarredChapters(mergedStarred);
-          setCompletedMilestones(mergedMilestones);
-          setCompletedCyberModules(mergedCyber);
-          saveReadChapters(mergedRead);
-          saveLocalRoadmap(mergedMilestones);
-
-          const hasExtraLocalProgress =
-            existed &&
-            (mergedRead.length > remoteProfile.readChapters.length ||
-              mergedStarred.length > remoteProfile.starredChapters.length ||
-              mergedMilestones.length > remoteProfile.completedMilestones.length ||
-              mergedCyber.length > remoteProfile.completedCyberModules.length);
-
-          if (hasExtraLocalProgress) {
-            await updateCloudUserProfile(user.uid, {
-              readChapters: mergedRead,
-              starredChapters: mergedStarred,
-              completedMilestones: mergedMilestones,
-              completedCyberModules: mergedCyber,
-            });
-          }
-
-          // 4. Merge study notes & upload local-only notes
-          const remoteNoteIds = new Set(remoteNotes.map((n) => n.id));
-          const localOnlyNotes = snap.notes
-            .filter((n) => !remoteNoteIds.has(sanitizeDocId(n.id, 'note')))
-            .slice(0, 20);
-
-          const uploadedNotes: StudyNote[] = [];
-          for (const localNote of localOnlyNotes) {
-            const saved = await saveCloudNote(user.uid, localNote);
-            uploadedNotes.push(saved);
-          }
-
-          const mergedNotes = [...remoteNotes, ...uploadedNotes].sort((a, b) =>
-            b.updatedAt.localeCompare(a.updatedAt)
-          );
-          if (active) {
-            setNotes(mergedNotes);
-            saveLocalNotes(mergedNotes);
-          }
-
-          // 5. Merge practice records & upload local-only or higher-progress ones
-          const mergedPractice: Record<string, PracticeRecord> = { ...remotePractice };
-          const toUploadPractice: PracticeRecord[] = [];
-          for (const [key, localRec] of Object.entries(snap.progress)) {
-            const safeKey = sanitizeDocId(key, 'challenge');
-            const remoteRec = mergedPractice[safeKey];
-            if (!remoteRec) {
-              const normalized = { ...localRec, challengeId: safeKey };
-              mergedPractice[safeKey] = normalized;
-              toUploadPractice.push(normalized);
-            } else if (
-              (localRec.completed && !remoteRec.completed) ||
-              localRec.attempts > remoteRec.attempts
-            ) {
-              const combined: PracticeRecord = {
-                ...remoteRec,
-                completed: remoteRec.completed || localRec.completed,
-                attempts: Math.max(remoteRec.attempts, localRec.attempts),
-                lastAnswer: localRec.lastAnswer || remoteRec.lastAnswer,
-                updatedAt: localRec.updatedAt,
-              };
-              mergedPractice[safeKey] = combined;
-              toUploadPractice.push(combined);
-            }
-          }
-
-          for (const rec of toUploadPractice.slice(0, 30)) {
-            await saveCloudPracticeRecord(user.uid, rec);
-          }
-
-          if (active) {
-            setProgress(mergedPractice);
-            saveLocalProgress(mergedPractice);
-            cloudHydratedRef.current = true;
-          }
-        } catch (error) {
-          console.error('Bulut senkronizasyonu başarısız:', error);
-          if (active) {
-            toast.error('Bulut verileri yüklenirken bir sorun oluştu');
-          }
-        }
-      })();
+      void hydrateCloudForUser(user, false);
     });
 
     return () => {
       active = false;
+      window.removeEventListener('online', handleOnline);
       unsubscribe();
     };
   }, []);
@@ -954,7 +989,11 @@ export default function App() {
     if (!firebaseUser || !firebaseUser.emailVerified || syncingCorpus) return;
     setSyncingCorpus(true);
     try {
-      const synced = await syncKnowledgeCorpusToCloud(firebaseUser.uid, knowledgeEntries);
+      const synced = await syncKnowledgeCorpusToCloud(
+        firebaseUser.uid,
+        knowledgeEntries,
+        cloudKnowledgeIds
+      );
       setCloudKnowledgeIds((prev) => {
         const next = new Set(prev);
         for (const item of synced) next.add(item.id);
@@ -964,8 +1003,12 @@ export default function App() {
         `${synced.length} doküman bulut veritabanına kaydedildi`
       );
     } catch (error) {
-      console.error('Bilgi bankası buluta aktarılamadı:', error);
-      toast.error('Bilgi bankası veritabanına kaydedilirken bir sorun oluştu');
+      if (isFirestoreOfflineError(error)) {
+        toast('Şu an çevrimdışısın — dokümanlar yerel olarak hazır, internet bağlantısı kurulunca tekrar deneyebilirsin');
+      } else {
+        console.error('Bilgi bankası buluta aktarılamadı:', error);
+        toast.error('Bilgi bankası veritabanına kaydedilirken bir sorun oluştu');
+      }
     } finally {
       setSyncingCorpus(false);
     }
@@ -994,8 +1037,12 @@ export default function App() {
           toast.success('Bilgi kaydı Firestore veritabanına kaydedildi');
         })
         .catch((err) => {
-          console.error('Bilgi kaydı buluta yazılamadı:', err);
-          toast.error('Yerel kaydedildi ancak bulut kaydı başarısız oldu');
+          if (isFirestoreOfflineError(err)) {
+            toast('Çevrimdışı mod: bilgi kaydı yerel olarak kaydedildi');
+          } else {
+            console.error('Bilgi kaydı buluta yazılamadı:', err);
+            toast.error('Yerel kaydedildi ancak bulut kaydı başarısız oldu');
+          }
         });
     } else {
       toast.success('Bilgi kaydı yerel olarak kaydedildi');

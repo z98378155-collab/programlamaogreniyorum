@@ -17,9 +17,10 @@ import {
 import { toast } from 'sonner';
 import { CYBER_SECURITY_MODULES, type CyberModule } from '../data/cyberSecurity';
 import { CYBER_LAW_DEFENSE_MODULES } from '../data/cyberLawAndDefense';
+import { KALI_BOOK_MODULES } from '../data/kaliHackingBookTr';
 import { MEB_CYBER_11_MODULES } from '../data/mebCyber11';
 
-type CyberTrackId = 'meb11' | 'law-defense' | 'foundations';
+type CyberTrackId = 'meb11' | 'law-defense' | 'foundations' | 'kali-guide';
 
 const CYBER_TRACKS: {
   id: CyberTrackId;
@@ -44,6 +45,12 @@ const CYBER_TRACKS: {
     label: 'Temel Altyapı & Yol Haritası',
     subtitle: 'CIA, Ağ, Linux, Araçlar & Kariyer · 8 Modül',
     modules: CYBER_SECURITY_MODULES,
+  },
+  {
+    id: 'kali-guide',
+    label: 'Kali Linux & Etik Hacking',
+    subtitle: 'Linux CLI, Ağ/Wi-Fi/BlueZ, İzinler & Kriptografi · 9 Bölüm',
+    modules: KALI_BOOK_MODULES,
   },
 ];
 
@@ -225,11 +232,11 @@ export const CyberSecuritySection: React.FC<CyberSecuritySectionProps> = ({
           </div>
         </div>
 
-        {/* Clean 3-Track Curriculum Switcher */}
+        {/* Clean 4-Track Curriculum Switcher */}
         <div
           role="tablist"
           aria-label="Siber güvenlik eğitim programları"
-          className="grid grid-cols-1 md:grid-cols-3 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
         >
           {CYBER_TRACKS.map((track) => {
             const isActive = track.id === activeTrackId;
@@ -238,6 +245,8 @@ export const CyberSecuritySection: React.FC<CyberSecuritySectionProps> = ({
                 ? BookOpen
                 : track.id === 'law-defense'
                 ? Scale
+                : track.id === 'kali-guide'
+                ? Terminal
                 : ShieldCheck;
             return (
               <button

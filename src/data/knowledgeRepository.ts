@@ -10,6 +10,11 @@ import {
 } from './backendKnowledgePacks';
 import { CYBER_LAW_DEFENSE_MODULES } from './cyberLawAndDefense';
 import { CYBER_SECURITY_MODULES, type CyberModule } from './cyberSecurity';
+import {
+  buildKaliPart1Content,
+  buildKaliPart2Content,
+  buildKaliPart3Content,
+} from './kaliHackingBookTr';
 import { LANGUAGE_ORDER, LANGUAGES } from './languages';
 import { LESSON_CHAPTERS } from './lessons';
 import { MEB_CYBER_11_MODULES } from './mebCyber11';
@@ -934,6 +939,54 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       isSeeded: true,
       createdAt: DEFAULT_ISO,
       updatedAt: DEFAULT_ISO,
+    },
+    {
+      id: 'kb_kali_part1_attacks_setup',
+      category: 'meb-cyber',
+      sourceType: 'curriculum',
+      sourceTitle: 'Etik Hacking & Kali Kurulumu',
+      sourceRef: '',
+      title: 'Etik Hacking Temelleri, 12 Zararlı Yazılım Türü, MAC/ARP/DHCP & Kali Kurulumu',
+      summary:
+        'Etik hacking, 8 yaygın saldırı türü, hacker profilleri, 12 zararlı yazılım, MAC/ARP spoofing, Rogue DHCP/DHCP Snooping, DDoS botnetleri, Linux avantajları ve adım adım Kali kurulumu.',
+      content: clampContent(buildKaliPart1Content()),
+      tags: ['Kali Linux', 'Etik Hacking', 'Malware', 'ARP Spoofing', 'Rogue DHCP', 'DDoS'],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:15:00.000Z',
+      updatedAt: '2026-12-07T03:15:00.000Z',
+    },
+    {
+      id: 'kb_kali_part2_cli_network_perms',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'Kali Terminal, Ağ & İzinler',
+      sourceRef: '',
+      title: 'Kali Linux Komut Satırı, APT, Ağ/Wi-Fi/BlueZ Tarama, İzinler, Süreç, SSH & MySQL',
+      summary:
+        'Bash terminal, pwd/ls/find/grep/apt-get, ifconfig/iwconfig/dhclient/dig, Wi-Fi ve BlueZ Bluetooth tarama, chmod/SUID/SGID, nice/renice/kill/cron, OpenSSH ve MySQL komutları.',
+      content: clampContent(buildKaliPart2Content()),
+      tags: ['Linux CLI', 'APT', 'ifconfig', 'BlueZ', 'chmod', 'SUID/SGID', 'OpenSSH', 'MySQL'],
+      starred: false,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:15:00.000Z',
+      updatedAt: '2026-12-07T03:15:00.000Z',
+    },
+    {
+      id: 'kb_kali_part3_security_anon_crypto',
+      category: 'cyber-defense',
+      sourceType: 'curriculum',
+      sourceTitle: 'CIA, Anonimlik & Kriptografi',
+      sourceRef: '',
+      title: 'CIA Üçlüsü, IoT Gizliliği, Yedeklilik/SPOF, Tor/Proxychains/VPN/IPsec & Kriptografi',
+      summary:
+        'CIA/AIC üçlüsü, Büyük Veri ve IoT riskleri, veri/ağ yedekliliği ve SPOF önleme, traceroute/Tor/proxychains/VPN/IPsec (IKE, ESP, AH) ve simetrik/asimetrik kriptografi ile X.509.',
+      content: clampContent(buildKaliPart3Content()),
+      tags: ['CIA Üçlüsü', 'IoT Güvenliği', 'Tor', 'Proxychains', 'IPsec', 'AES', 'RSA', 'X.509'],
+      starred: false,
+      isSeeded: true,
+      createdAt: '2026-12-07T03:15:00.000Z',
+      updatedAt: '2026-12-07T03:15:00.000Z',
     },
   ];
 }
