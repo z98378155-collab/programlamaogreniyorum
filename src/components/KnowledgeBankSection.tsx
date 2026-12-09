@@ -25,6 +25,7 @@ import {
   type KnowledgeEntry,
 } from '../data/knowledgeRepository';
 import { KnowledgeVisualizer } from './KnowledgeVisualizer';
+import { RichProse } from './RichProse';
 
 type TopicFilter =
   | 'all'
@@ -181,13 +182,15 @@ function renderDefinitionText(text: string): React.ReactNode {
     if (rest && !term.includes('http') && !term.includes('://')) {
       return (
         <>
-          <strong className="font-semibold text-[#1F1622]">{term}:</strong>{' '}
-          <span className="text-[#45384B]">{rest}</span>
+          <strong className="font-semibold text-[#1F1622]">
+            <RichProse text={term} />:
+          </strong>{' '}
+          <RichProse text={rest} className="text-[#45384B]" />
         </>
       );
     }
   }
-  return <span className="text-[#45384B]">{text}</span>;
+  return <RichProse text={text} className="text-[#45384B]" />;
 }
 
 function renderStructuredContent(content: string): React.ReactNode {
@@ -270,8 +273,8 @@ function renderStructuredContent(content: string): React.ReactNode {
       );
     } else {
       blocks.push(
-        <p key={`p-${idx}`} className="text-xs sm:text-sm text-[#45384B] leading-[1.7]">
-          {trimmed}
+        <p key={`p-${idx}`} className="text-xs sm:text-sm text-[#45384B] leading-[1.75]">
+          <RichProse text={trimmed} />
         </p>
       );
     }

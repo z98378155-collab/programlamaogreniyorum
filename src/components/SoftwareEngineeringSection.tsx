@@ -18,6 +18,7 @@ import {
   type SEQuestion,
 } from '../data/softwareEngineering';
 import { SEInteractiveLab } from './SEInteractiveLab';
+import { RichProse } from './RichProse';
 import { SmartCodeBlock } from './SmartCodeBlock';
 
 const SE_READ_KEY = 'kodatolyesi_se_read_chapters';
@@ -278,7 +279,9 @@ export const SoftwareEngineeringSection: React.FC<SoftwareEngineeringSectionProp
                 </button>
               </div>
 
-              <p className="text-sm text-[#2D2231] leading-relaxed">{chapter.overview}</p>
+              <p className="text-sm text-[#2D2231] leading-relaxed">
+                <RichProse text={chapter.overview} />
+              </p>
 
               {/* 3 Chapter Mode Tabs */}
               <div className="flex flex-wrap items-center gap-2 pt-1" role="tablist">
@@ -348,10 +351,10 @@ export const SoftwareEngineeringSection: React.FC<SoftwareEngineeringSectionProp
                       </p>
                     </div>
 
-                    <div className="space-y-3 text-sm sm:text-[15px] text-[#2D2231] leading-relaxed">
+                    <div className="space-y-3 text-sm sm:text-[15px] text-[#2D2231] leading-[1.8]">
                       {topic.paragraphs.map((p, pIdx) => (
                         <p key={pIdx} className="whitespace-pre-line">
-                          {p}
+                          <RichProse text={p} />
                         </p>
                       ))}
                     </div>
@@ -364,7 +367,9 @@ export const SoftwareEngineeringSection: React.FC<SoftwareEngineeringSectionProp
                               className="w-3.5 h-3.5 text-[#9D174D] shrink-0 mt-1"
                               aria-hidden="true"
                             />
-                            <span>{kp}</span>
+                            <span>
+                              <RichProse text={kp} />
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -418,10 +423,10 @@ export const SoftwareEngineeringSection: React.FC<SoftwareEngineeringSectionProp
                           </span>
                         </div>
                         <p className="text-xs sm:text-sm text-[#2D2231] leading-relaxed">
-                          {topic.caseStudy.summary}
+                          <RichProse text={topic.caseStudy.summary} />
                         </p>
                         <p className="text-xs font-medium text-[#881337] pt-1 border-t border-[#FBCFE8]/70">
-                          Mühendislik Dersi: {topic.caseStudy.engineeringLesson}
+                          Mühendislik Dersi: <RichProse text={topic.caseStudy.engineeringLesson} />
                         </p>
                       </div>
                     )}
@@ -450,7 +455,9 @@ export const SoftwareEngineeringSection: React.FC<SoftwareEngineeringSectionProp
                         <span className="font-mono text-[#9D174D] font-semibold">
                           {idx + 1}.
                         </span>
-                        <span>{pt}</span>
+                        <span>
+                          <RichProse text={pt} />
+                        </span>
                       </li>
                     ))}
                   </ul>

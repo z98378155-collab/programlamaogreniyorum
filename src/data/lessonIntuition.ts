@@ -871,90 +871,133 @@ export const LESSON_INTUITION: Record<string, ModuleIntuition> = {
 
 export function explainCodeLineInTurkish(rawLine: string, langName: string): string {
   const line = rawLine.trim();
-  if (!line) return 'Kodu görsel olarak nefeslendirmek ve blokları ayırmak için bırakılmış boş satır.';
-  if (line.startsWith('//') || line.startsWith('# ') || line.startsWith('--') || line.startsWith('/*') || line.startsWith('*')) {
-    return 'Açıklama (yorum) satırı: Bilgisayar bu satırı çalıştırmaz, yalnızca kodu okuyan insana not bırakır.';
+  if (!line) {
+    return 'Kodun farklı bölümlerini birbirinden ayırmak ve okumayı kolaylaştırmak için bırakılmış boş satır.';
+  }
+  if (
+    line.startsWith('//') ||
+    line.startsWith('# ') ||
+    line.startsWith('--') ||
+    line.startsWith('/*') ||
+    line.startsWith('*')
+  ) {
+    return 'Yorum (açıklama) satırı: Bilgisayar bu satırı hiç çalıştırmaz; yalnızca kodu okuyan insana ne yapıldığını açıklayan nottur.';
   }
   if (line === '<?php') {
-    return 'PHP kod bloğunun başladığını sunucuya bildirir; bu satırdan sonrası sunucuda işlenir.';
+    return 'Sunucuya buradan itibaren PHP komutlarının başladığını bildirir.';
   }
   if (line.startsWith('declare(strict_types=1)')) {
-    return 'Bu dosyada fonksiyonlara yanlış veri türü gönderildiğinde sessiz dönüşümü kapatıp hemen uyarı vermesini sağlar.';
+    return 'Katı tür denetimini açar: Fonksiyonlara yanlış türde veri gelirse PHP sessizce çevirmek yerine anında hata verip uyarır.';
   }
   if (line.startsWith('session_start(')) {
-    return 'Sunucuda kullanıcı oturumunu başlatır veya mevcut oturumu açarak `$_SESSION` verilerini erişilebilir kılar.';
+    return 'Sunucuda kullanıcı oturumunu başlatır veya mevcut oturumu açarak giriş yapan kullanıcı bilgilerini (`$_SESSION`) okunabilir kılar.';
   }
-  if (line.startsWith('#include') || line.startsWith('import ') || line.startsWith('from ') || line.startsWith('using ')) {
-    return `${langName} dilinde hazır kütüphane veya araçları bu dosyada kullanabilmek için projeye dahil eder.`;
+  if (line.includes('PDO') || line.includes('prepare(') || line.includes('execute(')) {
+    return 'Veritabanıyla güvenli bağlantı kurar ve parametreli sorgu çalıştırarak SQL Injection (kod enjeksiyonu) saldırılarını tamamen engeller.';
+  }
+  if (
+    line.startsWith('#include') ||
+    line.startsWith('import ') ||
+    line.startsWith('from ') ||
+    line.startsWith('using ')
+  ) {
+    return `Hazır kütüphane çağırma satırı: ${langName} içinde başkalarının önceden yazıp test ettiği araçları (matematik, dosya, veri analizi gibi) bu dosyaya dahil eder.`;
   }
   if (/^(int|void|public\s+static\s+void)\s+main\b/.test(line) || line.includes('if __name__ == "__main__"')) {
-    return 'Programın çalışmaya başladığı ana giriş kapısını (başlangıç noktasını) tanımlar.';
+    return 'Programın başlangıç kapısı (`main`): Bilgisayar programı çalıştırdığında kod okumaya ilk olarak bu bloğun içinden başlar.';
+  }
+  if (line.includes('np.') || line.includes('numpy')) {
+    return 'NumPy vektör/matris işlemi: Sayı dizileri üzerinde klasik döngülere kıyasla çok daha hızlı toplu matematiksel hesaplama yapar.';
+  }
+  if (line.includes('pd.') || line.includes('.loc[') || line.includes('.iloc[') || line.includes('fillna') || line.includes('quantile')) {
+    return 'Pandas tablo (DataFrame) işlemi: Satır ve sütunlardan oluşan veri tablosunu filtreler, dilimler, eksik değerleri doldurur veya istatistik hesaplar.';
+  }
+  if (line.includes('plt.') || line.includes('sns.')) {
+    return 'Görselleştirme komutu (Matplotlib / Seaborn): Sayısal verileri okuyup çizgi, dağılım, kutu veya saçılma grafiğine dönüştürür.';
+  }
+  if (line.includes('.fit(') || line.includes('.predict(') || line.includes('train_test_split') || line.includes('KMeans') || line.includes('LinearRegression')) {
+    return 'Makine öğrenmesi adımı (Scikit-Learn): Veriyi eğitim/test olarak böler, modelin veriden kural öğrenmesini (`.fit`) sağlar veya yeni tahmin (`.predict`) üretir.';
+  }
+  if (line.includes('malloc(') || line.includes('calloc(') || line.includes('free(')) {
+    return 'Dinamik bellek yönetimi (Heap): Çalışma anında RAM üzerinden tam ihtiyaç kadar yer ayırır (`malloc`) veya işi biten belleği sisteme geri iade eder (`free`).';
+  }
+  if (line.includes('std::vector') || line.includes('make_unique') || line.includes('unique_ptr') || line.includes('std::sort')) {
+    return 'Modern C++ standart kütüphane aracı: Bellek taşması veya sızıntısı riski olmadan güvenli dizi, akıllı işaretçi veya hızlı sıralama uygular.';
+  }
+  if (line.includes('TryParse') || line.includes('.Where(') || line.includes('.Select(') || line.includes('.OrderBy(')) {
+    return 'Güvenli C# kalıbı: Ya kullanıcı girdisini programı çökertmeden sayıya çevirmeye çalışır (`TryParse`), ya da LINQ ile listeyi tek adımda süzer/sıralar.';
+  }
+  if (line.includes('async ') || line.includes('await ') || line.includes('Promise')) {
+    return 'Asenkron akış satırı: Ağ veya veritabanı cevabı beklenirken programın donmasını önler; veri hazır olduğunda kaldığı satırdan devam eder.';
+  }
+  if (line.includes('assert ')) {
+    return 'Doğrulama kontrolü (`assert`): Belirtilen şart doğru değilse programı hemen uyarı vererek durdurur ve hatalı verinin ilerlemesini engeller.';
   }
   if (line.startsWith('SELECT ')) {
-    return 'Veritabanından hangi sütunların veya hesaplanmış değerlerin getirileceğini belirtir.';
+    return 'Sorgunun ilk adımı: Veritabanındaki tablodan hangi sütunların veya hesaplanmış sonuçların ekrana getirileceğini seçer.';
   }
   if (line.startsWith('FROM ') || line.includes(' JOIN ')) {
-    return 'Verinin hangi tablodan okunacağını veya iki tablonun hangi ortak alandan birleştirileceğini söyler.';
+    return 'Veri kaynağını belirtir: Bilgilerin hangi tablodan okunacağını ve varsa iki tablonun hangi ortak alan üzerinden birleştirileceğini söyler.';
   }
   if (line.startsWith('WHERE ') || line.startsWith('AND ') || line.startsWith('OR ')) {
-    return 'Yalnızca belirtilen şarta uyan satırları süzer; diğer satırları sonuca veya işleme dahil etmez.';
+    return 'Filtreleme şartı: Yalnızca yazdığın kurala uyan satırları seçer; uymayan kayıtları sonuçtan dışarıda bırakır.';
   }
   if (line.startsWith('CASE') || line.startsWith('WHEN ') || line.startsWith('ELSE ') || line.startsWith('END')) {
-    return 'SQL içinde koşullu değerlendirme yapar: şartlara göre her satır için uygun sonuç etiketini üretir.';
+    return 'SQL içi koşullu etiketleme: Her satır için belirlenen şarta göre farklı bir metin veya sonuç değeri üretir.';
   }
   if (line.startsWith('UNION') || line.startsWith('INTERSECT') || line.startsWith('EXCEPT')) {
-    return 'Küme operatörü: aynı sütun yapısındaki iki `SELECT` sorgusunun sonuçlarını birleştirir, kesiştirir veya farkını alır.';
+    return 'Küme operatörü: Aynı sütun yapısındaki iki sorgunun sonucunu alt alta birleştirir, kesişimini alır veya farkını çıkarır.';
   }
   if (line.startsWith('GROUP BY') || line.startsWith('HAVING ') || line.startsWith('ORDER BY') || line.startsWith('LIMIT ')) {
-    return 'Sonuçları gruplar, grup filtresi uygular, sıraya dizer veya dönecek kayıt adedini sınırlar.';
+    return 'Özetleme ve sıralama: Kayıtları ortak özelliğe göre gruplar, grupları süzer, baştan sona sıralar veya gösterilecek satır sayısını sınırlar.';
   }
   if (line.startsWith('WITH ')) {
-    return 'Sorguyu okunaklı parçalara ayırmak için geçici bir ara sonuç tablosu (CTE) başlatır.';
+    return 'Geçici ara tablo (CTE) tanımı: Karmaşık uzun bir sorguyu okunaklı küçük parçalara ayırmak için isimlendirilmiş bir ön sorgu hazırlar.';
   }
   if (line.startsWith('GRANT ') || line.startsWith('REVOKE ')) {
-    return 'DCL güvenlik komutu: belirtilen rol veya kullanıcıya veritabanı erişim yetkisi verir ya da geri alır.';
+    return 'Yetkilendirme komutu (DCL): Veritabanı kullanıcısına tablo okuma/yazma izni verir (`GRANT`) veya mevcut izni geri alır (`REVOKE`).';
   }
   if (line.startsWith('CREATE ') || line.startsWith('ALTER ') || line.startsWith('DROP ')) {
-    return 'DDL komutu: veritabanında yeni bir tablo/görünüm/kural kurar, mevcut yapıyı düzenler veya kaldırır.';
+    return 'Yapı tanımlama komutu (DDL): Veritabanında yeni tablo kurar (`CREATE`), mevcut sütunu günceller (`ALTER`) veya tabloyu kaldırır (`DROP`).';
   }
   if (line.startsWith('INSERT ') || line.startsWith('VALUES')) {
-    return 'DML ekleme komutu: belirtilen tabloya yeni veri satırı ekler.';
+    return 'Kayıt ekleme komutu (DML): Belirtilen tablonun içine yeni bir veri satırı kaydeder.';
   }
   if (line.startsWith('UPDATE ') || line.startsWith('SET ')) {
-    return 'DML güncelleme komutu: hedef sütunlara yeni değerler yazar (`WHERE` ile sınırlanmalıdır).';
+    return 'Kayıt güncelleme komutu (DML): Tablodaki seçili satırların değerini yenisiyle değiştirir (mutlaka `WHERE` ile sınırlandırılmalıdır).';
   }
   if (line.startsWith('DELETE ')) {
-    return 'DML silme komutu: yalnızca `WHERE` koşulunu sağlayan satırları tablodan kaldırır.';
+    return 'Kayıt silme komutu (DML): `WHERE` şartına uyan satırları tablodan kalıcı olarak siler.';
   }
   if (line.startsWith('BEGIN') || line.startsWith('COMMIT') || line.startsWith('ROLLBACK')) {
-    return 'Birden fazla veritabanı adımını "ya hep ya hiç" (ACID) güvencesiyle tek işlem paketinde yönetir.';
+    return 'İşlem bütünlüğü (Transaction): Birden fazla adımı "ya hepsi başarılı olsun ya da hiçbiri uygulanmasın" kuralıyla güvenceye alır.';
   }
-  if (/^(def |function |public |private |static |async |readonly class |class |interface |struct |typedef |record )/.test(line)) {
-    return 'Yeniden kullanılabilir bir fonksiyon, sınıf veya veri şablonu tanımını başlatır.';
+  if (/^(def |function |public |private |static |readonly class |class |interface |struct |typedef |record )/.test(line)) {
+    return 'Yeni bir fonksiyon, sınıf veya veri şablonu başlatır; böylece aynı kodu tekrar tekrar yazmadan isimle çağırabiliriz.';
   }
   if (/^(for\b|while\b|do\b|foreach\b)/.test(line)) {
-    return 'Döngü başlatır: belirli bir şart sağlandığı veya listede eleman kaldığı sürece içindeki adımları tekrarlar.';
+    return 'Tekrar (döngü) başlatır: Belirtilen koşul doğru kaldığı sürece veya listedeki elemanlar bitene kadar içindeki satırları tekrarlar.';
   }
   if (/^(if\b|else\b|elif\b|switch\b|match\b|case\b)/.test(line)) {
-    return 'Karar noktası: verilen koşulu kontrol eder ve programın hangi yoldan ilerleyeceğini belirler.';
+    return 'Karar noktası: Verilen şartın doğru olup olmadığına bakar; doğruysa bu yolu, değilse alternatif yolu çalıştırır.';
   }
   if (/^(try\b|catch\b|except\b|finally\b)/.test(line)) {
-    return 'Hata koruma bloğu: beklenmedik bir durum oluşursa programın çökmesini önleyip kontrollü yönetir.';
+    return 'Hata koruma kalkanı: İçindeki kod çalışırken beklenmedik bir hata çıkarsa programın aniden çökmesini engelleyip kontrollü tepki verir.';
   }
   if (line.startsWith('return ') || line === 'return;' || line.startsWith('yield ')) {
-    return 'Hesaplanan sonucu bu fonksiyonu çağıran yere geri teslim eder ve akışı tamamlar.';
+    return 'Fonksiyonun hesapladığı sonucu kendisini çağıran yere geri teslim eder ve bu fonksiyonun çalışmasını bitirir.';
   }
   if (/(printf|std::cout|Console\.Write|System\.out|print\(|console\.log|echo )/.test(line)) {
-    return 'Üretilen değeri veya metni kullanıcının görebileceği şekilde ekrana (çıktıya) yazdırır.';
+    return 'Ekrana yazdırma komutu: Hesaplanan değeri veya bilgi mesajını kullanıcının görebileceği çıktı ekranına basar.';
   }
   if (/(scanf|std::cin|ReadLine|Scanner|input\(|fgets)/.test(line)) {
-    return 'Kullanıcıdan veya dış kaynaktan veri okuyup bellek değişkenine aktarır.';
+    return 'Veri okuma komutu: Kullanıcının klavyeden girdiği veya dosyadan gelen veriyi alıp bir değişkenin içine kaydeder.';
   }
   if (/^(const |let |var |int |double |float |char |bool |string |String |auto |\$[a-zA-Z_])/.test(line) || line.includes(' = ')) {
-    return 'Bellekte bir değişken/sabit tanımlar veya mevcut bir değişkene yeni hesaplanan değeri atar.';
+    return 'Değişken oluşturma veya atama: Bellekte isimli bir kutu açar ya da mevcut kutunun içine yeni değeri yerleştirir.';
   }
   if (line === '}' || line === '};' || line === ');' || line === '];') {
-    return 'Yukarıda açılan kod bloğunu, sınıfı veya liste tanımını düzenli biçimde kapatır.';
+    return 'Yukarıda açılmış olan kod bloğunun, fonksiyonun veya listenin bittiğini gösterir.';
   }
-  return `${langName} akışında bu satırdaki işlemi gerçekleştirir ve bir sonraki adıma veri hazırlar.`;
+  return `${langName} akışında bu satırdaki işlemi gerçekleştirir ve bir sonraki adım için veriyi hazır hâle getirir.`;
 }
