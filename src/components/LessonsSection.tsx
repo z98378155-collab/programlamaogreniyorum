@@ -59,6 +59,7 @@ export const LessonsSection: React.FC<LessonsSectionProps> = ({
   const [pageView, setPageView] = useState<TextbookPageView>('all');
   const [showLineBreakdown, setShowLineBreakdown] = useState<boolean>(true);
   const [showThinkGuide, setShowThinkGuide] = useState<boolean>(true);
+  const [openExamIdx, setOpenExamIdx] = useState<number | null>(0);
 
   const starredSet = new Set(starredChapters);
   const allLangChapters = LESSON_CHAPTERS.filter((c) => c.languageId === activeLanguage);
@@ -121,6 +122,7 @@ export const LessonsSection: React.FC<LessonsSectionProps> = ({
   const handleSelectChapter = (chapterId: string) => {
     setSelectedId(chapterId);
     setMiniAnswerIdx(null);
+    setOpenExamIdx(0);
   };
 
   const showPage1 = pageView === 'all' || pageView === 'page1';
@@ -885,6 +887,61 @@ export const LessonsSection: React.FC<LessonsSectionProps> = ({
                         <RichProse text={detail.miniCheck.explanation} />
                       </p>
                     )}
+                  </div>
+                )}
+
+                {/* Sınav & Mülakat Hazırlığı: Detaylı Soru – Cevap */}
+                {extended.page3ExamAndInterviewQA.length > 0 && (
+                  <div className="pt-6 border-t border-[#EFE5EC] space-y-4">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-[#9D174D]">
+                        Sınav &amp; Mülakat Hazırlığı
+                      </p>
+                      <h4 className="font-display text-xl font-medium text-[#231926]">
+                        Derinleştirici Soru – Cevap Tekrarı
+                      </h4>
+                      <p className="text-sm text-[#6B5A70]">
+                        Sınavlarda ve teknik görüşmelerde bu konudan çıkabilecek kritik soruları ve
+                        eksiksiz çözümlerini incele.
+                      </p>
+                    </div>
+
+                    <div className="border border-[#E6D7E1] rounded-2xl divide-y divide-[#EFE5EC] bg-[#FAF7F9]/60 overflow-hidden">
+                      {extended.page3ExamAndInterviewQA.map((qa, idx) => {
+                        const isOpen = openExamIdx === idx;
+                        return (
+                          <div key={idx} className="bg-white/75">
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              onClick={() => setOpenExamIdx(isOpen ? null : idx)}
+                              className="w-full px-5 py-4 flex items-start justify-between gap-4 text-left hover:bg-[#FDF2F8]/55 transition-colors cursor-pointer"
+                            >
+                              <span className="text-sm sm:text-[15px] font-semibold text-[#231926] leading-relaxed">
+                                <RichProse text={qa.question} />
+                              </span>
+                              <span className="shrink-0 mt-0.5 text-[#7B4B64]">
+                                {isOpen ? (
+                                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                                ) : (
+                                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                                )}
+                              </span>
+                            </button>
+                            {isOpen && (
+                              <div className="px-5 pb-4 pt-1 border-t border-[#EFE5EC] bg-[#FAF7F9]/70">
+                                <p className="text-sm sm:text-[14.5px] text-[#35283A] leading-[1.8]">
+                                  <strong className="font-semibold text-[#881337] mr-1.5">
+                                    Detaylı Cevap:
+                                  </strong>
+                                  <RichProse text={qa.answer} />
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </section>
