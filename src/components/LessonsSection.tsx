@@ -28,6 +28,7 @@ import { LESSON_INTUITION } from '../data/lessonIntuition';
 import { getLessonExtendedTextbookPages } from '../data/lessonExtendedPages';
 import { RichProse } from './RichProse';
 import { SmartCodeBlock } from './SmartCodeBlock';
+import { NormalizationAnalyticsWidget } from './NormalizationAnalyticsWidget';
 
 interface LessonsSectionProps {
   activeLanguage: LanguageId;
@@ -945,6 +946,12 @@ export const LessonsSection: React.FC<LessonsSectionProps> = ({
                   </div>
                 )}
               </section>
+            )}
+
+            {activeLanguage === 'sql' && (
+              <div className="pt-6 border-t border-[#EFE5EC]">
+                <NormalizationAnalyticsWidget />
+              </div>
             )}
 
             {/* Footer Controls */}

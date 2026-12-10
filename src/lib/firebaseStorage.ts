@@ -723,7 +723,7 @@ export async function syncKnowledgeCorpusToCloud(
   entries: KnowledgeEntry[],
   knownRemoteIds?: ReadonlySet<string>
 ): Promise<KnowledgeEntry[]> {
-  const target = entries.slice(0, 60);
+  const target = entries.slice(0, 95);
   const synced: KnowledgeEntry[] = [];
   const batchSize = 5;
   for (let i = 0; i < target.length; i += batchSize) {
@@ -765,7 +765,7 @@ export async function syncMissingKnowledgeToCloud(
     }
   }
 
-  const target = toSync.slice(0, 60);
+  const target = toSync.slice(0, 95);
   const synced: KnowledgeEntry[] = [];
   const batchSize = 5;
   for (let i = 0; i < target.length; i += batchSize) {

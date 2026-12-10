@@ -3,8 +3,10 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Columns2,
+  Cpu,
   Play,
   RotateCcw,
+  ShieldCheck,
   Terminal,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -454,6 +456,60 @@ export const InteractiveToolsSection: React.FC<InteractiveToolsSectionProps> = (
                           ))}
                         </tbody>
                       </table>
+                    </div>
+                  )}
+
+                  {pgLang === 'sql' && pgResult.executionPlan && (
+                    <div className="space-y-4 pt-4 border-t border-[#EFE5EC]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#231926] inline-flex items-center gap-1.5">
+                          <Cpu className="w-4 h-4 text-[#9D174D]" aria-hidden="true" />
+                          <span>Sorgu Maliyeti (Execution Plan) &amp; İndeks Önerileri</span>
+                        </span>
+                        <span className="font-mono text-[11px] text-[#9D174D] bg-[#FDF2F8] px-2 py-0.5 rounded border border-[#FBCFE8]">
+                          Toplam Maliyet: {pgResult.executionPlan.totalCost}
+                        </span>
+                      </div>
+
+                      {/* Plan Steps */}
+                      <div className="space-y-2">
+                        {pgResult.executionPlan.steps.map((step) => (
+                          <div key={step.stepNumber} className="p-3 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1] space-y-1">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-mono font-semibold text-[#9D174D]">
+                                Adım {step.stepNumber}: {step.operation}
+                              </span>
+                              <span className="font-mono text-[11px] text-[#6B5A70]">
+                                Maliyet: {step.cost} · {step.rows} satır
+                              </span>
+                            </div>
+                            <p className="text-[11.5px] text-[#35283A] leading-relaxed">{step.description}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Index Recommendations */}
+                      {pgResult.indexRecommendations && pgResult.indexRecommendations.length > 0 && (
+                        <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] space-y-2.5">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
+                            <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Önerilen İndeks Motoru Optimizasyonları</span>
+                          </div>
+                          <div className="space-y-2">
+                            {pgResult.indexRecommendations.map((rec, idx) => (
+                              <div key={idx} className="p-2.5 rounded-lg bg-white border border-[#D1FAE5] space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <code className="font-mono text-xs font-semibold text-[#065F46]">{rec.suggestedSql}</code>
+                                  <span className="font-mono text-[11px] font-medium text-[#047857] bg-[#ECFDF5] px-2 py-0.5 rounded">
+                                    {rec.speedupEstimate}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[#064E3B] leading-relaxed">{rec.reason}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

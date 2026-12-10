@@ -31,6 +31,11 @@ import {
   buildPythonCetinkayaGuideContent,
 } from './mebAiTextbookTr';
 import { MEB_CYBER_11_MODULES } from './mebCyber11';
+import {
+  EXTRA_MEB_SOURCE_KNOWLEDGE_ENTRIES,
+  buildBgdDefenseBook1ExpandedContent,
+  buildMebSiber11ExpandedContent,
+} from './mebAndBgdSourcesCorpus';
 import { PROGRAMMING_TOOLS } from './programmingTools';
 import { ECOSYSTEM_CATEGORIES } from './softwareEcosystem';
 import { SE_CHAPTERS } from './softwareEngineering';
@@ -1188,18 +1193,21 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
     {
       id: 'kb_meb_cyber_11',
       category: 'meb-cyber',
-      sourceType: 'curriculum',
-      sourceTitle: 'Temel Siber Güvenlik',
-      sourceRef: '',
-      title: 'Siber Güvenlik Temelleri: Ağ, Kriptografi, OWASP Web Güvenliği ve Savunma',
+      sourceType: 'pdf',
+      sourceTitle: 'MEB Siber Güvenlik Temelleri 11 Ders Kitabı',
+      sourceRef: 'https://meslek.meb.gov.tr/upload/dersmateryali/pdf/S%C4%B0BER%20G%C3%9CVENL%C4%B0K%20TEMELL%C4%B0%2011%20(Bili%C5%9Fim%20Teknolojileri).pdf',
+      title: 'Siber Güvenlik Temelleri 11: 10 Ünite Tam Metin, Ağ, Kriptografi, OWASP & Savunma',
       summary:
-        'Bilgi güvenliği ilkeleri, OSINT, ISO 27001, ağ ve kablosuz güvenlik, kriptografi, parola güvenliği, SQLi/XSS/CSRF/MitM savunması ve uygulama güvenliği komutları.',
-      content: buildMebCyberContent(),
-      tags: ['Siber Güvenlik', 'OSINT', 'ISO 27001', 'Ağ Güvenliği', 'Kriptografi', 'OWASP'],
-      starred: false,
+        'MEB 11. Sınıf Siber Güvenlik Temelleri ders kitabının 10 ünitesi: Bilişim suçları, ağ güvenliği, işletim sistemi sertleştirme, kriptoloji, OWASP web güvenliği, parola, kablosuz, zararlı yazılımlar ve ISO 27001.',
+      content: clampContent(
+        `${buildMebCyberContent()}\n\n${buildMebSiber11ExpandedContent()}`,
+        46000
+      ),
+      tags: ['Siber Güvenlik', 'MEB 11', 'Ağ Güvenliği', 'Kriptografi', 'OWASP', 'ISO 27001'],
+      starred: true,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
-      updatedAt: DEFAULT_ISO,
+      updatedAt: '2026-12-10T03:00:00.000Z',
     },
     {
       id: 'kb_fintech_101',
@@ -1236,18 +1244,21 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
     {
       id: 'kb_bgd_defense',
       category: 'cyber-defense',
-      sourceType: 'curriculum',
-      sourceTitle: 'Kurumsal Siber Savunma',
-      sourceRef: '',
-      title: 'Kurumsal Siber Savunma: Derinlemesine Savunma, SOC, SIEM & Olay Müdahale',
+      sourceType: 'pdf',
+      sourceTitle: 'BGD Siber Güvenlik ve Savunma Kitap Serisi 1',
+      sourceRef: 'https://bilgiguvenligi.org.tr/BGD/Siber_Guvenlik_ve_Savunma_Kitap_Serisi_1_Farkindalik%20ve%20Caydiricilik.pdf',
+      title: 'BGD Siber Güvenlik ve Savunma Kitap 1: Farkındalık, Caydırıcılık, Hibrit Savaş & Zararlı Analizi',
       summary:
-        'Derinlemesine savunma mimarisi, kurumsal siber savunma organizasyonu, SOC/SIEM/SOME operasyonları, tehdit istihbaratı ve temel savunma araçları.',
-      content: buildBgdDefenseContent(),
-      tags: ['Siber Savunma', 'SOC', 'SIEM', 'SOME', 'Olay Müdahale', 'Tehdit İstihbaratı'],
-      starred: false,
+        'Prof. Dr. Şeref Sağıroğlu & Prof. Dr. Mustafa Alkan editörlüğünde 18 uzmanın kaleme aldığı BGD Kitap 1: Siber kültür, farkındalık, hibrit savaş, kritik altyapı savunması, zararlı yazılım analizi ve olay müdahale.',
+      content: clampContent(
+        `${buildBgdDefenseContent()}\n\n${buildBgdDefenseBook1ExpandedContent()}`,
+        46000
+      ),
+      tags: ['BGD Kitap 1', 'Şeref Sağıroğlu', 'Hibrit Savaş', 'Zararlı Analizi', 'Siber Savunma', 'KAI'],
+      starred: true,
       isSeeded: true,
       createdAt: DEFAULT_ISO,
-      updatedAt: DEFAULT_ISO,
+      updatedAt: '2026-12-10T03:00:00.000Z',
     },
     {
       id: 'kb_kali_part1_attacks_setup',
@@ -1893,5 +1904,6 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       createdAt: '2026-12-07T07:30:00.000Z',
       updatedAt: '2026-12-07T07:30:00.000Z',
     },
+    ...EXTRA_MEB_SOURCE_KNOWLEDGE_ENTRIES,
   ];
 }

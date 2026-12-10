@@ -1,11 +1,32 @@
 export type PlaygroundLang = 'javascript' | 'python' | 'sql';
 
+export interface ExecutionStep {
+  stepNumber: number;
+  operation: string;
+  cost: string;
+  rows: number;
+  description: string;
+}
+
+export interface IndexRecommendation {
+  columnName: string;
+  suggestedSql: string;
+  reason: string;
+  speedupEstimate: string;
+}
+
 export interface PlaygroundResult {
   ok: boolean;
   logs: string[];
   table?: { columns: string[]; rows: Array<Record<string, unknown>> };
   error?: string;
   durationMs: number;
+  executionPlan?: {
+    steps: ExecutionStep[];
+    totalCost: string;
+    scanType: 'Seq Scan (Tablo Taraması)' | 'Index Scan (İndeks Taraması)';
+  };
+  indexRecommendations?: IndexRecommendation[];
 }
 
 export interface PlaygroundPreset {
@@ -702,6 +723,95 @@ function runSql(rawQuery: string): PlaygroundResult {
       logs: [`${resultRows.length} satır başarıyla döndürüldü (Tablo: ogrenciler).`],
       table: { columns, rows: resultRows },
       durationMs: Math.max(1, Math.round(performance.now() - start)),
+      executionPlan: {
+        steps: [
+          {
+            stepNumber: 1,
+            operation: whereClause ? 'Seq Scan / Filter on ogrenciler' : 'Seq Scan on ogrenciler',
+            cost: '0.00..18.50',
+            rows: rows.length,
+            description: whereClause ? `WHERE (${whereClause}) koşulu için satırlar filtrelendi.` : 'Tüm tablo satırları tarandı.',
+          },
+          ...(groupByClause
+            ? [
+                {
+                  stepNumber: 2,
+                  operation: `HashAggregate (group by ${groupByClause})`,
+                  cost: '18.50..21.20',
+                  rows: resultRows.length,
+                  description: 'Gruplama ve toplama fonksiyonları hesaplandı.',
+                },
+              ]
+            : []),
+          ...(orderByClause
+            ? [
+                {
+                  stepNumber: groupByClause ? 3 : 2,
+                  operation: `Sort (${orderByClause})`,
+                  cost: '21.20..21.45',
+                  rows: resultRows.length,
+                  description: 'Sonuç kümesi sıralama ölçütüne göre sıralandı.',
+                },
+              ]
+            : []),
+          ...(limitRaw
+            ? [
+                {
+                  stepNumber: (groupByClause ? 1 : 0) + (orderByClause ? 1 : 0) + 2,
+                  operation: `Limit (${limitRaw})`,
+                  cost: '21.45..21.47',
+                  rows: resultRows.length,
+                  description: `Yalnızca ilk ${limitRaw} kayıt seçildi.`,
+                },
+              ]
+            : []),
+        ],
+        totalCost: '21.47 (Cost Units)',
+        scanType: whereClause ? 'Seq Scan (Tablo Taraması)' : 'Seq Scan (Tablo Taraması)',
+      },
+      indexRecommendations: [
+        ...(whereClause && /puan/i.test(whereClause)
+          ? [
+              {
+                columnName: 'puan',
+                suggestedSql: 'CREATE INDEX idx_ogrenciler_puan ON ogrenciler(puan);',
+                reason: 'WHERE koşulunda puan filtresi kullanılıyor; B-Tree indeks ile Full Table Scan önlenebilir.',
+                speedupEstimate: '%74 hızlanma',
+              },
+            ]
+          : []),
+        ...(whereClause && /bolum/i.test(whereClause)
+          ? [
+              {
+                columnName: 'bolum',
+                suggestedSql: 'CREATE INDEX idx_ogrenciler_bolum ON ogrenciler(bolum);',
+                reason: 'Bölüm sütununa göre filtreleme yapılıyor; metinsel arama maliyeti indeks ile düşer.',
+                speedupEstimate: '%81 hızlanma',
+              },
+            ]
+          : []),
+        ...(orderByClause
+          ? [
+              {
+                columnName: orderByClause.trim().split(/\s+/)[0],
+                suggestedSql: `CREATE INDEX idx_ogrenciler_order ON ogrenciler(${orderByClause.trim().split(/\s+/)[0]});`,
+                reason: 'ORDER BY sıralama maliyeti bellek içi sort adımını tetikliyor; indeks sıralı okuma sağlar.',
+                speedupEstimate: '%85 hızlanma',
+              },
+            ]
+          : []),
+        ...((!whereClause && !orderByClause) ||
+        (!(/puan/i.test(whereClause || '')) && !(/bolum/i.test(whereClause || '')) && !orderByClause)
+          ? [
+              {
+                columnName: 'id',
+                suggestedSql: 'CREATE INDEX idx_ogrenciler_id ON ogrenciler(id);',
+                reason: 'Genel sorgu performansını artırmak için birincil anahtar ve yaygın sorgulanan sütunlar indekslenmelidir.',
+                speedupEstimate: '%60 hızlanma',
+              },
+            ]
+          : []),
+      ],
     };
   } catch (err) {
     return {
