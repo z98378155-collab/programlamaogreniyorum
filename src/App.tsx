@@ -28,6 +28,7 @@ import { LanguageCodingGuide } from './components/LanguageCodingGuide';
 import { CommandPalette } from './components/CommandPalette';
 import { CheatSheetModal } from './components/CheatSheetModal';
 import { PomodoroModal, usePomodoroTimer } from './components/PomodoroStudio';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import {
   AppearanceStudioModal,
   DEFAULT_APPEARANCE,
@@ -90,6 +91,8 @@ const STARRED_STORAGE_KEY = 'kodatolyesi_starred_chapters';
 const APPEARANCE_STORAGE_KEY = 'kodatolyesi_appearance_v1';
 const CYBER_READ_STORAGE_KEY = 'kodatolyesi_cyber_read_v1';
 const KNOWLEDGE_LOCAL_KEY = 'kodatolyesi_knowledge_local_v1';
+const OFFLINE_WORKSPACE_KEY = 'kodatolyesi_offline_workspace_v1';
+const LAST_VERIFIED_KEY = 'kodatolyesi_last_verified_v1';
 
 type LessonsSubTab = 'rehber' | 'konular' | 'temeller' | 'algoritmalar';
 type PracticeSubTab = 'bughunt' | 'pratik';
@@ -224,6 +227,18 @@ export default function App() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(false);
   const [authBusy, setAuthBusy] = useState<boolean>(false);
+  const [offlineWorkspaceMode, setOfflineWorkspaceMode] = useState<boolean>(() => {
+    try {
+      const explicitOffline = window.localStorage.getItem(OFFLINE_WORKSPACE_KEY) === '1';
+      const hadVerifiedOffline =
+        typeof navigator !== 'undefined' &&
+        navigator.onLine === false &&
+        window.localStorage.getItem(LAST_VERIFIED_KEY) === '1';
+      return explicitOffline || hadVerifiedOffline;
+    } catch {
+      return false;
+    }
+  });
   const cloudHydratedRef = useRef<boolean>(false);
 
   // Studio Modes & Modals
@@ -510,10 +525,25 @@ export default function App() {
       }
     };
 
+    const handleOfflineReadyNotice = () => {
+      toast.success(
+        'Çevrimdışı mod hazır — internet ve mobil veri kapalıyken de tüm derslere erişebilirsin'
+      );
+    };
+
     window.addEventListener('online', handleOnline);
+    window.addEventListener('kodatolyesi:offline-ready', handleOfflineReadyNotice);
+
+    // Ensure airplane mode never stalls the initial loading screen
+    const offlineFallbackTimer = window.setTimeout(() => {
+      if (active && typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setAuthReady(true);
+      }
+    }, 1200);
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (!active) return;
+      window.clearTimeout(offlineFallbackTimer);
       currentUser = user;
       setFirebaseUser(user);
       setAuthReady(true);
@@ -521,23 +551,23 @@ export default function App() {
       if (!user || !user.emailVerified) {
         cloudHydratedRef.current = false;
         setCloudKnowledgeIds(new Set());
-        setActivePage('home');
-        setNavHistory([]);
-        setZenMode(false);
-        setPaletteOpen(false);
-        setCheatSheetOpen(false);
-        setAppearanceOpen(false);
-        setPomodoroOpen(false);
         return;
       }
 
+      try {
+        window.localStorage.setItem(LAST_VERIFIED_KEY, '1');
+      } catch {
+        // Ignore storage errors
+      }
       cloudHydratedRef.current = false;
       void hydrateCloudForUser(user, false);
     });
 
     return () => {
       active = false;
+      window.clearTimeout(offlineFallbackTimer);
       window.removeEventListener('online', handleOnline);
+      window.removeEventListener('kodatolyesi:offline-ready', handleOfflineReadyNotice);
       unsubscribe();
     };
   }, []);
@@ -605,6 +635,17 @@ export default function App() {
   };
 
   const hasVerifiedSession = Boolean(firebaseUser && firebaseUser.emailVerified);
+  const hasWorkspaceAccess = hasVerifiedSession || offlineWorkspaceMode;
+
+  const handleContinueOffline = () => {
+    setOfflineWorkspaceMode(true);
+    try {
+      window.localStorage.setItem(OFFLINE_WORKSPACE_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    toast.success('Çevrimdışı çalışma alanı açıldı — tüm dersler ve kod editörü internet olmadan da aktif');
+  };
 
   const pushCurrentToHistory = (
     nextPage: WorkspacePage,
@@ -661,8 +702,8 @@ export default function App() {
   };
 
   const handleSelectPage = (page: WorkspacePage) => {
-    if (!hasVerifiedSession) {
-      toast.error('Bu sekmeye erişmek için önce giriş yapmalısın');
+    if (!hasWorkspaceAccess) {
+      toast.error('Bu sekmeye erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');
       return;
     }
     if (zenMode) setZenMode(false);
@@ -672,8 +713,8 @@ export default function App() {
   };
 
   const handleOpenArea = (page: WorkspacePage, subTab?: string) => {
-    if (!hasVerifiedSession) {
-      toast.error('Bu alana erişmek için önce giriş yapmalısın');
+    if (!hasWorkspaceAccess) {
+      toast.error('Bu alana erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');
       return;
     }
     if (zenMode) setZenMode(false);
@@ -697,8 +738,8 @@ export default function App() {
   };
 
   const routeSectionId = (sectionId: string, lang?: LanguageId) => {
-    if (!hasVerifiedSession) {
-      toast.error('İçeriklere erişmek için önce giriş yapmalısın');
+    if (!hasWorkspaceAccess) {
+      toast.error('İçeriklere erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');
       return;
     }
     if (zenMode) setZenMode(false);
@@ -789,6 +830,10 @@ export default function App() {
 
   const handleSignIn = async () => {
     if (authBusy) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      toast('Şu an internet yok — çevrimdışı modda tüm derslerle çalışmaya devam edebilirsin');
+      return;
+    }
     setAuthBusy(true);
     try {
       const user = await signInWithGoogle();
@@ -1142,10 +1187,11 @@ export default function App() {
     </div>
   );
 
-  if (!authReady || !hasVerifiedSession) {
+  if (!authReady || !hasWorkspaceAccess) {
     return (
       <>
         <Toaster position="bottom-right" richColors theme={isDark ? 'dark' : 'light'} />
+        <OfflineIndicator />
         <AuthGateScreen
           authReady={authReady}
           authBusy={authBusy}
@@ -1156,6 +1202,7 @@ export default function App() {
           onToggleDark={handleToggleDark}
           onSignIn={() => void handleSignIn()}
           onSignOut={() => void handleSignOut()}
+          onContinueOffline={handleContinueOffline}
         />
       </>
     );
@@ -1164,6 +1211,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FCF9FB] text-[#1F1622]">
       <Toaster position="bottom-right" richColors theme={isDark ? 'dark' : 'light'} />
+      <OfflineIndicator />
 
       {!zenMode ? (
         <Header

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9D174D" />
+      <stop offset="100%" stop-color="#6B1037" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDF2F8" />
+      <stop offset="100%" stop-color="#FBCFE8" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="#FBCFE8" stroke-opacity="0.22" stroke-width="4" />
+  <g fill="none" stroke="url(#accentGrad)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="178,188 112,256 178,324" />
+    <polyline points="334,188 400,256 334,324" />
+    <line x1="282" y1="156" x2="230" y2="356" />
+  </g>
+</svg>

@@ -11,6 +11,7 @@ import {
   Sun,
   Timer,
 } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type WorkspacePage =
   | 'home'
@@ -157,6 +158,8 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3: Calm Minimal Right Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <PWAInstallButton compact showGuideWhenUnavailable />
+
           {cloudUser && onSyncCloud && (
             <button
               type="button"
