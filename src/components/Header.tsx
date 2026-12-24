@@ -18,6 +18,7 @@ export type WorkspacePage =
   | 'backend-lab'
   | 'knowledge'
   | 'lessons'
+  | 'linux'
   | 'apps'
   | 'cyber'
   | 'engineering'
@@ -26,6 +27,7 @@ export type WorkspacePage =
 
 export const WORKSPACE_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
   { id: 'home', label: 'Ana Sayfa' },
+  { id: 'linux', label: 'Linux' },
   { id: 'backend-lab', label: 'Backend Lab' },
   { id: 'lessons', label: 'Diller' },
   { id: 'knowledge', label: 'Bilgi Bankası' },
@@ -37,6 +39,7 @@ export const WORKSPACE_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
 ];
 
 const PRIMARY_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
+  { id: 'linux', label: 'Linux' },
   { id: 'backend-lab', label: 'Backend Lab' },
   { id: 'lessons', label: 'Diller' },
   { id: 'knowledge', label: 'Bilgi Bankası' },
@@ -127,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 2: Clean Unboxed Typographic Nav Links */}
         <nav
           aria-label="Çalışma alanları"
-          className="hidden lg:flex items-center gap-6"
+          className="hidden lg:flex items-center gap-5"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const isActive =

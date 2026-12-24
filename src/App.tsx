@@ -19,6 +19,7 @@ import { PracticeStudio } from './components/PracticeStudio';
 import { MasteryRoadmapSection } from './components/MasteryRoadmapSection';
 import { StudyNotesSection, type NoteDraft } from './components/StudyNotesSection';
 import { KnowledgeBankSection } from './components/KnowledgeBankSection';
+import { LinuxGuideSection } from './components/LinuxGuideSection';
 import { RestApiLabSection } from './components/RestApiLabSection';
 import { SqlDatabaseStudio } from './components/SqlDatabaseStudio';
 import { BackendInterviewSection } from './components/BackendInterviewSection';
@@ -253,6 +254,7 @@ export default function App() {
   const [pomodoroOpen, setPomodoroOpen] = useState<boolean>(false);
   const [requestedChapterId, setRequestedChapterId] = useState<string | null>(null);
   const [requestedAlgorithmId, setRequestedAlgorithmId] = useState<string | null>(null);
+  const [requestedKnowledgeEntryId, setRequestedKnowledgeEntryId] = useState<string | null>(null);
   const [requestedSEChapterId, setRequestedSEChapterId] = useState<string | null>(null);
   const [requestedCyberModuleId, setRequestedCyberModuleId] = useState<string | null>(null);
   const pomodoro = usePomodoroTimer();
@@ -1467,6 +1469,20 @@ export default function App() {
                 onSaveEntry={handleSaveKnowledgeEntry}
                 onToggleStar={handleToggleKnowledgeStar}
                 onDeleteEntry={handleDeleteKnowledgeEntry}
+                requestedEntryId={requestedKnowledgeEntryId}
+              />
+            )}
+
+            {/* 1C. LINUX İŞLETİM SİSTEMİ & KAYNAK MERKEZİ */}
+            {activePage === 'linux' && (
+              <LinuxGuideSection
+                knowledgeEntries={knowledgeEntries}
+                onOpenKnowledgeEntry={(entryId) => {
+                  setRequestedKnowledgeEntryId(entryId);
+                  pushCurrentToHistory('knowledge');
+                  setActivePage('knowledge');
+                  scrollToTop();
+                }}
               />
             )}
 

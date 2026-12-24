@@ -11,6 +11,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { LANGUAGES, type LanguageId } from '../data/languages';
+import { YUSUF_IPEK_VIDEO_RESOURCES } from '../data/linuxGuideData';
 import type { WorkspacePage } from './Header';
 
 interface HomeDirectoryProps {
@@ -25,6 +26,14 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
   const langName = LANGUAGES[activeLanguage].name;
 
   const areas = [
+    {
+      id: 'linux' as const,
+      subTab: undefined,
+      icon: Terminal,
+      title: 'Linux İşletim Sistemi & Kaynaklar',
+      description:
+        `Çekirdek mimarisi, açılış süreci, FHS, canlı chmod aracı, ${YUSUF_IPEK_VIDEO_RESOURCES.length} YouTube video rehberi, uygulama buzdağı ve tüm kaynak bağlantıları.`,
+    },
     {
       id: 'backend-lab' as const,
       subTab: 'api',

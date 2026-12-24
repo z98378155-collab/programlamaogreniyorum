@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookMarked,
   BookOpen,
@@ -9,6 +9,7 @@ import {
   Copy,
   Database,
   Edit3,
+  ExternalLink,
   FolderPlus,
   Layers,
   Network,
@@ -48,6 +49,7 @@ interface KnowledgeBankSectionProps {
   onSaveEntry: (entry: KnowledgeEntry) => void;
   onToggleStar: (entry: KnowledgeEntry) => void;
   onDeleteEntry: (entryId: string) => void;
+  requestedEntryId?: string | null;
 }
 
 const FILTER_TABS: { id: TopicFilter; label: string }[] = [
@@ -294,10 +296,21 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
   onSaveEntry,
   onToggleStar,
   onDeleteEntry,
+  requestedEntryId = null,
 }) => {
   const [filter, setFilter] = useState<TopicFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>(entries[0]?.id ?? '');
+
+  useEffect(() => {
+    if (!requestedEntryId) return;
+    if (entries.some((e) => e.id === requestedEntryId)) {
+      setFilter('all');
+      setSearchQuery('');
+      setSelectedId(requestedEntryId);
+      setViewMode('read');
+    }
+  }, [requestedEntryId, entries]);
   const [viewMode, setViewMode] = useState<'read' | 'visual'>('read');
   const [visualExpanded, setVisualExpanded] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -842,6 +855,23 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                             {heading.label}
                           </button>
                         ))}
+                      </div>
+                    )}
+
+                    {/^https?:\/\//i.test(activeEntry.sourceRef.trim()) && (
+                      <div className="pt-2.5 border-t border-[#EFE7EC] flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="text-[#6E6073] truncate max-w-full sm:max-w-[70%]">
+                          {activeEntry.sourceTitle}
+                        </span>
+                        <a
+                          href={activeEntry.sourceRef.trim()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-medium text-[#881337] hover:text-[#9D174D] hover:underline underline-offset-4 shrink-0"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{activeEntry.sourceType === 'youtube' ? 'Videoyu Aç' : 'Kaynağı Aç'}</span>
+                        </a>
                       </div>
                     )}
                   </div>
