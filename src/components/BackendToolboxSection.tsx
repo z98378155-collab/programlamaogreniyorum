@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Braces,
   Copy,
+  GitBranch,
   Hash,
   KeyRound,
   Regex,
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-type ToolTab = 'jwt' | 'json' | 'regex' | 'crypto-http';
+type ToolTab = 'jwt' | 'json' | 'regex' | 'crypto-http' | 'devops';
 
 const SAMPLE_JWT =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfMjAyNiIsIm5hbWUiOiJaZWhyYSBEZW1pciIsInJvbGUiOiJGdWxsU3RhY2tBcHBTZWMiLCJpc3MiOiJrb2RhdG9seWVzaS5hcGkiLCJpYXQiOjE3NzAwMDAwMDAsImV4cCI6MTg5MzQ1NjAwMH0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
@@ -119,6 +120,17 @@ export const BackendToolboxSection: React.FC = () => {
   const [base64Output, setBase64Output] = useState('');
   const [sha256Output, setSha256Output] = useState('');
   const [httpSearch, setHttpSearch] = useState('');
+
+  // Git & Docker CLI Builder state
+  const [gitBranchName, setGitBranchName] = useState('feature/auth-pkce');
+  const [gitCommitMsg, setGitCommitMsg] = useState('feat: add PKCE token validation');
+  const [gitRemoteUrl, setGitRemoteUrl] = useState('https://github.com/ekip/proje.git');
+  const [gitTagVer, setGitTagVer] = useState('v1.2.0');
+  const [gitFileTarget, setGitFileTarget] = useState('src/auth.ts');
+  const [dkImageTag, setDkImageTag] = useState('kodatolyesi-api:1.0');
+  const [dkContainerName, setDkContainerName] = useState('app-api');
+  const [dkHostPort, setDkHostPort] = useState('3000');
+  const [dkAppPort, setDkAppPort] = useState('3000');
 
   // Decode JWT safely
   const decodedJwt = useMemo(() => {
@@ -289,6 +301,7 @@ export const BackendToolboxSection: React.FC = () => {
                 { id: 'json', label: 'JSON Biçimlendirici', icon: Braces },
                 { id: 'regex', label: 'Regex Test', icon: Regex },
                 { id: 'crypto-http', label: 'Hash & HTTP Kodları', icon: Hash },
+                { id: 'devops', label: 'Git & Docker CLI', icon: GitBranch },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -634,6 +647,216 @@ export const BackendToolboxSection: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 5. GIT & DOCKER CLI BUILDER */}
+        {activeTab === 'devops' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Interactive Git Builder */}
+              <div className="rounded-xl bg-white border border-[#E6D7E1] p-6 space-y-4">
+                <div className="space-y-1 border-b border-[#EFE5EC] pb-3">
+                  <h3 className="font-display text-lg font-semibold text-[#1F1622]">
+                    Etkileşimli Git Komut Oluşturucu
+                  </h3>
+                  <p className="text-xs text-[#5A4B5E]">
+                    Dal adı, commit mesajı, uzak depo ve sürüm etiketini gir; kullanıma hazır Git komutlarını tek tıkla kopyala.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">Dal Adı (Branch)</span>
+                    <input
+                      type="text"
+                      value={gitBranchName}
+                      onChange={(e) => setGitBranchName(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">Sürüm Etiketi (Tag)</span>
+                    <input
+                      type="text"
+                      value={gitTagVer}
+                      onChange={(e) => setGitTagVer(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                  <label className="space-y-1 sm:col-span-2">
+                    <span className="font-medium text-[#2D2231]">Commit Mesajı</span>
+                    <input
+                      type="text"
+                      value={gitCommitMsg}
+                      onChange={(e) => setGitCommitMsg(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">Uzak Depo URL</span>
+                    <input
+                      type="text"
+                      value={gitRemoteUrl}
+                      onChange={(e) => setGitRemoteUrl(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">Hedef Dosya (blame/checkout)</span>
+                    <input
+                      type="text"
+                      value={gitFileTarget}
+                      onChange={(e) => setGitFileTarget(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  {[
+                    {
+                      label: 'Yeni Dal Aç & Geçiş Yap',
+                      cmd: `git checkout -b ${gitBranchName || 'feature/yeni'}`,
+                    },
+                    {
+                      label: 'Değişiklikleri Ekle & Commit',
+                      cmd: `git add . && git commit -m "${gitCommitMsg || 'update'}"`,
+                    },
+                    {
+                      label: 'Uzak Depo Bağla & Gönder',
+                      cmd: `git remote add origin ${gitRemoteUrl || '<URL>'} && git push -u origin ${gitBranchName || 'main'}`,
+                    },
+                    {
+                      label: 'Satır Geçmişi (Blame) & Arama',
+                      cmd: `git blame ${gitFileTarget || 'app.ts'} && git grep -i -n "token"`,
+                    },
+                    {
+                      label: 'Geçici Sakla (Stash) & Geri Al',
+                      cmd: `git stash push -m "${gitCommitMsg || 'wip'}" && git stash pop`,
+                    },
+                    {
+                      label: 'Etiketle (Tag) & .git Olmadan Arşivle',
+                      cmd: `git tag -m "Release ${gitTagVer}" ${gitTagVer || 'v1.0'} && git archive --output yedek-${gitTagVer || 'v1.0'}.zip main`,
+                    },
+                  ].map((row) => (
+                    <div
+                      key={row.label}
+                      className="p-2.5 rounded-lg bg-[#1F1622] text-[#F2ECF0] flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <span className="block text-[10px] text-[#C4B8CA]">{row.label}</span>
+                        <code className="block font-mono text-xs truncate">{row.cmd}</code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyText(row.cmd, row.label)}
+                        className="px-2.5 py-1 rounded bg-[#2D2231] hover:bg-[#9D174D] text-[11px] font-medium shrink-0 cursor-pointer transition-colors"
+                      >
+                        Kopyala
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Interactive Docker Builder */}
+              <div className="rounded-xl bg-white border border-[#E6D7E1] p-6 space-y-4">
+                <div className="space-y-1 border-b border-[#EFE5EC] pb-3">
+                  <h3 className="font-display text-lg font-semibold text-[#1F1622]">
+                    Etkileşimli Docker & Trivy Komut Oluşturucu
+                  </h3>
+                  <p className="text-xs text-[#5A4B5E]">
+                    İmaj etiketi, konteyner adı ve port eşleştirmesini belirle; yaşam döngüsü ve güvenlik taraması komutlarını al.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">İmaj Etiketi (Tag)</span>
+                    <input
+                      type="text"
+                      value={dkImageTag}
+                      onChange={(e) => setDkImageTag(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">Konteyner Adı</span>
+                    <input
+                      type="text"
+                      value={dkContainerName}
+                      onChange={(e) => setDkContainerName(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">Host Port</span>
+                    <input
+                      type="text"
+                      value={dkHostPort}
+                      onChange={(e) => setDkHostPort(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-medium text-[#2D2231]">Konteyner Port</span>
+                    <input
+                      type="text"
+                      value={dkAppPort}
+                      onChange={(e) => setDkAppPort(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F9] border border-[#E6D7E1] font-mono text-[#1F1622]"
+                    />
+                  </label>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  {[
+                    {
+                      label: 'İmaj Derle (Build)',
+                      cmd: `docker build -t ${dkImageTag || 'app:1.0'} .`,
+                    },
+                    {
+                      label: 'Arka Planda Çalıştır (-d -p --name)',
+                      cmd: `docker run -d --name ${dkContainerName || 'app'} -p ${dkHostPort || '3000'}:${dkAppPort || '3000'} ${dkImageTag || 'app:1.0'}`,
+                    },
+                    {
+                      label: 'Tek Seferlik Etkileşimli (--rm -it)',
+                      cmd: `docker run --rm -it --name ${dkContainerName || 'app'}-sh ${dkImageTag || 'app:1.0'} sh`,
+                    },
+                    {
+                      label: 'Çalışan Konteyner İçine Bağlan',
+                      cmd: `docker exec -it ${dkContainerName || 'app'} sh`,
+                    },
+                    {
+                      label: 'İzleme (Logs, Stats & Inspect)',
+                      cmd: `docker logs -f ${dkContainerName || 'app'} | docker stats --no-stream | docker inspect ${dkContainerName || 'app'}`,
+                    },
+                    {
+                      label: 'Trivy Zafiyet Taraması & Temizlik',
+                      cmd: `trivy image --severity HIGH,CRITICAL ${dkImageTag || 'app:1.0'} && docker system prune`,
+                    },
+                  ].map((row) => (
+                    <div
+                      key={row.label}
+                      className="p-2.5 rounded-lg bg-[#1F1622] text-[#F2ECF0] flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <span className="block text-[10px] text-[#C4B8CA]">{row.label}</span>
+                        <code className="block font-mono text-xs truncate">{row.cmd}</code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyText(row.cmd, row.label)}
+                        className="px-2.5 py-1 rounded bg-[#2D2231] hover:bg-[#9D174D] text-[11px] font-medium shrink-0 cursor-pointer transition-colors"
+                      >
+                        Kopyala
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

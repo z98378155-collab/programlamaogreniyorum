@@ -131,6 +131,13 @@ function isCodeLine(line: string): boolean {
   if (/^\d+\.\s/.test(trimmed)) return false;
   return (
     line.startsWith('  git ') ||
+    line.startsWith('  db.') ||
+    line.startsWith('  docker ') ||
+    line.startsWith('  mongostat') ||
+    line.startsWith('  mongotop') ||
+    line.startsWith('  mongodump') ||
+    line.startsWith('  mongorestore') ||
+    line.startsWith('  mongoimport') ||
     line.startsWith('  <?php') ||
     line.startsWith('  $pdo') ||
     line.startsWith('  $stmt') ||
@@ -171,8 +178,7 @@ function isCodeLine(line: string): boolean {
     trimmed.startsWith('-- ') ||
     trimmed.startsWith('{') ||
     trimmed.startsWith('}') ||
-    trimmed.startsWith('[') ||
-    trimmed.startsWith('# ')
+    trimmed.startsWith('[')
   );
 }
 
@@ -195,10 +201,22 @@ function renderDefinitionText(text: string): React.ReactNode {
   return <RichProse text={text} className="text-[#45384B]" />;
 }
 
+function parseTableRow(row: string): string[] {
+  return row
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim());
+}
+
 function renderStructuredContent(content: string): React.ReactNode {
   const lines = content.split('\n');
   const blocks: React.ReactNode[] = [];
   let codeBuffer: string[] = [];
+  let inFencedCode = false;
+  let fenceLang = '';
+  let tableBuffer: string[] = [];
 
   const flushCode = (key: string) => {
     if (codeBuffer.length === 0) return;
@@ -206,19 +224,86 @@ function renderStructuredContent(content: string): React.ReactNode {
     codeBuffer = [];
     if (!text) return;
     blocks.push(
-      <pre
-        key={key}
-        className="my-3.5 p-4 rounded-xl bg-[#1F1622] border border-[#2D2231] overflow-x-auto font-mono text-xs leading-6 text-[#F5EDF7]"
-      >
-        {text}
-      </pre>
+      <div key={key} className="my-3.5 rounded-xl bg-[#1F1622] border border-[#2D2231] overflow-hidden">
+        {fenceLang && (
+          <div className="px-4 py-1.5 border-b border-[#2D2231] text-[10px] font-mono text-[#C4B8CA] uppercase">
+            {fenceLang}
+          </div>
+        )}
+        <pre className="p-4 overflow-x-auto font-mono text-xs leading-6 text-[#F5EDF7]">
+          {text}
+        </pre>
+      </div>
+    );
+    fenceLang = '';
+  };
+
+  const flushTable = (key: string) => {
+    if (tableBuffer.length === 0) return;
+    const rows = tableBuffer;
+    tableBuffer = [];
+    const headerCells = parseTableRow(rows[0]);
+    const isSeparator = rows[1] && /^\|?[\s:-]+(?:\|[\s:-]+)*\|?$/.test(rows[1].trim());
+    const bodyRows = rows.slice(isSeparator ? 2 : 1).map(parseTableRow);
+
+    blocks.push(
+      <div key={key} className="my-3.5 overflow-x-auto rounded-xl border border-[#EFE7EC]">
+        <table className="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr className="bg-[#FAF7F9] border-b border-[#EFE7EC]">
+              {headerCells.map((cell, ci) => (
+                <th key={ci} className="px-3.5 py-2 font-semibold text-[#1F1622]">
+                  <RichProse text={cell} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#EFE7EC]">
+            {bodyRows.map((cells, ri) => (
+              <tr key={ri} className="bg-white hover:bg-[#FCF9FB]">
+                {cells.map((cell, ci) => (
+                  <td key={ci} className="px-3.5 py-2 text-[#45384B]">
+                    <RichProse text={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   };
 
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
 
-    if (isCodeLine(line)) {
+    if (trimmed.startsWith('```')) {
+      flushTable(`tbl-fence-${idx}`);
+      if (inFencedCode) {
+        inFencedCode = false;
+        flushCode(`fence-end-${idx}`);
+      } else {
+        flushCode(`pre-fence-${idx}`);
+        inFencedCode = true;
+        fenceLang = trimmed.slice(3).trim();
+      }
+      return;
+    }
+
+    if (inFencedCode) {
+      codeBuffer.push(line);
+      return;
+    }
+
+    if (trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.length > 2) {
+      flushCode(`pre-tbl-${idx}`);
+      tableBuffer.push(line);
+      return;
+    } else if (tableBuffer.length > 0) {
+      flushTable(`tbl-${idx}`);
+    }
+
+    if (isCodeLine(line) || (codeBuffer.length > 0 && trimmed.startsWith('# '))) {
       codeBuffer.push(line);
       return;
     }
@@ -234,7 +319,16 @@ function renderStructuredContent(content: string): React.ReactNode {
 
     flushCode(`code-${idx}`);
 
-    if (trimmed.startsWith('## ')) {
+    if (trimmed.startsWith('# ')) {
+      blocks.push(
+        <h3
+          key={`h1-${idx}`}
+          className="font-display text-xl sm:text-2xl font-semibold text-[#1F1622] pb-2 border-b border-[#EFE5EC]"
+        >
+          {trimmed.slice(2)}
+        </h3>
+      );
+    } else if (trimmed.startsWith('## ')) {
       blocks.push(
         <h4
           key={`h2-${idx}`}
@@ -282,6 +376,7 @@ function renderStructuredContent(content: string): React.ReactNode {
     }
   });
 
+  flushTable('tbl-end');
   flushCode('code-end');
   return <div className="space-y-2.5">{blocks}</div>;
 }
@@ -433,11 +528,11 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
               Bilgi Bankası · {entries.length} Doküman
             </span>
             <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#1F1622] leading-[1.15]">
-              Backend Bilgi Bankası
+              Mühendislik Bilgi Bankası
             </h1>
             <p className="text-sm sm:text-base text-[#5E5262] leading-relaxed">
-              REST API tasarımı, JWT/OAuth2, Redis önbellekleme, Clean Architecture, RabbitMQ/Kafka,
-              Docker/Kubernetes, gözlemlenebilirlik, SQL/PHP ve güvenlik tanımları tek düzenli arşivde.
+              Full Stack (React, Next.js, TypeScript, Node/Express), REST/GraphQL, Git, Docker,
+              MongoDB/NoSQL, SQL/Redis, yapay zeka ve siber güvenlik dokümanları tek düzenli arşivde.
             </p>
           </div>
 
@@ -595,7 +690,7 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Konularda ara (örn: React, Next.js, TypeScript, GraphQL, PKCE, Docker, XSS, SQL)..."
+              placeholder="Konularda ara (örn: MongoDB, Git, Docker, React, Next.js, GraphQL, PKCE, XSS, SQL)..."
               className="w-full pl-10 pr-4 py-2 rounded-lg bg-[#FCF9FB] border border-[#EFE7EC] text-sm text-[#1F1622] placeholder:text-[#8C7A92] focus:outline-none focus:border-[#9D174D]"
             />
           </div>

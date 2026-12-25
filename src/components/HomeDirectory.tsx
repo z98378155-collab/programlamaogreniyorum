@@ -2,7 +2,10 @@ import React from 'react';
 import {
   Award,
   Boxes,
+  Briefcase,
+  Bug,
   Code2,
+  Cpu,
   Database,
   GitBranch,
   KeyRound,
@@ -39,9 +42,17 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
       key: 'cyber',
       onClick: () => onOpenArea('cyber'),
       icon: ShieldCheck,
-      title: 'Siber Güvenlik & AppSec',
+      title: 'Siber Güvenlik & AppSec (102 Modül)',
       description:
-        'Web uygulama güvenliği, OWASP Top 10, sızma testi metodolojisi, veritabanı sertleştirme, SS7 ve savunma mimarisi.',
+        'Web uygulama güvenliği, OWASP Top 10, Kali Linux, sızma testi, veritabanı sertleştirme, SS7, hukuk ve savunma mimarisi.',
+    },
+    {
+      key: 'engineering',
+      onClick: () => onOpenArea('engineering'),
+      icon: Cpu,
+      title: 'Yazılım Mühendisliği & Mimari (13 Bölüm)',
+      description:
+        'Çevik/Scrum, gereksinim & UML diyagramları, SOLID, tasarım desenleri, test, Git süreçleri ve 104 çözümlü alıştırma.',
     },
     {
       key: 'fs-rest-gql',
@@ -73,23 +84,31 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
       icon: Send,
       title: 'REST API & HTTP Laboratuvarı',
       description:
-        'GET, POST, PUT, DELETE isteklerini, HTTP durum kodlarını ve Bearer JWT akışını tarayıcıda canlı test et.',
+        'GET, POST, PUT, DELETE, GraphQL isteklerini, HTTP durum kodlarını ve Bearer JWT akışını tarayıcıda canlı test et.',
     },
     {
       key: 'sql-lab',
       onClick: () => onOpenArea('backend-lab', 'sql'),
       icon: Table2,
-      title: 'Canlı SQL & Veritabanı Atölyesi',
+      title: 'Canlı SQL, Normalizasyon & MongoDB',
       description:
-        'Gerçek tablolar üzerinde JOIN, GROUP BY, indeksleme, yürütme planı ve 1NF–3NF normalizasyon pratiği yap.',
+        'SQL JOIN/GROUP BY/indeks pratiği, 1NF–3NF normalizasyon ve SQL ↔ MongoDB NoSQL komut çeviricisi.',
     },
     {
       key: 'toolbox',
       onClick: () => onOpenArea('backend-lab', 'toolbox'),
       icon: KeyRound,
-      title: 'JWT · JSON · Regex · SHA-256',
+      title: 'JWT · JSON · Regex · Git & Docker',
       description:
-        'JWT çözücü, JSON doğrulayıcı, Regex test aracı, Base64/SHA-256 ve HTTP durum kodları araç kutusu.',
+        'JWT çözücü, JSON doğrulayıcı, Regex test aracı, SHA-256, HTTP kodları ile interaktif Git ve Docker komut stüdyosu.',
+    },
+    {
+      key: 'interview',
+      onClick: () => onOpenArea('backend-lab', 'interview'),
+      icon: Briefcase,
+      title: 'Mülakat & Sistem Tasarımı Vakaları',
+      description:
+        'React/Next.js, Node.js, TypeScript, GraphQL, PKCE, SQL, Redis ve güvenlik odaklı teknik mülakat simülasyonu.',
     },
     {
       key: 'linux',
@@ -100,28 +119,36 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
         `Çekirdek mimarisi, açılış süreci, FHS, canlı chmod aracı, ${YUSUF_IPEK_VIDEO_RESOURCES.length} video rehberi ve tüm kaynak bağlantıları.`,
     },
     {
-      key: 'career',
-      onClick: () => onOpenArea('backend-lab', 'career'),
-      icon: Award,
-      title: 'Full Stack & AppSec Kariyer Haritası',
-      description:
-        'Junior’dan Senior’a tüm yetkinlik hedeflerini takip et ve raporunu PDF veya Markdown olarak indir.',
-    },
-    {
       key: 'knowledge',
       onClick: () => onOpenArea('knowledge'),
       icon: Database,
-      title: 'Bilgi Bankası',
+      title: 'Bilgi Bankası (90+ Kapsamlı Rehber)',
       description:
-        'Full Stack, Docker, Linux, siber güvenlik, PDF ve YouTube notların bulut veritabanında düzenli saklanır.',
+        'Git, MongoDB, Docker, Full Stack, Redis, Linux, siber güvenlik, MEB yapay zeka ve mühendislik arşivi bulutla eşitlenir.',
     },
     {
       key: 'lessons',
       onClick: () => onOpenArea('lessons', 'rehber'),
       icon: Code2,
-      title: 'Programlama Dilleri & Pratik',
+      title: '8 Programlama Dili & Algoritmalar',
       description:
-        'JavaScript, Python, C#, Java, PHP, SQL ve C/C++ için konu anlatımları, kod yazma rehberi ve hata avı.',
+        'C, C++, C#, Java, Python, JavaScript, PHP ve SQL ders modülleri, kod yazma rehberi ve adım adım algoritma simülasyonları.',
+    },
+    {
+      key: 'practice',
+      onClick: () => onOpenArea('practice', 'bughunt'),
+      icon: Bug,
+      title: 'Pratik & Hata Avı (Bug Hunt)',
+      description:
+        'Gerçek kod hatalarını yakalama vakaları, tür dönüşümü alıştırmaları ve dil bazlı kodlama pratikleri.',
+    },
+    {
+      key: 'career',
+      onClick: () => onOpenArea('backend-lab', 'career'),
+      icon: Award,
+      title: 'Full Stack & AppSec Kariyer Haritası',
+      description:
+        'Junior’dan Senior’a tüm yetkinlik hedeflerini takip et ve mühendislik raporunu PDF veya Markdown olarak indir.',
     },
   ];
 
@@ -133,7 +160,7 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
             Çalışma alanları
           </h2>
           <p className="text-sm text-[#5E5262] leading-relaxed">
-            Full Stack geliştirme ve siber güvenlik hedeflerin için ihtiyacın olan modülü seç.
+            Full Stack geliştirme, veri tabanları, DevOps ve siber güvenlik hedeflerin için platformdaki tüm araç ve derslere buradan tek tıkla ulaşabilirsin.
           </p>
         </div>
 

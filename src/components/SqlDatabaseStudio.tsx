@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowLeftRight,
   CheckCircle2,
+  Copy,
   Database,
   Layers,
   Play,
+  ShieldCheck,
   Sparkles,
   Table2,
 } from 'lucide-react';
@@ -637,6 +640,190 @@ function executeClientSql(
   };
 }
 
+interface MongoOperationScenario {
+  id: string;
+  label: string;
+  title: string;
+  sqlEquivalent: string;
+  mongoCommand: string;
+  explanation: string;
+  securityNote: string;
+}
+
+const MONGO_OPERATIONS: MongoOperationScenario[] = [
+  {
+    id: 'insert',
+    label: 'Ekleme & Capped',
+    title: 'insertOne, insertMany, _id Zaman Damgası ve Capped Koleksiyon',
+    sqlEquivalent: `CREATE TABLE kisiler (id INT PRIMARY KEY, adi VARCHAR(60), soyadi VARCHAR(60));
+INSERT INTO kisiler (adi, soyadi) VALUES ('Yusuf', 'SEZER');
+INSERT INTO kisiler (adi, soyadi) VALUES ('Ramazan', 'SEZER'), ('Sinan', 'SEZER');`,
+    mongoCommand: `// Tek doküman ekle (koleksiyon yoksa otomatik oluşturur)
+db.kisiler.insertOne({ adi: "Yusuf", soyadi: "SEZER" });
+
+// Toplu ekleme
+db.kisiler.insertMany([
+  { adi: "Yusuf", soyadi: "SEZER" },
+  { adi: "Ramazan", soyadi: "SEZER" },
+  { adi: "Sinan", soyadi: "SEZER" }
+]);
+
+// Sınırlı boyutlu (capped) log koleksiyonu oluşturma
+db.createCollection("kisiler", { capped: true, size: 1024, max: 100 });
+
+// Koleksiyonları listele ve ObjectId zaman damgasını oku
+show collections
+db.kisiler.findOne()._id.getTimestamp();`,
+    explanation:
+      'MongoDB verileri BSON dokümanı olarak saklar ve her dokümana otomatik benzersiz _id ekler. Capped koleksiyonlar sabit bellek/kayıt sınırı ile log akışları için idealdir.',
+    securityNote:
+      'Capped koleksiyonlarda eski kayıtlar otomatik silinir; denetim (audit) kayıtları için capped kullanma, şemayı ise Mongoose/Zod ile doğrula.',
+  },
+  {
+    id: 'find-sort',
+    label: 'Listeleme & Sayfalama',
+    title: 'find, pretty, count, sort, skip ve limit ile Sayfalama',
+    sqlEquivalent: `SELECT * FROM kisiler ORDER BY adi ASC LIMIT 3 OFFSET 2;
+SELECT COUNT(*) FROM kisiler;`,
+    mongoCommand: `db.kisiler.find().pretty();
+db.kisiler.find().count();
+
+// Artan (1) ve azalan (-1) sıralama
+db.kisiler.find().sort({ adi: 1 });
+db.kisiler.find().sort({ adi: -1 });
+
+// Sayfalama (skip + limit) ve tek alan çekme
+db.kisiler.find().skip(2).limit(3);
+db.kisiler.findOne().adi;`,
+    explanation:
+      'find() tüm dokümanları cursor ile getirir; sort({ alan: 1 | -1 }) sıralama, skip() ve limit() ise sayfalama aralığı belirler.',
+    securityNote:
+      'Büyük koleksiyonlarda derin skip(100000) performansı düşürür; üretim API’lerinde _id > lastSeenId ile cursor tabanlı sayfalama uygula.',
+  },
+  {
+    id: 'operators',
+    label: 'Operatör & Projection',
+    title: '$lt, $lte, $gt, $gte, $ne, $or, $and ve Alan Seçimi (Projection)',
+    sqlEquivalent: `SELECT adi FROM kisiler WHERE maas < 1000;
+SELECT * FROM kisiler WHERE maas = 1000 OR yas = 25;`,
+    mongoCommand: `// Karşılaştırma ($lt, $lte, $gt, $gte, $ne)
+db.kisiler.find({ maas: { $lt: 1000 } });
+db.kisiler.find({ maas: { $gte: 1000, $ne: 1500 } });
+
+// Mantıksal ($or / $and)
+db.kisiler.find({ $or: [{ maas: 1000 }, { yas: 25 }] });
+db.kisiler.find({ $and: [{ adi: "Yusuf" }, { soyadi: "SEZER" }] });
+
+// Projection: sadece adi dönsün, _id gizlensin
+db.kisiler.find({ maas: { $lt: 1000 } }, { _id: 0, adi: 1 });`,
+    explanation:
+      'Projection ikinci parametresi gereksiz veya hassas alanların ağ üzerinden dönmesini engeller.',
+    securityNote:
+      'API katmanında kullanıcı girdisini doğrudan find(req.body) içine geçirme! Saldırgan { password: { $ne: null } } ile NoSQL Injection yapabilir; Zod ile z.string() zorla.',
+  },
+  {
+    id: 'update',
+    label: 'Güncelleme ($set/$inc)',
+    title: 'updateOne, updateMany, $set, $inc ve $unset Kullanımı',
+    sqlEquivalent: `UPDATE kisiler SET adi = 'Yusuf Sefa' WHERE adi = 'Yusuf';
+UPDATE kisiler SET maas = maas + 100;`,
+    mongoCommand: `// Yalnızca belirtilen alanı güvenli güncelle ($set)
+db.kisiler.updateOne({ adi: "Yusuf" }, { $set: { adi: "Yusuf Sefa" } });
+db.kisiler.updateMany({ adi: "Yusuf" }, { $set: { adi: "Yusuf Sefa" } });
+
+// Atomik sayısal artırma ($inc) ve alan silme ($unset)
+db.kisiler.updateMany({}, { $inc: { maas: 100 } });
+db.kisiler.updateMany({}, { $unset: { geciciAlan: 1 } });`,
+    explanation:
+      '$set olmadan eski replace/update kullanımı dokümandaki diğer tüm alanları silebilir; $inc ise eşzamanlı isteklerde atomik artırma sağlar.',
+    securityNote:
+      'Güncelleme filtresinde mutlaka { _id: docId, ownerId: session.userId } kontrolü yap ve $set içinde yalnızca allowlist edilen alanlara izin ver (Mass Assignment engeli).',
+  },
+  {
+    id: 'delete',
+    label: 'Silme & Drop',
+    title: 'deleteOne, deleteMany ve Koleksiyon Silme (drop)',
+    sqlEquivalent: `DELETE FROM kisiler WHERE adi = 'Yusuf';
+DROP TABLE kisiler;`,
+    mongoCommand: `// Tek kayıt sil
+db.kisiler.deleteOne({ adi: "Yusuf" });
+
+// Kriterle eşleşen tüm kayıtları sil
+db.kisiler.deleteMany({ adi: "Yusuf" });
+
+// DİKKAT: Boş filtre tüm kayıtları siler!
+db.kisiler.deleteMany({});
+
+// Koleksiyonu ve indekslerini tamamen sil
+db.kisiler.drop();`,
+    explanation:
+      'deleteOne ilk eşleşeni, deleteMany koşula uyan tüm dokümanları siler; drop() ise koleksiyonun kendisini ve indekslerini kaldırır.',
+    securityNote:
+      'Silme uç noktalarında BOLA/IDOR kontrolü olmadan sadece id ile deleteOne yapma; yetki doğrulaması ve soft-delete (deletedAt) stratejisini tercih et.',
+  },
+  {
+    id: 'monitor-index',
+    label: 'İzleme, Explain & İndeks',
+    title: 'mongostat, mongotop, explain("executionStats") ve createIndex',
+    sqlEquivalent: `EXPLAIN SELECT * FROM kisiler WHERE adi = 'Yusuf';
+CREATE INDEX idx_kisiler_adi ON kisiler (adi);
+DROP INDEX idx_kisiler_adi ON kisiler;`,
+    mongoCommand: `// Anlık işlem ve koleksiyon trafiği izleme
+mongostat
+mongotop
+
+// Sorgu yürütme planı ve performans istatistiği
+db.kisiler.find({ adi: "Yusuf" }).explain("executionStats");
+
+// İndeks oluşturma, listeleme ve silme
+db.kisiler.createIndex({ adi: 1 });
+db.kisiler.getIndexes();
+db.kisiler.dropIndex({ adi: 1 });`,
+    explanation:
+      'explain("executionStats") ile sorgunun COLLSCAN (tüm koleksiyon taraması) yerine IXSCAN (indeks kullanımı) yapıp yapmadığını doğrularsın.',
+    securityNote:
+      'İndekssiz büyük koleksiyonlara açık arama uç noktaları DoS (CPU tükenmesi) riskine yol açar; sık filtrelenen alanlara indeks ve API katmanına rate-limit koy.',
+  },
+  {
+    id: 'backup',
+    label: 'Yedekleme & Import',
+    title: 'mongodump, mongorestore ve mongoimport ile Veri Taşıma',
+    sqlEquivalent: `pg_dump -d veritabani > yedek.sql
+pg_restore -d veritabani yedek.sql`,
+    mongoCommand: `// Tüm veritabanlarını veya seçili DB'yi yedekle
+mongodump
+mongodump --db VT_ADI
+
+// dump/ klasöründen yedeği geri yükle
+mongorestore
+
+// JSON dizisinden koleksiyona toplu veri aktar
+mongoimport --db VT_ADI --collection KOLEKSIYON_ADI --file JSON_DOSYASI.json --jsonArray`,
+    explanation:
+      'mongodump BSON yedekleri üretir, mongorestore hızlıca geri yükler; mongoimport ise dış JSON veri setlerini koleksiyona aktarır.',
+    securityNote:
+      'Yedek dosyaları üretimdeki tüm kullanıcı verilerini içerir: dump klasörünü şifreli sakla, asla Git deposuna veya herkese açık web dizinine koyma.',
+  },
+];
+
+const SQL_MONGO_TERMS = [
+  { sql: 'database', mongo: 'database', note: 'Veritabanı mantıksal kapsayıcısı' },
+  { sql: 'table (tablo)', mongo: 'collection (koleksiyon)', note: 'Dokümanları gruplayan yapı' },
+  { sql: 'row (satır)', mongo: 'document (doküman)', note: 'JSON / BSON biçimli tekil kayıt' },
+  { sql: 'column (sütun)', mongo: 'field (alan)', note: 'Doküman içindeki anahtar-değer alanı' },
+  { sql: 'primary key', mongo: 'primary key (_id)', note: 'Otomatik ObjectId benzersiz kimliği' },
+  { sql: 'table joins', mongo: '$lookup, embedded docs', note: 'Gömülü doküman veya birleştirme aşaması' },
+  { sql: 'aggregation', mongo: 'aggregation pipeline', note: '$match, $group, $project aşamaları' },
+  { sql: 'transactions', mongo: 'transactions', note: 'Çoklu doküman ACID desteği' },
+];
+
+const NOSQL_FOUR_TYPES = [
+  { type: 'Doküman Tabanlı', examples: 'MongoDB, CouchDB', desc: 'Verileri esnek JSON/BSON dokümanı olarak saklar.' },
+  { type: 'Anahtar / Değer Tabanlı', examples: 'Redis, Memcached', desc: 'Önbellek, oturum ve hız sınırlama için bellek-içi anahtar:değer.' },
+  { type: 'Grafik Tabanlı', examples: 'Neo4j, ArangoDB', desc: 'Sosyal ağ ve öneri sistemleri için düğüm/kenar graf modeli.' },
+  { type: 'Sütun Tabanlı', examples: 'Cassandra, HBase (+ Elasticsearch)', desc: 'Yüksek yazma hacimli zaman serisi ve dağıtık büyük veri kümeleri.' },
+];
+
 interface SqlDatabaseStudioProps {
   completedMilestones: string[];
   onToggleMilestone: (id: string) => void;
@@ -646,7 +833,8 @@ export const SqlDatabaseStudio: React.FC<SqlDatabaseStudioProps> = ({
   completedMilestones,
   onToggleMilestone,
 }) => {
-  const [subMode, setSubMode] = useState<'console' | 'normalization'>('console');
+  const [subMode, setSubMode] = useState<'console' | 'normalization' | 'nosql'>('console');
+  const [mongoScenarioId, setMongoScenarioId] = useState<string>(MONGO_OPERATIONS[0].id);
   const [normStep, setNormStep] = useState<'0nf' | '1nf' | '2nf' | '3nf'>('0nf');
   const [sqlText, setSqlText] = useState<string>(SQL_PRESETS[0].sql);
   const [indexes, setIndexes] = useState<Record<string, string[]>>({
@@ -702,7 +890,7 @@ export const SqlDatabaseStudio: React.FC<SqlDatabaseStudioProps> = ({
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-[#E6D7E1] shrink-0">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white border border-[#E6D7E1] shrink-0">
             <button
               type="button"
               onClick={() => setSubMode('console')}
@@ -726,6 +914,18 @@ export const SqlDatabaseStudio: React.FC<SqlDatabaseStudioProps> = ({
             >
               <Layers className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Normalizasyon (1NF–3NF)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubMode('nosql')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                subMode === 'nosql'
+                  ? 'bg-[#9D174D] text-white'
+                  : 'text-[#5A4B5E] hover:text-[#1F1622]'
+              }`}
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>MongoDB & NoSQL</span>
             </button>
           </div>
         </div>
@@ -971,7 +1171,7 @@ export const SqlDatabaseStudio: React.FC<SqlDatabaseStudioProps> = ({
               </div>
             </div>
           </div>
-        ) : (
+        ) : subMode === 'normalization' ? (
           /* Interactive 1NF -> 2NF -> 3NF Normalization Lab */
           <div className="rounded-xl bg-white border border-[#E6D7E1] p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE5EC] pb-4">
@@ -1149,6 +1349,150 @@ export const SqlDatabaseStudio: React.FC<SqlDatabaseStudioProps> = ({
                 </div>
               </div>
             )}
+          </div>
+        ) : (
+          /* Interactive SQL <-> MongoDB (NoSQL) Lab */
+          <div className="space-y-6">
+            {/* Operation Selector & Side-by-Side Translator */}
+            {(() => {
+              const activeOp =
+                MONGO_OPERATIONS.find((op) => op.id === mongoScenarioId) ?? MONGO_OPERATIONS[0];
+              return (
+                <div className="rounded-xl bg-white border border-[#E6D7E1] p-6 space-y-5">
+                  <div className="space-y-1.5 border-b border-[#EFE5EC] pb-4">
+                    <h3 className="font-display text-xl font-semibold text-[#1F1622]">
+                      SQL ↔ MongoDB Komut Çevirici & İşlem Rehberi
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#5A4B5E]">
+                      Ekleme, listeleme, sayfalama, güncelleme ($set/$inc/$unset), silme,
+                      mongostat/explain, indeksleme ve yedekleme komutlarını SQL karşılıklarıyla gör.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {MONGO_OPERATIONS.map((op) => (
+                      <button
+                        key={op.id}
+                        type="button"
+                        onClick={() => setMongoScenarioId(op.id)}
+                        className={`px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
+                          activeOp.id === op.id
+                            ? 'bg-[#FDF2F8] border-[#9D174D] text-[#881337] font-semibold'
+                            : 'bg-[#FAF7F9] border-[#E6D7E1] text-[#5A4B5E] hover:text-[#1F1622]'
+                        }`}
+                      >
+                        {op.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2">
+                    <h4 className="font-display text-lg font-medium text-[#1F1622]">
+                      {activeOp.title}
+                    </h4>
+                    <p className="text-xs sm:text-sm text-[#4A3B4F] leading-relaxed">
+                      {activeOp.explanation}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="rounded-xl overflow-hidden border border-[#2D2537] bg-[#1F1622]">
+                      <div className="flex items-center justify-between px-4 py-2 border-b border-[#2D2537] text-[11px] text-[#C4B8CA]">
+                        <span className="font-mono">SQL Karşılığı</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void navigator.clipboard.writeText(activeOp.sqlEquivalent);
+                            toast.success('SQL komutu kopyalandı');
+                          }}
+                          className="inline-flex items-center gap-1 text-[#F2ECF0] hover:text-[#F472B6] cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" aria-hidden="true" />
+                          <span>Kopyala</span>
+                        </button>
+                      </div>
+                      <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-[#F2ECF0]">
+                        <code>{activeOp.sqlEquivalent}</code>
+                      </pre>
+                    </div>
+
+                    <div className="rounded-xl overflow-hidden border border-[#2D2537] bg-[#1F1622]">
+                      <div className="flex items-center justify-between px-4 py-2 border-b border-[#2D2537] text-[11px] text-[#C4B8CA]">
+                        <span className="font-mono">MongoDB Shell / CLI</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void navigator.clipboard.writeText(activeOp.mongoCommand);
+                            toast.success('MongoDB komutu kopyalandı');
+                          }}
+                          className="inline-flex items-center gap-1 text-[#F2ECF0] hover:text-[#F472B6] cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" aria-hidden="true" />
+                          <span>Kopyala</span>
+                        </button>
+                      </div>
+                      <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-[#FCEAF2]">
+                        <code>{activeOp.mongoCommand}</code>
+                      </pre>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-[#FDF2F8] border border-[#FBCFE8] flex items-start gap-2.5 text-xs">
+                    <ShieldCheck className="w-4 h-4 text-[#9D174D] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="space-y-0.5">
+                      <span className="font-semibold text-[#881337]">Güvenlik ve Üretim Notu: </span>
+                      <span className="text-[#45384B] leading-relaxed">{activeOp.securityNote}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* SQL vs MongoDB Terms + 4 NoSQL Groups */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div className="lg:col-span-7 rounded-xl bg-white border border-[#E6D7E1] overflow-hidden">
+                <div className="p-4 border-b border-[#EFE5EC] font-display text-base font-semibold text-[#1F1622]">
+                  SQL ↔ MongoDB Terim Eşleştirme Tablosu
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#FAF7F9] border-b border-[#EFE5EC] text-[#6B5A70]">
+                        <th className="px-4 py-2.5 font-medium">SQL (RDBMS)</th>
+                        <th className="px-4 py-2.5 font-medium">MongoDB</th>
+                        <th className="px-4 py-2.5 font-medium">Açıklama</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EFE5EC]">
+                      {SQL_MONGO_TERMS.map((t) => (
+                        <tr key={t.sql} className="hover:bg-[#FAF7F9]">
+                          <td className="px-4 py-2 font-mono text-[#1F1622]">{t.sql}</td>
+                          <td className="px-4 py-2 font-mono font-semibold text-[#9D174D]">{t.mongo}</td>
+                          <td className="px-4 py-2 text-[#4A3B4F]">{t.note}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 rounded-xl bg-white border border-[#E6D7E1] p-5 space-y-3">
+                <h3 className="font-display text-base font-semibold text-[#1F1622]">
+                  NoSQL (Not Only SQL) 4 Temel Veritabanı Türü
+                </h3>
+                <div className="space-y-2.5">
+                  {NOSQL_FOUR_TYPES.map((n) => (
+                    <div key={n.type} className="p-3 rounded-lg bg-[#FAF7F9] border border-[#EFE5EC] space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#881337]">{n.type}</span>
+                        <span className="font-mono text-[11px] text-[#5A4B5E]">{n.examples}</span>
+                      </div>
+                      <p className="text-xs text-[#4A3B4F] leading-relaxed">{n.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>

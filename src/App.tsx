@@ -1796,6 +1796,7 @@ export default function App() {
         onOpenChange={setPaletteOpen}
         isDark={isDark}
         zenMode={zenMode}
+        knowledgeEntries={knowledgeEntries}
         onToggleDark={handleToggleDark}
         onToggleZen={handleToggleZen}
         onOpenCheatSheet={() => setCheatSheetOpen(true)}
@@ -1810,6 +1811,17 @@ export default function App() {
         onNavigateSEChapter={handleNavigateSEChapter}
         onNavigateCyberModule={handleNavigateCyberModule}
         onNavigateSection={routeSectionId}
+        onNavigateKnowledgeEntry={(entryId) => {
+          if (!hasWorkspaceAccess) {
+            toast.error('Bu modüle erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');
+            return;
+          }
+          if (zenMode) setZenMode(false);
+          setRequestedKnowledgeEntryId(entryId);
+          pushCurrentToHistory('knowledge');
+          setActivePage('knowledge');
+          scrollToTop();
+        }}
         onNavigateFullStack={(trackId, tab) => {
           if (!hasWorkspaceAccess) {
             toast.error('Bu modüle erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');

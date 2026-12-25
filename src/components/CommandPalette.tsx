@@ -37,6 +37,7 @@ import { PRACTICE_CHALLENGES } from '../data/practice';
 import { PROGRAMMING_TOOLS } from '../data/programmingTools';
 import { SE_CHAPTERS } from '../data/softwareEngineering';
 import { FULLSTACK_TRACKS, type FullStackTrackId } from '../data/fullStackCurriculum';
+import type { KnowledgeEntry } from '../data/knowledgeRepository';
 import type { FullStackSubTab } from './FullStackAcademySection';
 
 interface CommandPaletteProps {
@@ -44,6 +45,7 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void;
   isDark: boolean;
   zenMode: boolean;
+  knowledgeEntries?: KnowledgeEntry[];
   onToggleDark: () => void;
   onToggleZen: () => void;
   onOpenCheatSheet: () => void;
@@ -56,6 +58,7 @@ interface CommandPaletteProps {
   onNavigateCyberModule: (moduleId: string) => void;
   onNavigateSection: (sectionId: string, lang?: LanguageId) => void;
   onNavigateFullStack?: (trackId?: FullStackTrackId, tab?: FullStackSubTab) => void;
+  onNavigateKnowledgeEntry?: (entryId: string) => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -63,6 +66,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenChange,
   isDark,
   zenMode,
+  knowledgeEntries = [],
   onToggleDark,
   onToggleZen,
   onOpenCheatSheet,
@@ -75,6 +79,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onNavigateCyberModule,
   onNavigateSection,
   onNavigateFullStack,
+  onNavigateKnowledgeEntry,
 }) => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -185,6 +190,29 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   </span>
                   <span className="text-[11px] font-mono text-[#6B5A70]">Atölye</span>
                 </Command.Item>
+              </Command.Group>
+            )}
+
+            {/* Knowledge Bank Archive */}
+            {onNavigateKnowledgeEntry && knowledgeEntries.length > 0 && (
+              <Command.Group
+                heading={`Bilgi Bankası Rehberleri (${knowledgeEntries.length} Doküman)`}
+                className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-[#9D174D]"
+              >
+                {knowledgeEntries.map((entry) => (
+                  <Command.Item
+                    key={entry.id}
+                    value={`bilgi bankasi ${entry.title} ${entry.summary} ${entry.tags.join(' ')}`}
+                    onSelect={() => closeAnd(() => onNavigateKnowledgeEntry(entry.id))}
+                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
+                  >
+                    <span className="inline-flex items-center gap-2.5 min-w-0">
+                      <BookOpen className="w-4 h-4 text-[#9D174D] shrink-0" aria-hidden="true" />
+                      <span className="truncate">{entry.title}</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-[#6B5A70] shrink-0">Arşiv</span>
+                  </Command.Item>
+                ))}
               </Command.Group>
             )}
 

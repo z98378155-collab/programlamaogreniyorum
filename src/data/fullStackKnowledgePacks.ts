@@ -495,4 +495,88 @@ export const FULLSTACK_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     createdAt: FS_ISO,
     updatedAt: '2026-12-25T06:54:00.000Z',
   },
+  {
+    id: 'kb_mongodb_nosql_rehber',
+    category: 'dbms-ai',
+    sourceType: 'catalog',
+    sourceTitle: 'NoSQL & MongoDB Rehberi — Doküman Veritabanları ve AppSec',
+    sourceRef: 'MongoDB · NoSQL · BSON · $lookup · NoSQLi Savunması',
+    title: 'MongoDB & NoSQL Tam Rehber: SQL Eşleştirmesi, 4 NoSQL Türü, Kullanım Alanları ve NoSQL Injection Güvenliği',
+    summary:
+      'MongoDB doküman (JSON/BSON) yapısı, SQL–MongoDB terim tablosu (collection, document, field, _id, $lookup, aggregation pipeline), 4 NoSQL grubu (Doküman, Anahtar-Değer, Grafik, Sütun), avantaj/dezavantajları ve Node.js/Express NoSQL Injection ($ne/$where) savunması.',
+    content: `# MongoDB ve NoSQL Veritabanı Rehberi
+
+## 1. MongoDB Nedir?
+- Verileri JSON (BSON - Binary JSON) biçiminde **doküman** olarak saklayan, açık kaynaklı **NoSQL** tabanlı bir veritabanıdır.
+- İlişkisel tablo/satır katılığı olmadan esnek alanlarla hızlı geliştirme sağlar.
+
+## 2. SQL ve MongoDB Terim Eşleştirmesi
+- \`database\` → \`database\`
+- \`table\` (tablo) → \`collection\` (koleksiyon)
+- \`row\` (satır) → \`document\` (doküman)
+- \`column\` (sütun) → \`field\` (alan)
+- \`index\` → \`index\`
+- \`table joins\` → \`$lookup\`, \`embedded documents\` (gömülü dokümanlar)
+- \`primary key\` → \`primary key (_id)\`
+- \`aggregation\` → \`aggregation pipeline\`
+- \`transactions\` → \`transactions\`
+
+## 3. NoSQL (Not Only SQL) Nedir ve 4 Ana Türü
+- Klasik SQL/RDBMS (MySQL, Oracle, SQL Server) katı şema ve ACID kuralları olmadan esnek ve hızlı veri yönetimi sunan yapılardır:
+  1. **Doküman Tabanlı (Document):** Verileri JSON/doküman yapısında tutar — *MongoDB, CouchDB*.
+  2. **Anahtar / Değer Tabanlı (Key-Value):** Verileri \`anahtar:değer\` ikilisi olarak çok hızlı saklar — *Redis, Memcached*.
+  3. **Grafik Tabanlı (Graph):** İlişkileri graf teorisi (düğüm/kenar) ile modeller — *Neo4j, ArangoDB* (sosyal ağ, öneri motoru).
+  4. **Sütun Tabanlı (Column-Family):** Veriyi satır yerine sütun bazlı tutar — *Cassandra, HBase* (ayrıca arama motoru olarak *Elasticsearch*).
+
+## 4. Neden Kullanılır, Nerelerde İdealdir ve Dezavantajları
+- **Avantaj & Kullanım Alanları:** İlişkisel şema kilitleri olmadığı için gerçek zamanlı uygulamalar, anlık mesajlaşma, oyun skorları, IoT/log akışları ve esnek kataloglu büyük veri sistemlerinde yüksek hız sunar.
+- **Dezavantajları ve Dikkat Edilmesi Gerekenler:** Sabit şema ve varsayılan tam ACID katılığı bulunmadığından (çoklu doküman transaction gerekmiyorsa veya finansal defter/bakiye gibi kesin tutarlılık şartsa) dikkatle seçilmeli; karmaşık çoklu ilişkisel sorgular SQL’e göre daha zor yazılabilir.
+
+## 5. Temel MongoDB Komutları: Veri Ekleme & Koleksiyon Oluşturma
+- **Tekli Ekleme:** \`db.kisiler.insertOne({ ad: "Yusuf", soyad: "SEZER" })\` — Koleksiyon yoksa otomatik oluşturur ve JSON dokümanı ekler.
+- **Toplu Ekleme:** \`db.kisiler.insertMany([{ adi: "Yusuf", soyadi: "SEZER" }, { adi: "Mehmet", soyadi: "SEZER" }])\` — JavaScript dizisiyle birden fazla dokümanı tek seferde ekler.
+- **Listeleme & Zaman Damgası:** \`show collections\` tüm koleksiyonları, \`db.kisiler.find()\` dokümanları listeler. Her dokümana benzersiz \`_id\` eklenir; oluşturma zamanı \`db.kisiler.findOne()._id.getTimestamp()\` ile okunur.
+- **Sınırlı (Capped) Koleksiyon Oluşturma:** \`db.createCollection("kisiler", { capped: true, size: 1024, max: 100 })\` — Log veya sabit bellek sınırı gereken koleksiyonlarda bayt boyutu (\`size\`) ve maksimum doküman sayısı (\`max\`) tanımlar.
+
+## 6. Veri Listeleme, Sıralama, Sayfalama ve Sorgu Operatörleri
+- **Listeleme & Biçimlendirme:** \`db.kisiler.find()\`, okunabilir görünüm için \`pretty()\`, kayıt sayısı için \`count()\`, ilk kayıt veya tek alanı almak için \`db.kisiler.findOne().adi\`.
+- **Sıralama & Sayfalama (Pagination):** Artan/azalan sıralama \`db.kisiler.find().sort({ adi: 1 })\` (\`-1\` azalan); aralık listeleme \`db.kisiler.find().skip(2).limit(3)\`.
+- **Karşılaştırma & Mantık Operatörleri:**
+  - Eşitlik: \`find({ maas: 1000 })\` veya çoklu şart \`find({ adi: "Yusuf", soyadi: "SEZER" })\`
+  - \`$lt\` (<), \`$lte\` (<=), \`$gt\` (>), \`$gte\` (>=), \`$ne\` (!=): örn. \`find({ maas: { $lt: 1000 } })\`
+  - Mantıksal: \`find({ $or: [{ maas: 1000 }, { yas: 25 }] })\` ve \`$and\`
+- **Alan Seçimi (Projection):** Sadece gereken alanları döndür (ve gizli alanları gizle): \`db.kisiler.find({ maas: { $lt: 1000 } }, { _id: 0, adi: 1 })\`.
+
+## 7. Veri Güncelleme: updateOne, updateMany, $set, $inc ve $unset
+- **\`$set\` Kullanımı (Kritik):** Yalnızca belirtilen alanları günceller; operatörsüz tam doküman değişimi (\`replaceOne\` veya eski \`update\`) diğer tüm alanları silebilir (modern sürümlerde \`updateOne\`/\`updateMany\` mutlaka \`$set\` vb. operatör ister).
+  - Tek kayıt: \`db.kisiler.updateOne({ adi: "Yusuf" }, { $set: { adi: "Yusuf Sefa" } })\`
+  - Toplu güncelleme: \`db.kisiler.updateMany({ adi: "Yusuf" }, { $set: { adi: "Yusuf Sefa" } })\` (eski \`update\` metodunda 3. parametre olarak \`{ multi: true }\` verilirdi).
+- **Sayısal Artırma/Azaltma (\`$inc\`):** \`db.kisiler.updateMany({}, { $inc: { maas: 100 } })\` — Yarış durumuna (race condition) düşmeden atomik artırma sağlar.
+- **Alan Silme (\`$unset\`):** \`db.kisiler.updateMany({}, { $unset: { alan1: 1, alan2: 1 } })\` — Dokümanlardan gereksiz/eski alanları kaldırır.
+
+## 8. Veri Silme ve Koleksiyon Silme: deleteOne, deleteMany ve drop
+- **Tek Kayıt Silme:** \`db.kisiler.deleteOne({ adi: "Yusuf" })\` — Kriterle eşleşen ilk dokümanı siler.
+- **Toplu Silme:** \`db.kisiler.deleteMany({ adi: "Yusuf" })\` — Eşleşen tüm dokümanları siler; kriter boş bırakılırsa (\`db.kisiler.deleteMany({})\`) **koleksiyondaki tüm kayıtları temizler!**
+- **Koleksiyonu Tamamen Silme:** \`db.kisiler.drop()\` — Koleksiyonu içindeki tüm dokümanlar ve indekslerle birlikte tamamen kaldırır.
+
+## 9. İzleme, Sorgu Analizi (explain), İndeksleme ve Yedekleme
+- **Canlı İzleme Araçları:** \`mongostat\` anlık veritabanı işlem sayılarını, \`mongotop\` ise koleksiyon bazlı okuma/yazma sürelerini gerçek zamanlı takip eder.
+- **Sorgu Performans Analizi (\`explain\`):** \`db.kisiler.find().explain("executionStats")\` — \`queryPlanner\`, \`executionStats\` veya \`allPlansExecution\` modlarıyla sorgunun tam tablo taraması (\`COLLSCAN\`) mı yoksa indeks (\`IXSCAN\`) mi yaptığını ve kaç ms sürdüğünü ölçer.
+- **İndeks Yönetimi:** Sık sorgulanan alanlara \`db.kisiler.createIndex({ adi: 1 })\` (eski adıyla \`ensureIndex\`) ile indeks eklenir; \`db.kisiler.getIndexes()\` ile listelenir, \`db.kisiler.dropIndex({ adi: 1 })\` ile kaldırılır.
+- **Yedekleme & Veri İçe Aktarma:**
+  - \`mongodump\` (belirli VT: \`mongodump --db VT_ADI\`) ikili yedek alır; \`mongorestore\` \`dump/\` klasöründen yedeği geri yükler.
+  - \`mongoimport --db VT_ADI --collection KOLEKSIYON_ADI --file DOSYA.json --jsonArray\` JSON dosyalarını koleksiyona aktarır (yedek dosyalarını şifreli/yetkili alanda sakla).
+
+## 10. Full Stack (Node.js) & Siber Güvenlik (AppSec — NoSQL Injection & BOLA)
+- **Saldırı Vektörü:** İstemciden gelen JSON gövdesi doğrulanmazsa saldırgan \`{ "email": { "$ne": null }, "password": { "$ne": null } }\` göndererek giriş kontrolünü atlatabilir, \`$set: req.body\` ile \`role: "admin"\` yazabilir veya \`deleteOne({ _id })\` sorgusunda sahiplik kontrolü yoksa başkasının kaydını silebilir!
+- **Savunma:**
+  - Her dış girdiyi mutlaka **Zod** ile sıkı tipe (\`z.string().email()\`) zorla — nesne/operatör enjeksiyonunu (\`$\` ile başlayan anahtarları) reddet ve \`$set\` içine yalnızca izin verilen alanları tek tek geçir.
+  - Güncelleme/silme sorgularında \`ownerId: session.userId\` şartını zorunlu tut (BOLA/IDOR koruması); \`$where\` operatörünü kapat ve Projection ile hassas alanları (\`passwordHash\`) yanıta dahil etme.
+  - Bağlantı dizisini (URI) kod içine yazma; \`.env\` / Secrets Vault kullan ve en az yetkili DB hesabı aç.`,
+    tags: ['MongoDB', 'NoSQL', 'explain', 'createIndex', 'mongostat', 'mongodump', 'NoSQL Injection', 'Full Stack'],
+    starred: true,
+    isSeeded: true,
+    createdAt: FS_ISO,
+    updatedAt: '2026-12-25T07:03:00.000Z',
+  },
 ];

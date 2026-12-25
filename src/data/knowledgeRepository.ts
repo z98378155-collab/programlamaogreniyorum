@@ -866,66 +866,71 @@ function buildCompleteAllLanguagesCurriculumContent(): string {
       .map((ch) => {
         const detail = LESSON_MODULE_DETAILS[ch.id];
         const intuition = LESSON_INTUITION[ch.id];
-        const concepts =
+        const topConcepts =
           detail?.concepts
-            .map((c) => `  - ${c.term} (${c.syntax}): ${c.detail}`)
-            .join('\n') ?? '';
-        const takeaways = ch.keyTakeaways.map((k, i) => `  ${i + 1}. ${k}`).join('\n');
+            .slice(0, 2)
+            .map((c) => `${c.term} (${c.syntax})`)
+            .join(' · ') ?? '';
+        const primaryRule = ch.keyTakeaways[0] ?? '';
+        const mistakeLine = detail?.commonMistake
+          ? `- Kritik Uyarı: ${detail.commonMistake.reason}`
+          : '';
         return [
           `### ${lang.name} · Modül ${String(ch.chapterNumber).padStart(2, '0')}: ${ch.title} (${detail?.level ?? 'Temel'})`,
-          `- Alt Başlık: ${ch.subtitle}`,
-          intuition
-            ? `- Gerçek Hayat Benzetmesi (${intuition.analogyTitle}): ${intuition.analogy} | Neden Var?: ${intuition.whyItExists}`
-            : '',
-          `- Konu Anlatımı: ${ch.paragraphs.join(' ')}`,
-          detail?.deepDive ? `- Mühendislik Derinliği: ${detail.deepDive}` : '',
-          concepts ? `- Sözdizimi & Kavramlar:\n${concepts}` : '',
-          `- Temel Kurallar:\n${takeaways}`,
-          detail?.commonMistake
-            ? `- Sık Yapılan Hata vs Doğru Yaklaşım: Yanlış: ${detail.commonMistake.wrong.replace(/\n/g, ' ')} | Doğru: ${detail.commonMistake.right.replace(/\n/g, ' ')} (${detail.commonMistake.reason})`
-            : '',
-          `- Örnek Kod:\n${ch.codeExample}\n- Beklenen Çıktı: ${ch.expectedOutput}`,
+          `- Özet: ${ch.subtitle}${intuition ? ` (Benzetme: ${intuition.analogyTitle})` : ''}`,
+          topConcepts ? `- Sözdizimi: ${topConcepts}` : '',
+          primaryRule ? `- Temel Kural: ${primaryRule}` : '',
+          mistakeLine,
         ]
           .filter(Boolean)
           .join('\n');
       })
       .join('\n\n');
-    return `## ${lang.name} (${lang.paradigm}) — Tam Ders Modülleri (${chapters.length} Modül)\n${chapterBlocks}`;
+    return `## ${lang.name} (${lang.paradigm} · ${chapters.length} Modül)\n- Mühendislik Odağı: ${lang.engineeringFocus}\n\n${chapterBlocks}`;
   });
-  return clampContent(sections.join('\n\n'), 46000);
+  return clampContent(sections.join('\n\n'), 47000);
 }
 
-function buildCompleteSoftwareEngineeringHekzonContent(): string {
-  const blocks = SE_CHAPTERS.map((ch) => {
-    const topicLines = ch.topics
-      .map((t) => {
-        const paras = t.paragraphs.join(' ');
-        const keyPoints =
-          t.keyPoints && t.keyPoints.length > 0
-            ? `\n  - Önemli Noktalar: ${t.keyPoints.join(' · ')}`
+function formatSEChapterSlice(chapters: typeof SE_CHAPTERS): string {
+  return chapters
+    .map((ch) => {
+      const topicLines = ch.topics
+        .map((t) => {
+          const paras = t.paragraphs.join(' ');
+          const keyPoints =
+            t.keyPoints && t.keyPoints.length > 0
+              ? `\n  - Önemli Noktalar: ${t.keyPoints.join(' · ')}`
+              : '';
+          const caseLine = t.caseStudy
+            ? `\n  - Vaka (${t.caseStudy.title} · ${t.caseStudy.yearOrDate}): ${t.caseStudy.summary} | Ders: ${t.caseStudy.engineeringLesson}`
             : '';
-        const caseLine = t.caseStudy
-          ? `\n  - Vaka Analizi (${t.caseStudy.title} · ${t.caseStudy.yearOrDate}): ${t.caseStudy.summary} | Ders: ${t.caseStudy.engineeringLesson}`
-          : '';
-        return `### Konu ${t.id}: ${t.title} (${t.leadQuestion})\n- Anlatım: ${paras}${keyPoints}${caseLine}`;
-      })
-      .join('\n\n');
-    const qLines = ch.questions
-      .map((q) => {
-        if (q.type === 'mcq') {
-          return `  - Soru ${q.number} [Çoktan Seçmeli]: ${q.prompt} -> Doğru Seçenek: ${q.correctKey} | Çözüm: ${q.explanation}`;
-        }
-        return `  - Soru ${q.number} [Açık Uçlu]: ${q.prompt} -> Doğru Cevap: ${q.displayAnswer} | Çözüm: ${q.explanation}`;
-      })
-      .join('\n');
-    return [
-      `## Bölüm ${String(ch.number).padStart(2, '0')}: ${ch.title} (${ch.subtitle})`,
-      `- Bölüm Özeti: ${ch.overview}`,
-      topicLines,
-      `### Bölüm ${ch.number} Alıştırma Soruları ve Çözümleri (${ch.questions.length} Soru)\n${qLines}`,
-    ].join('\n\n');
-  });
-  return clampContent(blocks.join('\n\n'), 46000);
+          return `### Konu ${t.id}: ${t.title} (${t.leadQuestion})\n- Anlatım: ${paras}${keyPoints}${caseLine}`;
+        })
+        .join('\n\n');
+      const qLines = ch.questions
+        .map((q) => {
+          if (q.type === 'mcq') {
+            return `  - S${q.number} [ÇS]: ${q.prompt} -> ${q.correctKey} (${q.explanation})`;
+          }
+          return `  - S${q.number} [AU]: ${q.prompt} -> ${q.displayAnswer} (${q.explanation})`;
+        })
+        .join('\n');
+      return [
+        `## Bölüm ${String(ch.number).padStart(2, '0')}: ${ch.title} (${ch.subtitle})`,
+        `- Bölüm Özeti: ${ch.overview}`,
+        topicLines,
+        `### Bölüm ${ch.number} Alıştırmalar (${ch.questions.length} Soru)\n${qLines}`,
+      ].join('\n\n');
+    })
+    .join('\n\n');
+}
+
+function buildCompleteSoftwareEngineeringPart1Content(): string {
+  return clampContent(formatSEChapterSlice(SE_CHAPTERS.slice(0, 7)), 47000);
+}
+
+function buildCompleteSoftwareEngineeringPart2Content(): string {
+  return clampContent(formatSEChapterSlice(SE_CHAPTERS.slice(7)), 47000);
 }
 
 function buildCompleteSoftwareEcosystemAndToolsContent(): string {
@@ -935,7 +940,7 @@ function buildCompleteSoftwareEcosystemAndToolsContent(): string {
         const items = sg.items
           .map(
             (it) =>
-              `  - ${it.name}: ${it.purpose}${it.usageArea ? ` (Kullanım Alanı: ${it.usageArea})` : ''}`
+              `  - ${it.name}: ${it.purpose}${it.usageArea ? ` (${it.usageArea})` : ''}`
           )
           .join('\n');
         return `### ${cat.number}. ${cat.title} — ${sg.title}\n${items}`;
@@ -947,19 +952,17 @@ function buildCompleteSoftwareEcosystemAndToolsContent(): string {
   const toolLines = PROGRAMMING_TOOLS.map((t) => {
     return [
       `### ${t.name} (${t.categoryLabel} · ${t.license})`,
-      `- Platformlar: ${t.platforms} | Kaynak Tüketimi: ${t.resourceFootprint} | Öğrenme Eğrisi: ${t.learningCurve}`,
-      `- Desteklenen Teknolojiler: ${t.supportedTech}`,
+      `- Platformlar: ${t.platforms} | Kaynak: ${t.resourceFootprint} | Öğrenme: ${t.learningCurve}`,
       `- Ne İşe Yarar: ${t.whatItDoes}`,
-      `- Öne Çıkan Özellikler: ${t.keyFeatures.join(' · ')}`,
       `- Avantajları: ${t.advantages.join(' · ')}`,
       `- Dezavantajları: ${t.disadvantages.join(' · ')}`,
-      `- Kimler İçin En Uygun: ${t.bestFor} | Alternatifler: ${t.alternatives.join(', ')}`,
+      `- En Uygun: ${t.bestFor} | Alternatifler: ${t.alternatives.join(', ')}`,
     ].join('\n');
   }).join('\n\n');
 
   return clampContent(
     `${ecoLines}\n\n## 12. 16 Programlama Aracı & IDE Karşılaştırma Rehberi\n\n${toolLines}`,
-    46000
+    47000
   );
 }
 
@@ -1862,44 +1865,64 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       id: 'kb_se_complete_hekzon_curriculum',
       category: 'software-eng',
       sourceType: 'pdf',
-      sourceTitle: 'Yazılım Mühendisliği Ders Notları ve Alıştırmalar (Hekzon · Bölüm 0–12)',
-      sourceRef: 'hekzon.com/dersler · 13 Bölüm · 37 Konu · 104 Soru & Çözüm',
+      sourceTitle: 'Yazılım Mühendisliği Ders Notları I (Bölüm 0–6)',
+      sourceRef: 'hekzon.com/dersler · Bölüm 0–6 · Mimari, Çevik, Gereksinim & UML',
       title:
-        'Yazılım Mühendisliği Tam Ders Kitabı (Bölüm 0–12): 37 Konu, Halı Saha Vaka Analizi ve 104 Alıştırma Sorusu & Çözümü',
+        'Yazılım Mühendisliği Tam Ders Kitabı I (Bölüm 0–6): Süreçler, Çevik/Scrum, Gereksinim, Alan Modeli & UML',
       summary:
-        '1968 NATO Garmisch konferansı ve OS/360 yazılım krizinden başlayarak Süreç Modelleri, Çevik/Scrum/Kanban, Gereksinim & Kullanım Senaryoları, Alan Modeli, Mimari, UML Davranış Diyagramları, SOLID & Tasarım Desenleri, Test, Git Konfigürasyon Yönetimi, Bakım, Proje Yönetimi (CPM/EVM) ve Kalite/CMMI konularının 104 çözümlü soruyla tam metni.',
-      content: buildCompleteSoftwareEngineeringHekzonContent(),
+        '1968 NATO konferansı, süreç modelleri, Çevik/Scrum/Kanban, gereksinim mühendisliği, Halı Saha vaka analizi, alan modeli, mimari tasarım ve UML davranış diyagramlarının çözümlü alıştırmalarla tam metni.',
+      content: buildCompleteSoftwareEngineeringPart1Content(),
       tags: [
         'Yazılım Mühendisliği',
-        'Hekzon',
         'Scrum & Kanban',
-        'UML & Alan Modeli',
-        'SOLID & Desenler',
-        'Yazılım Testi',
-        'Kritik Yol & EVM',
-        '104 Çözümlü Soru',
+        'Gereksinim & UML',
+        'Alan Modeli',
+        'Halı Saha Vaka',
       ],
       starred: true,
       isSeeded: true,
       createdAt: '2026-12-07T07:30:00.000Z',
-      updatedAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-25T07:05:00.000Z',
+    },
+    {
+      id: 'kb_se_part2_hekzon_curriculum',
+      category: 'software-eng',
+      sourceType: 'pdf',
+      sourceTitle: 'Yazılım Mühendisliği Ders Notları II (Bölüm 7–12)',
+      sourceRef: 'hekzon.com/dersler · Bölüm 7–12 · SOLID, Test, Git, Bakım & Kalite',
+      title:
+        'Yazılım Mühendisliği Tam Ders Kitabı II (Bölüm 7–12): SOLID, Tasarım Desenleri, Test, Git, Proje & Kalite',
+      summary:
+        'Nesneye yönelik SOLID ilkeleri, tasarım desenleri, yazılım testi stratejileri, Git konfigürasyon yönetimi, bakım türleri, Kritik Yol/EVM proje yönetimi ve CMMI kalite standartlarının çözümlü sorularla tam metni.',
+      content: buildCompleteSoftwareEngineeringPart2Content(),
+      tags: [
+        'SOLID & Desenler',
+        'Yazılım Testi',
+        'Git Süreçleri',
+        'Kritik Yol & EVM',
+        'CMMI & Kalite',
+      ],
+      starred: true,
+      isSeeded: true,
+      createdAt: '2026-12-25T07:05:00.000Z',
+      updatedAt: '2026-12-25T07:05:00.000Z',
     },
     {
       id: 'kb_all_languages_complete_lessons',
       category: 'software-eng',
       sourceType: 'curriculum',
-      sourceTitle: '8 Programlama Dili Tam Konu Anlatım Külliyatı',
+      sourceTitle: '8 Programlama Dili Modül Rehberi (65 Modül)',
       sourceRef: 'C · C++ · C# · Java · Python · JavaScript · PHP · SQL',
       title:
-        '8 Programlama Dili Tam Ders Modülleri: C, C++, C#, Java, Python (Ch 1–14), JavaScript, PHP ve SQL (Ch 1–14) Konu Anlatımları & Kodları',
+        '8 Programlama Dili Özeti (65 Modül): C, C++, C#, Java, Python, JavaScript, PHP ve SQL Müfredat Haritası',
       summary:
-        'Platformdaki 8 programlama diline ait tüm konu anlatım modüllerinin gerçek hayat benzetmeleri, teorik açıklamaları, mühendislik derinliği, sözdizimi tabloları, sık yapılan hata karşılaştırmaları ve tam çalışan kod örnekleri.',
+        'Platformdaki 8 programlama diline ait 65 modülün tamamı için gerçek hayat benzetmeleri, temel sözdizimi kavramları, kritik kurallar ve beklenen çıktı özeti (tam kod örnekleri Diller sekmesinde etkileşimlidir).',
       content: buildCompleteAllLanguagesCurriculumContent(),
-      tags: ['C', 'C++', 'C#', 'Java', 'Python', 'JavaScript', 'PHP', 'SQL', 'Tam Müfredat'],
+      tags: ['C', 'C++', 'C#', 'Java', 'Python', 'JavaScript', 'PHP', 'SQL', '65 Modül'],
       starred: true,
       isSeeded: true,
       createdAt: '2026-12-07T07:30:00.000Z',
-      updatedAt: '2026-12-07T07:30:00.000Z',
+      updatedAt: '2026-12-25T07:05:00.000Z',
     },
     {
       id: 'kb_software_ecosystem_and_tools_complete',

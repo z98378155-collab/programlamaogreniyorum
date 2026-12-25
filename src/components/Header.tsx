@@ -46,6 +46,7 @@ const PRIMARY_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
   { id: 'backend-lab', label: 'API & SQL' },
   { id: 'linux', label: 'Linux' },
   { id: 'lessons', label: 'Diller' },
+  { id: 'engineering', label: 'Mimari' },
   { id: 'knowledge', label: 'Bilgi Bankası' },
   { id: 'practice', label: 'Pratik' },
   { id: 'tools', label: 'Araçlar' },
@@ -132,7 +133,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 2: Clean Unboxed Typographic Nav Links */}
         <nav
           aria-label="Çalışma alanları"
-          className="hidden lg:flex items-center gap-5"
+          className="hidden lg:flex items-center gap-4"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const isActive =
