@@ -1325,4 +1325,77 @@ export const EXTRA_MEB_SOURCE_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     createdAt: '2026-12-24T08:32:00.000Z',
     updatedAt: '2026-12-24T08:32:00.000Z',
   },
+  {
+    id: 'kb_arctic_terminal_linux_gercekten_ogrenmek',
+    category: 'meb-cyber',
+    sourceType: 'youtube',
+    sourceTitle: 'Arctic Terminal — Linux’u Gerçekten Öğrenmek (YouTube)',
+    sourceRef: 'https://youtu.be/l-t_RNcFNS4',
+    title: 'Linux’u Gerçekten Öğrenmek (Arctic Terminal): 19 Adımlı Sistem Yol Haritası, dmesg, Cron, Rsync/SCP ve Ağ',
+    summary: 'Arctic Terminal’in ezber yerine sistemin mutfağını öğreten 15 dakikalık Linux yol haritası (00:00–15:00): dağıtım/paket yönetimi, terminal mantığı, Nano/Vim, kullanıcı/izinler (chmod/chown), süreç yönetimi, /dev cihaz dosyaları, FHS, GRUB/initramfs boot süreci, kernel mesajları (dmesg), systemd, cron/timer otomasyonu, journalctl, IP/DNS ve rsync/scp yedekleme.',
+    content: `## Video Zaman Çizelgesi ve Bölüm Haritası (00:00 – 15:00)
+- 00:00 – Giriş: Komut ezberlemekle işletim sistemini gerçekten anlamak arasındaki fark.
+- 00:31 – Dağıtımlar ve Paket Yöneticileri: Ana dağıtım aileleri ve yazılım yönetim temelleri.
+- 02:04 – Terminal ve Komut Mantığı: Seçenekler (flags), argümanlar, yardım sayfaları (man / --help) ve boru hatları.
+- 02:44 – Metin Editörleri (Nano & Vim): Sunucu ve yapılandırma dosyalarını terminalde hızlıca düzenleme.
+- 03:45 – Kullanıcı Yönetimi ve Yetkiler: Hesaplar, gruplar, /etc/passwd, /etc/shadow ve sudo ayrımı.
+- 04:30 – Dosya İzinleri (Chmod/Chown): rwx bitleri, sahiplik ve en az yetki ilkesi.
+- 05:21 – İşlemler (Process Management): Çalışan süreçleri izleme, önceliklendirme ve sinyallerle durdurma.
+- 06:05 – Paket Yönetimi Derinlemesine: Depo öncelikleri, bağımlılıklar ve sistem bütünlüğü.
+- 06:42 – Cihaz Yönetimi (/dev): "Her şey bir dosyadır" ilkesi, blok/karakter aygıtları (sda, nvme0n1, tty, null).
+- 07:27 – Dosya Sistemi Hiyerarşisi: FHS dizinlerinin gerçek işlevleri.
+- 08:03 – Boot Süreci (GRUB & Initramfs): Bilgisayar açılışından kullanıcı oturumuna kadar geçen aşamalar.
+- 09:14 – Kernel Mesajları ve Dmesg: Donanım/sürücü hatalarını doğrudan çekirdek günlüğünden yakalama.
+- 10:13 – Init Sistemleri (Systemd): Servis birimleri, hedefler (targets) ve açılış yönetimi.
+- 10:52 – Cronjob ve Timer ile Otomasyon: Periyodik görevleri crontab ve systemd timer ile planlama.
+- 11:36 – Log Yönetimi (Journalctl): Servis ve zaman bazlı hata ayıklama günlükleri.
+- 12:27 – Ağ Yapılandırması (IP & DNS): IP adresleri, yönlendirme tablosu ve DNS çözümleme teşhisi.
+- 13:13 – Yedekleme (Rsync & SCP): Ağ üzerinden veya yerelde hızlı, artımlı (incremental) ve şifreli dosya aktarımı.
+- 13:53 – Pratik Yapabileceğiniz Kaynaklar: Komutları gerçek senaryolarda pekiştirmek için uygulama ortamları.
+- 15:00 – Kapanış: Yol haritasının günlük alışkanlıkla tamamlanması.
+
+## Öne Çıkan Yeni Mühendislik Araçları (Nano/Vim, dmesg, Cron, Rsync/SCP)
+- Nano vs Vim: Nano yeni başlayanlar için ekran altında kısayolları gösteren pratik editördür (Ctrl+O kaydet, Ctrl+X çık). Vim modal yapısı (Normal/Insert/Command) sayesinde uzak sunucularda çok hızlı düzenleme sunar (:wq kaydet ve çık, :q! kaydetmeden çık).
+- /dev ve dmesg: Linux donanımı /dev altında dosya olarak temsil eder. USB, Wi-Fi veya ekran kartı tanınmadığında ilk bakılacak yer çekirdek halka tamponu (dmesg) kayıtlarıdır.
+- Cronjob vs systemd Timer: crontab klasik zaman çizelgesi (dakika saat gün ay haftanın_günü) kullanır. systemd timer ise kaçırılan görevleri telafi etme (Persistent=true) ve journalctl ile merkezi günlük tutma avantajı sunar.
+- Rsync vs SCP: SCP tek seferlik şifreli kopyalama yapar; Rsync yalnızca değişen dosya bloklarını aktardığı için (artımlı senkron) yedeklemede çok daha hızlı ve verimlidir.
+
+## Adım Adım Uygulama Komutları
+    # Çekirdek/donanım hatalarını ve servis günlüklerini incele
+    sudo dmesg -T --level=err,warn | tail -n 20
+    journalctl -u ssh -n 20 --no-pager
+
+    # IP, yönlendirme ve DNS çözümleme kontrolü
+    ip a && ip r
+    resolvectl status || cat /etc/resolv.conf
+
+    # Cron görevlerini düzenle ve Rsync / SCP ile güvenli yedek al
+    crontab -l
+    rsync -avz --progress ./notlar/ kullanici@sunucu:/yedek/notlar/
+    scp rapor.pdf kullanici@sunucu:/home/kullanici/
+
+## Kendini Test Et: Hızlı Soru – Cevap Özeti
+- Soru 1: Bir donanım aygıtı veya USB disk algılanmadığında hangi komutla çekirdek mesajları incelenir?
+  Cevap: sudo dmesg -T komutu (veya journalctl -k) ile çekirdeğin donanım tanıma ve sürücü hata kayıtları görülür.
+- Soru 2: Düzenli yedeklemede neden SCP yerine çoğunlukla Rsync tercih edilir?
+  Cevap: Rsync yalnızca değişen dosya veya blokları aktardığı için ağ ve zaman tüketimini büyük ölçüde azaltır.`,
+    tags: [
+      'Linux Yol Haritası',
+      'Arctic Terminal',
+      'dmesg',
+      'Nano/Vim',
+      'Cron/Timer',
+      'Journalctl',
+      'Rsync/SCP',
+      '/dev Cihazlar',
+      'IP/DNS',
+      'Boot/Initramfs',
+      'Systemd',
+      'YouTube Özeti',
+    ],
+    starred: true,
+    isSeeded: true,
+    createdAt: '2026-12-25T06:24:00.000Z',
+    updatedAt: '2026-12-25T06:24:00.000Z',
+  },
 ];

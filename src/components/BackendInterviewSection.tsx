@@ -12,6 +12,9 @@ import {
 
 type InterviewCategory =
   | 'Tümü'
+  | 'React & Next.js'
+  | 'TypeScript & Node'
+  | 'API & Docker'
   | 'SOLID & Mimari'
   | 'Veritabanı & ACID'
   | 'Caching & Performans'
@@ -175,6 +178,103 @@ const INTERVIEW_QUESTIONS: InterviewQuestion[] = [
     ],
     avoidMistake: 'Rate limit sayaçlarını çoklu instance çalışan API’de sadece In-Memory tutmak (her sunucu diğerinden habersiz sayar).',
   },
+  {
+    id: 'iv_react_xss_state',
+    category: 'React & Next.js',
+    level: 'Junior',
+    question: 'React’ta state türetme (derived state) neden gereksiz useEffect’ten üstündür ve DOM XSS nasıl engellenir?',
+    seniorAnswer:
+      'Mevcut props veya state değerlerinden doğrudan hesaplanabilen veriyi (ör. filtrelenmiş liste veya toplam tutar) ikinci bir state + useEffect ile tutmak çift render ve senkronizasyon hatası üretir; render sırasında doğrudan hesaplamak yeterlidir. Güvenlik tarafında React JSX metin düğümlerini otomatik kaçırır (escape), ancak dangerouslySetInnerHTML veya doğrulanmamış href="javascript:..." değerleri DOM XSS açığı oluşturur.',
+    keyPoints: [
+      'Hesaplanabilir değerler için ek useState yerine const filtered = items.filter(...) veya ağır işlemlerde useMemo kullan.',
+      'Kullanıcıdan gelen URL’leri yalnızca https: / http: protokolüyle whitelist doğrulamasından geçir.',
+      'Zengin HTML gerekiyorsa sunucuda ve istemcide DOMPurify + sıkı Content-Security-Policy (CSP) uygula.',
+    ],
+    avoidMistake: 'href={userInputUrl} alanını protokol kontrolü yapmadan doğrudan bağlamak (javascript:alert(1) riski).',
+    codeSnippet: `const safeUrl = /^https?:\\/\\//i.test(rawUrl) ? rawUrl : '#';
+// Asla doğrulama olmadan: dangerouslySetInnerHTML={{ __html: userBio }}`,
+  },
+  {
+    id: 'iv_nextjs_rsc_actions',
+    category: 'React & Next.js',
+    level: 'Mid',
+    question: 'Next.js App Router’da React Server Components (RSC) ile Server Actions güvenliği nasıl tasarlanır?',
+    seniorAnswer:
+      'Server Components yalnızca sunucuda çalışır; DB bağlantılarını ve gizli anahtarları tarayıcı bundle’ına sızdırmadan veri çeker. "use client" yalnızca etkileşimli alt yaprak bileşenlere indirgenir. Server Actions ("use server") ise aslında dışarıya açık HTTP POST uç noktalarıdır; bu nedenle her Action içinde mutlaka oturum (session), rol/sahiplik ve Zod girdi doğrulaması yapılmalıdır.',
+    keyPoints: [
+      'Asla bir Server Component’ten hassas veritabanı alanlarını (passwordHash, internalNotes) doğrudan Client Component props’una geçirme.',
+      'DTO döndürürken yalnızca arayüzün ihtiyaç duyduğu alanları seç (Data Access Layer + DTO).',
+      'Server Action içinde auth() kontrolü olmadan DB mutation yapmak doğrudan yetki atlatma açığı doğurur.',
+    ],
+    avoidMistake: 'Server Action yalnızca gizli bir formdan çağrılıyor sanıp yetkilendirme kontrolünü atlamak.',
+    codeSnippet: `'use server';
+export async function deleteNote(noteId: string) {
+  const session = await requireAuth(); // Zorunlu kimlik + sahiplik kontrolü
+  await db.note.deleteMany({ where: { id: noteId, ownerId: session.userId } });
+}`,
+  },
+  {
+    id: 'iv_ts_zod_node_eventloop',
+    category: 'TypeScript & Node',
+    level: 'Mid',
+    question: 'TypeScript’te any yerine unknown + Zod neden tercih edilir? Node.js Event Loop tıkanıklığı ve SSRF nasıl önlenir?',
+    seniorAnswer:
+      'TypeScript tipleri derleme zamanında silinir (zero runtime check); dış API veya req.body verisi çalışma zamanında hâlâ güvensizdir. Bu veriyi unknown olarak alıp Zod ile ayrıştırmak (safeParse) hem tip güvenliği hem çalışma zamanı doğrulaması sağlar. Node.js tek iş parçacıklı Event Loop üzerinde çalıştığı için senkron CPU-yoğun işlemler (örn. bcrypt sync veya dev JSON parse) tüm istekleri kilitler; dış URL isteklerinde ise SSRF’e karşı private IP (169.254.169.254, 127.0.0.1) blokajı şarttır.',
+    keyPoints: [
+      'tsconfig içinde strict: true, noUncheckedIndexedAccess ve unknown + Zod doğrulaması standarttır.',
+      'Express’te helmet(), cors({ origin: allowlist }), express-rate-limit ve merkezi error middleware kullan.',
+      'SSRF’e karşı kullanıcıdan gelen webhook URL’lerini DNS çözümlemesi sonrası özel IP aralıklarına göre reddet.',
+    ],
+    avoidMistake: 'req.body as CreateUserDto yazarak gelen zararlı veya eksik alanların çalışma zamanında doğrulandığını varsaymak.',
+  },
+  {
+    id: 'iv_graphql_dataloader_sec',
+    category: 'API & Docker',
+    level: 'Mid',
+    question: 'REST ile GraphQL arasında nasıl seçim yapılır? GraphQL’de N+1 (DataLoader) ve Depth Limit saldırıları nasıl önlenir?',
+    seniorAnswer:
+      'REST öngörülebilir kaynak uç noktaları ve HTTP önbellekleme için; GraphQL ise tek istekte ilişkisel ve değişken ekran verisi gereken karmaşık arayüzler için güçlüdür. Ancak GraphQL’de iç içe sorgular N+1 veritabanı sorgusuna yol açar ve DataLoader (batching + per-request cache) ile çözülür. Kötü niyetli { user { friends { user { ... } } } } döngüleriyle sunucuyu kilitlemeye karşı Query Depth Limit, Cost Analysis ve üretimde Introspection kapatma zorunludur.',
+    keyPoints: [
+      'Her GraphQL resolver alanı (ör. Order.customer) ayrıca yetkilendirme (RBAC/BOLA) kontrolünden geçmelidir.',
+      'Üretim ortamında introspection: false yaparak saldırganın şemayı otomatik keşfetmesini zorlaştır.',
+      'Karmaşıklık maliyeti (Query Complexity) sınırını aşan sorguları parse aşamasında reddet.',
+    ],
+    avoidMistake: 'GraphQL kullandığında tek endpoint (/graphql) üzerinden tüm alt resolver’ların otomatik korumalı olduğunu sanmak.',
+  },
+  {
+    id: 'iv_oauth_pkce',
+    category: 'Güvenlik & Auth',
+    level: 'Mid',
+    question: 'OAuth 2.0 Authorization Code + PKCE (S256) akışı nedir ve CSRF / kod çalınmasını nasıl engeller?',
+    seniorAnswer:
+      'Modern SPA ve mobil uygulamalarda Implicit Flow yerine PKCE zorunludur. İstemci rastgele yüksek entropili bir code_verifier üretir, bunun SHA-256 Base64URL özeti olan code_challenge değerini yetkilendirme isteğine ekler. Token değişiminde yetki kodu (authorization code) tek başına yetmez; orijinal code_verifier de gönderilir. Ayrıca state parametresi ile OAuth giriş CSRF saldırısı engellenir.',
+    keyPoints: [
+      'code_challenge_method olarak daima S256 kullan (plain asla kullanma).',
+      'Yetki kodu (code) tek kullanımlık olmalı ve birkaç dakika içinde geçerliliğini yitirmelidir.',
+      'OIDC (OpenID Connect) id_token imzası, iss, aud ve nonce alanları mutlaka doğrulanmalıdır.',
+    ],
+    avoidMistake: 'OAuth callback sırasında state parametresini doğrulamamak (saldırganın kendi hesabını kurbanın oturumuna bağlamasına yol açar).',
+  },
+  {
+    id: 'iv_docker_hardening',
+    category: 'API & Docker',
+    level: 'Mid',
+    question: 'Üretim Dockerfile’ında Multi-Stage Build ve Non-Root User güvenliği neden kritiktir?',
+    seniorAnswer:
+      'Tek aşamalı Dockerfile derleme araçlarını (gcc, npm cache, devDependencies, kaynak kod) üretim imajında bırakır ve saldırı yüzeyini büyütür. Multi-Stage Build yalnızca derlenmiş çıktıyı minimalist alpine/distroless taban imajına kopyalar. USER node (non-root) tanımı ise konteyner içinde olası bir RCE zafiyetinde saldırganın root haklarına erişmesini önler.',
+    keyPoints: [
+      '.dockerignore içine node_modules, .env, .git ve yerel gizli anahtarları mutlaka ekle.',
+      'Görüntüleri CI/CD hattında Trivy ile tarayıp kritik CVE zafiyetleri varken yayına almayı durdur.',
+      'docker-compose içinde backend ve veritabanı konteynerlerini ayrı private network’te izole et.',
+    ],
+    avoidMistake: 'FROM node:latest kullanıp gizli API anahtarlarını ENV veya ARG ile imaj katmanlarına gömmek.',
+    codeSnippet: `FROM node:22-alpine AS runner
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]`,
+  },
 ];
 
 const SYSTEM_DESIGN_CASES: SystemDesignCase[] = [
@@ -263,6 +363,35 @@ const SYSTEM_DESIGN_CASES: SystemDesignCase[] = [
       },
     ],
   },
+  {
+    id: 'sd_fullstack_appsec',
+    title: 'Güvenli Çok Kiracılı Full Stack SaaS Platformu (Next.js + Node + Docker)',
+    domain: 'Full Stack & AppSec · Çok Kiracılı SaaS',
+    scale: '25.000 Aktif Kullanıcı · Sıfır BOLA / XSS Hedefi',
+    summary:
+      'Next.js App Router ön yüzü, TypeScript/Zod doğrulamalı Node.js + GraphQL/REST API katmanı, OAuth 2.0 PKCE kimlik doğrulaması ve sertleştirilmiş Docker konteynerlerinden oluşan uçtan uca güvenli mimari.',
+    requirements: [
+      'Her API ve GraphQL çözümleyicisi kiracı/sahiplik kontrolü (tenantId === session.tenantId) yapmalı.',
+      'Access Token 15 dk, Refresh Token HttpOnly + Secure + SameSite=Lax çerezde dönmeli.',
+      'Tüm servisler non-root Docker konteynerlerinde çalışmalı ve CI’da Trivy zafiyet taramasından geçmeli.',
+    ],
+    architectureLayers: [
+      { layer: 'Frontend & Edge', tech: 'React 19 + Next.js App Router + CSP', role: 'RSC sunucu veri çekimi, sıkı Content-Security-Policy ve CSRF koruması' },
+      { layer: 'API & Kimlik', tech: 'Node.js/Express + TypeScript + Zod + PKCE', role: 'Rate Limiting, Helmet başlıkları, PKCE token değişimi ve REST/GraphQL (DataLoader)' },
+      { layer: 'Veri & Önbellek', tech: 'PostgreSQL (RLS) + Redis', role: 'Satır düzeyi güvenlik (RLS), oturum iptal listesi ve dağıtık rate limit sayaçları' },
+      { layer: 'Konteyner & Dağıtım', tech: 'Multi-Stage Docker + Trivy + Compose', role: 'Küçük üretim imajları, izole private ağlar ve sağlık kontrolü (HEALTHCHECK)' },
+    ],
+    bottlenecks: [
+      {
+        issue: 'GraphQL iç içe sorgularında N+1 DB yükü ve DoS riski',
+        solution: 'İstek başına DataLoader batching + maximum depth=5 ve query complexity sınırı.',
+      },
+      {
+        issue: 'Refresh Token ele geçirilmesi (Token Replay) ihtimali',
+        solution: 'Refresh Token Rotation + token ailesini anında iptal eden reuse detection mekanizması.',
+      },
+    ],
+  },
 ];
 
 interface BackendInterviewSectionProps {
@@ -283,10 +412,13 @@ export const BackendInterviewSection: React.FC<BackendInterviewSectionProps> = (
 
   const categories: InterviewCategory[] = [
     'Tümü',
-    'SOLID & Mimari',
+    'React & Next.js',
+    'TypeScript & Node',
+    'API & Docker',
+    'Güvenlik & Auth',
     'Veritabanı & ACID',
     'Caching & Performans',
-    'Güvenlik & Auth',
+    'SOLID & Mimari',
     'Mikroservis & Ölçek',
   ];
 
@@ -325,16 +457,16 @@ export const BackendInterviewSection: React.FC<BackendInterviewSectionProps> = (
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E6D7E1] pb-5">
           <div className="space-y-1.5">
             <span className="font-mono text-xs text-[#9D174D]">
-              Backend Teknik Mülakat & Sistem Tasarımı · {masteredCount}/{INTERVIEW_QUESTIONS.length}{' '}
+              Full Stack & AppSec Teknik Mülakat · {masteredCount}/{INTERVIEW_QUESTIONS.length}{' '}
               Konu Tamamlandı
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1622]">
-              Kurumsal Mülakatlara ve Mimari Vakalara Hazırlan
+              Full Stack & Güvenlik Mülakatlarına Hazırlan
             </h2>
             <p className="text-sm text-[#5A4B5E] max-w-2xl">
-              SOLID, Clean Architecture, ACID, Redis Caching, JWT/OAuth2, Idempotency ve dağıtık
-              sistem tasarımı sorularını önce kendi yanıtınla dene, sonra senior değerlendirmesiyle
-              karşılaştır.
+              React, Next.js, TypeScript, Node.js/Express, GraphQL DataLoader, OAuth 2.0 PKCE,
+              Docker sertleştirme ve kurumsal sistem tasarımı sorularını önce kendi yanıtınla dene,
+              ardından senior değerlendirmesiyle karşılaştır.
             </p>
           </div>
 

@@ -897,6 +897,48 @@ export const YUSUF_IPEK_VIDEO_RESOURCES: LinuxVideoResource[] = [
       { q: 'archinstall ile manuel kurulum arasındaki fark nedir?', a: 'archinstall disk bölme, fstab, önyükleyici ve masaüstü kurulumunu rehberli menüde otomatikleştirerek kurulumu 10–15 dakikaya indirir.' },
     ],
   },
+  {
+    id: 'vid-arctic-gercekten-linux',
+    kbEntryId: 'kb_arctic_terminal_linux_gercekten_ogrenmek',
+    title: 'Linux’u Gerçekten Öğrenmek (Çoğu Bildiğini Sanıyor)',
+    author: 'Arctic Terminal',
+    url: 'https://youtu.be/l-t_RNcFNS4',
+    summary:
+      'Komut ezberlemek yerine Linux’un mutfağını öğreten 19 bölümlü yol haritası: Nano/Vim, izinler, süreçler, /dev cihaz dosyaları, boot (GRUB & initramfs), dmesg, systemd, cron/timer otomasyonu, journalctl, IP/DNS ve rsync/scp yedekleme.',
+    hasPublishedChapters: true,
+    chapters: [
+      { time: '00:00', label: 'Giriş' },
+      { time: '00:31', label: 'Dağıtımlar ve Paket Yöneticileri' },
+      { time: '02:04', label: 'Terminal ve Komut Mantığı' },
+      { time: '02:44', label: 'Metin Editörleri (Nano & Vim)' },
+      { time: '03:45', label: 'Kullanıcı Yönetimi ve Yetkiler' },
+      { time: '04:30', label: 'Dosya İzinleri (Chmod/Chown)' },
+      { time: '05:21', label: 'İşlemler (Process Management)' },
+      { time: '06:05', label: 'Paket Yönetimi Derinlemesine' },
+      { time: '06:42', label: 'Cihaz Yönetimi (/dev)' },
+      { time: '07:27', label: 'Dosya Sistemi Hiyerarşisi' },
+      { time: '08:03', label: 'Boot Süreci (GRUB & Initramfs)' },
+      { time: '09:14', label: 'Kernel Mesajları ve Dmesg' },
+      { time: '10:13', label: 'Init Sistemleri (Systemd)' },
+      { time: '10:52', label: 'Cronjob ve Timer ile Otomasyon' },
+      { time: '11:36', label: 'Log Yönetimi (Journalctl)' },
+      { time: '12:27', label: 'Ağ Yapılandırması (IP & DNS)' },
+      { time: '13:13', label: 'Yedekleme (Rsync & SCP)' },
+      { time: '13:53', label: 'Pratik Yapabileceğiniz Kaynaklar' },
+      { time: '15:00', label: 'Kapanış' },
+    ],
+    keyTakeaways: [
+      { heading: 'Editörler & /dev', text: 'Nano hızlı başlangıç, Vim uzak sunucu hızı sağlar. /dev altındaki her blok/karakter aygıtı dosya mantığıyla yönetilir.' },
+      { heading: 'Teşhis: dmesg & journalctl', text: 'Donanım/sürücü uyarıları dmesg ile, servis günlükleri ve zaman bazlı hatalar journalctl ile hızla yakalanır.' },
+      { heading: 'Otomasyon & Yedekleme', text: 'Periyodik işlerde cron veya systemd timer; artımlı ve verimli yedeklemede scp yerine rsync öne çıkar.' },
+    ],
+    commands: [
+      { label: 'dmesg, ağ ve rsync yedeği', command: 'sudo dmesg -T --level=err,warn | tail -n 20\nip a && ip r\nrsync -avz --progress ./notlar/ kullanici@sunucu:/yedek/notlar/', note: 'Çekirdek hatası inceleme, ağ kontrolü ve artımlı yedekleme.' },
+    ],
+    qas: [
+      { q: 'Düzenli yedeklemede neden rsync tercih edilir?', a: 'Yalnızca değişen dosya/blokları aktardığı için ağ ve zaman tüketimini büyük ölçüde düşürür.' },
+    ],
+  },
 ];
 
 export const LINUX_ICEBERG_LAYERS: IcebergLayer[] = [

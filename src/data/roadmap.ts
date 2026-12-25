@@ -20,27 +20,27 @@ export interface RoadmapPhase {
 export const ROADMAP_PHASES: RoadmapPhase[] = [
   {
     phase: 1,
-    title: 'Aşama 01 · Sistem ve Algoritma Temeli',
+    title: 'Aşama 01 · Sistem, Bellek ve Güvenlik Temeli',
     subtitle: 'Akış Şeması · C · C++',
-    goal: 'Bellek yönetimi, işaretçiler, özyineleme ve derleyici çalışma mantığını oturtmak.',
+    goal: 'Bellek yönetimi, işaretçiler, stack/heap sınırları ve düşük seviye güvenlik mantığını oturtmak.',
   },
   {
     phase: 2,
-    title: 'Aşama 02 · Nesne Yönelimli Mühendislik',
+    title: 'Aşama 02 · Nesne Yönelimli ve Tip Güvenli Mühendislik',
     subtitle: 'Java · C#',
-    goal: 'Kapsülleme, kalıtım, arayüz tasarımı, koleksiyonlar ve güvenli tür dönüşümlerinde ustalaşmak.',
+    goal: 'Kapsülleme, SOLID arayüz tasarımı, güvenli tür dönüşümleri ve kurumsal mimari refleksi kazanmak.',
   },
   {
     phase: 3,
-    title: 'Aşama 03 · Modern Web ve Otomasyon',
-    subtitle: 'Python · JavaScript · PHP',
-    goal: 'Dinamik web ve otomasyon dilleriyle veri işleme, asenkron akış ve güvenli sunucu mimarisi kurmak.',
+    title: 'Aşama 03 · Full Stack Web (React, Next.js, TypeScript, Node.js)',
+    subtitle: 'Python · JavaScript / TypeScript · PHP',
+    goal: 'React/Next.js arayüzleri, Node.js/Express REST & GraphQL API, JWT/OAuth PKCE ve otomasyon kurmak.',
   },
   {
     phase: 4,
-    title: 'Aşama 04 · İlişkisel Veritabanı ve Tam Yığın Bütünleşme',
-    subtitle: 'SQL · PostgreSQL · Supabase',
-    goal: 'Normalizasyon, JOIN/CTE sorguları, indeksleme ve satır düzeyi güvenlikle kalıcı sistem tasarlamak.',
+    title: 'Aşama 04 · İlişkisel Veritabanı, Docker ve Bulut Güvenliği',
+    subtitle: 'SQL · PostgreSQL · Docker',
+    goal: 'Normalizasyon, JOIN/CTE sorguları, satır düzeyi güvenlik (RLS) ve sertleştirilmiş Docker konteynerleriyle yayına çıkmak.',
   },
 ];
 

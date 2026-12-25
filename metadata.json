@@ -1,6 +1,6 @@
 {
   "name": "KodAtölyesi",
-  "description": "C, C++, C#, Java, Python, JavaScript, PHP ve SQL dillerinde konu anlatımları, canlı algoritma adımları ve pratik alıştırmalar sunan mühendislik öğrenme stüdyosu.",
+  "description": "React.js, Next.js, TypeScript, Node.js/Express, REST/GraphQL, JWT/OAuth, Docker ve siber güvenlik odaklı Full Stack geliştirme öğrenme platformu.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

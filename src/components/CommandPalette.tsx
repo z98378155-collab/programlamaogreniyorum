@@ -36,6 +36,8 @@ import { LESSON_CHAPTERS } from '../data/lessons';
 import { PRACTICE_CHALLENGES } from '../data/practice';
 import { PROGRAMMING_TOOLS } from '../data/programmingTools';
 import { SE_CHAPTERS } from '../data/softwareEngineering';
+import { FULLSTACK_TRACKS, type FullStackTrackId } from '../data/fullStackCurriculum';
+import type { FullStackSubTab } from './FullStackAcademySection';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -53,6 +55,7 @@ interface CommandPaletteProps {
   onNavigateSEChapter: (chapterId: string) => void;
   onNavigateCyberModule: (moduleId: string) => void;
   onNavigateSection: (sectionId: string, lang?: LanguageId) => void;
+  onNavigateFullStack?: (trackId?: FullStackTrackId, tab?: FullStackSubTab) => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -71,6 +74,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onNavigateSEChapter,
   onNavigateCyberModule,
   onNavigateSection,
+  onNavigateFullStack,
 }) => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -109,7 +113,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             <Search className="w-4 h-4 text-[#9D174D] shrink-0" aria-hidden="true" />
             <Command.Input
               autoFocus
-              placeholder="Dil, konu, algoritma, SQL CAST veya araç ara... (örn: pointer, JOIN, Python)"
+              placeholder="Dil, konu, React, Next.js, GraphQL, PKCE, Docker veya SQL ara... (örn: XSS, JOIN, JWT)"
               className="flex-1 bg-transparent text-sm text-[#231926] placeholder:text-[#8E7A93] focus:outline-none"
             />
             <button
@@ -127,6 +131,62 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             <Command.Empty className="py-10 text-center text-sm text-[#6B5A70]">
               Aradığın ifadeyle eşleşen konu veya araç bulunamadı.
             </Command.Empty>
+
+            {/* Full Stack + AppSec 7 Core Tracks & Labs */}
+            {onNavigateFullStack && (
+              <Command.Group
+                heading="Full Stack ve Siber Güvenlik Akademisi"
+                className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-[#9D174D]"
+              >
+                {FULLSTACK_TRACKS.map((track) => (
+                  <Command.Item
+                    key={track.id}
+                    value={`fullstack ${track.name} ${track.layer} ${track.tagline}`}
+                    onSelect={() => closeAnd(() => onNavigateFullStack(track.id, 'curriculum'))}
+                    className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Code2 className="w-4 h-4 text-[#9D174D]" aria-hidden="true" />
+                      <span>{track.name} — {track.layer}</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-[#6B5A70]">Full Stack</span>
+                  </Command.Item>
+                ))}
+                <Command.Item
+                  value="rest graphql karsilastirici dataloader n+1 bola depth limit"
+                  onSelect={() => closeAnd(() => onNavigateFullStack('rest-graphql', 'rest-graphql'))}
+                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Sparkles className="w-4 h-4 text-[#9D174D]" aria-hidden="true" />
+                    <span>REST ve GraphQL Karşılaştırıcı Laboratuvarı</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-[#6B5A70]">Simülatör</span>
+                </Command.Item>
+                <Command.Item
+                  value="oauth 2.0 pkce sha256 jwt state authorize token akisi"
+                  onSelect={() => closeAnd(() => onNavigateFullStack('jwt-oauth', 'pkce'))}
+                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#9D174D]" aria-hidden="true" />
+                    <span>OAuth 2.0 + PKCE (S256) İnteraktif Akışı</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-[#6B5A70]">Simülatör</span>
+                </Command.Item>
+                <Command.Item
+                  value="docker dockerfile sertlestirme multi-stage non-root trivy compose"
+                  onSelect={() => closeAnd(() => onNavigateFullStack('docker', 'docker-lab'))}
+                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm text-[#231926] cursor-pointer data-[selected=true]:bg-[#FDF2F8] data-[selected=true]:text-[#881337]"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Terminal className="w-4 h-4 text-[#9D174D]" aria-hidden="true" />
+                    <span>Docker Sertleştirme Atölyesi & Dockerfile Oluşturucu</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-[#6B5A70]">Atölye</span>
+                </Command.Item>
+              </Command.Group>
+            )}
 
             {/* Quick Studio Actions */}
             <Command.Group

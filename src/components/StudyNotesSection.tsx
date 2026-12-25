@@ -179,7 +179,7 @@ export const StudyNotesSection: React.FC<StudyNotesSectionProps> = ({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Örn: C# int.TryParse ve Convert farkı"
+                placeholder="Örn: Next.js Server Actions yetki kontrolü veya Docker non-root USER"
                 required
                 className="w-full px-3.5 py-2.5 text-sm text-[#1F1622] bg-white border border-[#DDD0D9] rounded-lg focus:outline-none focus:border-[#9D174D] focus:ring-2 focus:ring-[#9D174D]/15"
               />

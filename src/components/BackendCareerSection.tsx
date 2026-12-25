@@ -14,7 +14,12 @@ type CareerLevel = 'Junior' | 'Mid' | 'Senior';
 interface CareerMilestone {
   id: string;
   level: CareerLevel;
-  track: 'C# / .NET' | 'SQL & VTYS' | 'PHP / Node / Java' | 'API & Güvenlik' | 'Docker & CI/CD';
+  track:
+    | 'React & Next.js'
+    | 'TypeScript & Node'
+    | 'REST / GraphQL & SQL'
+    | 'JWT / OAuth & AppSec'
+    | 'Docker & DevSecOps';
   title: string;
   outcome: string;
 }
@@ -24,173 +29,173 @@ const CAREER_MILESTONES: CareerMilestone[] = [
   {
     id: 'career_jr_1',
     level: 'Junior',
-    track: 'C# / .NET',
-    title: 'OOP, Koleksiyonlar, LINQ ve Async/Await Temelleri',
-    outcome: 'Tip güvenli servis sınıfları ve engellemesiz (non-blocking) metotlar yazabilmek.',
+    track: 'React & Next.js',
+    title: 'React Bileşen Mimarisi, Hooks, Props & Türetilmiş State',
+    outcome: 'Erişilebilir, yeniden kullanılabilir ve XSS’e kapalı modern kullanıcı arayüzleri geliştirmek.',
   },
   {
     id: 'career_jr_2',
     level: 'Junior',
-    track: 'C# / .NET',
-    title: 'ASP.NET Core REST Controller, Routing ve DTO Doğrulama',
-    outcome: 'GET/POST/PUT/DELETE uç noktalarını uygun HTTP durum kodlarıyla sunmak.',
+    track: 'TypeScript & Node',
+    title: 'TypeScript Strict Mod, Generics, Discriminated Unions ve Zod',
+    outcome: 'Frontend ile Backend arasında sıfır belirsizlikli ve çalışma zamanı doğrulamalı sözleşmeler kurmak.',
   },
   {
     id: 'career_jr_3',
     level: 'Junior',
-    track: 'SQL & VTYS',
+    track: 'REST / GraphQL & SQL',
     title: 'İlişkisel Modelleme, Primary/Foreign Key ve 1NF–3NF Normalizasyon',
-    outcome: 'Veri tekrarı ve anomali içermeyen ilişkisel şema tasarlamak.',
+    outcome: 'Veri tekrarı ve anomali içermeyen ilişkisel PostgreSQL/SQL şeması tasarlamak.',
   },
   {
     id: 'career_jr_4',
     level: 'Junior',
-    track: 'SQL & VTYS',
+    track: 'REST / GraphQL & SQL',
     title: 'JOIN, GROUP BY, HAVING ve Parametreli SQL Sorguları',
     outcome: 'SQL Injection riskini sıfırlayan güvenli ve doğru rapor sorguları yazmak.',
   },
   {
     id: 'career_jr_5',
     level: 'Junior',
-    track: 'PHP / Node / Java',
-    title: 'Sunucu Tarafı HTTP Yaşam Döngüsü (PDO / Express / Spring)',
-    outcome: 'Form, JSON body, oturum (Session) ve veritabanı CRUD akışını uçtan uca kurmak.',
+    track: 'TypeScript & Node',
+    title: 'Node.js Event Loop & Express Router / Middleware Pipeline',
+    outcome: 'Bloklamayan, Helmet/CORS/Rate Limit korumalı ve yapısal hatalı REST API kurmak.',
   },
   {
     id: 'career_jr_6',
     level: 'Junior',
-    track: 'API & Güvenlik',
-    title: 'Parola Hashleme (Argon2/BCrypt) & Temel Kimlik Doğrulama',
-    outcome: 'Kullanıcı parolalarını asla düz metin saklamadan güvenli giriş akışı üretmek.',
+    track: 'JWT / OAuth & AppSec',
+    title: 'Argon2id Parola Özetleme ve Temel Kimlik Doğrulama',
+    outcome: 'Kullanıcı parolalarını asla düz metin saklamadan güvenli giriş/kayıt akışı üretmek.',
   },
   {
     id: 'career_jr_7',
     level: 'Junior',
-    track: 'Docker & CI/CD',
-    title: 'Git Dallanma (Branch/PR), .env Gizliliği ve Temel Linux CLI',
-    outcome: 'Sırları (API key/şifre) repoya göndermeden ekip içi kod inceleme yürütmek.',
+    track: 'Docker & DevSecOps',
+    title: 'Git Dallanma, .env Gizliliği, Temel Linux CLI ve Docker Run',
+    outcome: 'Gizli anahtarları repoya göndermeden projeyi yerelde konteyner içinde çalıştırmak.',
   },
   {
     id: 'career_jr_8',
     level: 'Junior',
-    track: 'API & Güvenlik',
-    title: 'Postman / cURL ile Endpoint Testi ve OpenAPI (Swagger) Dokümantasyonu',
-    outcome: 'Frontend ve diğer ekiplerin hemen tüketebileceği belgeli API teslim etmek.',
+    track: 'REST / GraphQL & SQL',
+    title: 'REST URI Tasarımı, HTTP Durum Kodları ve OpenAPI Dokümantasyonu',
+    outcome: 'Hem frontend hem ekip arkadaşlarının kolayca tükettiği tutarlı API teslim etmek.',
   },
 
   // Mid (8 milestones)
   {
     id: 'career_mid_1',
     level: 'Mid',
-    track: 'C# / .NET',
-    title: 'Dependency Injection, SOLID ve Clean Architecture Katmanları',
-    outcome: 'Birim test yazılabilir, gevşek bağlı ve sürdürülebilir kurumsal servis mimarisi.',
+    track: 'React & Next.js',
+    title: 'Next.js App Router, RSC vs Client Sınırı, SSR/ISR & Server Actions',
+    outcome: 'Hızlı, SEO uyumlu ve sunucu yetki kontrollü uçtan uca web uygulamaları inşa etmek.',
   },
   {
     id: 'career_mid_2',
     level: 'Mid',
-    track: 'C# / .NET',
-    title: 'EF Core + Dapper Hibrit Veri Erişimi, N+1 Önleme ve Migration Yönetimi',
-    outcome: 'Yüksek okuma performanslı sorgular ve güvenli şema sürümleri yönetmek.',
+    track: 'REST / GraphQL & SQL',
+    title: 'GraphQL SDL Şema, Resolver Mimarisi ve DataLoader (N+1 Önleme)',
+    outcome: 'Karmaşık ilişkisel ekranlarda tek istekte, performanslı ve derinlik limitli API sunmak.',
   },
   {
     id: 'career_mid_3',
     level: 'Mid',
-    track: 'SQL & VTYS',
+    track: 'REST / GraphQL & SQL',
     title: 'B-Tree İndeksleme, EXPLAIN Sorgu Planı ve ACID Transaction Yönetimi',
     outcome: 'Yavaş sorguları analiz edip milisaniye seviyesine indirmek.',
   },
   {
     id: 'career_mid_4',
     level: 'Mid',
-    track: 'API & Güvenlik',
-    title: 'JWT + Refresh Token Rotation, RBAC ve OWASP API Top 10 Koruması',
-    outcome: 'Rol bazlı yetkilendirme ve BOLA/IDOR zafiyetlerine kapalı güvenli API.',
+    track: 'JWT / OAuth & AppSec',
+    title: 'JWT Doğrulama (HS256/RS256), Refresh Rotation & HttpOnly Çerezler',
+    outcome: 'Kısa ömürlü erişim token’ları, reuse detection ve XSS’e dayanıklı oturum mimarisi kurmak.',
   },
   {
     id: 'career_mid_5',
     level: 'Mid',
-    track: 'API & Güvenlik',
-    title: 'GlobalExceptionHandler (RFC 7807), Serilog Yapısal Loglama & Rate Limiting',
-    outcome: 'Üretim ortamında izlenebilir, tutarlı hata yanıtlı ve dayanıklı servisler.',
+    track: 'JWT / OAuth & AppSec',
+    title: 'OAuth 2.0 Authorization Code + PKCE (S256), OIDC ve RBAC/BOLA Savunması',
+    outcome: 'Google/GitHub ile güvenli giriş ve nesne düzeyinde sahiplik doğrulaması sağlamak.',
   },
   {
     id: 'career_mid_6',
     level: 'Mid',
-    track: 'PHP / Node / Java',
+    track: 'TypeScript & Node',
     title: 'Redis Önbellekleme (Cache-Aside) ve Arka Plan İş Kuyrukları',
     outcome: 'Veritabanı yükünü azaltıp uzun süren e-posta/rapor görevlerini asenkron çalıştırmak.',
   },
   {
     id: 'career_mid_7',
     level: 'Mid',
-    track: 'Docker & CI/CD',
-    title: 'Multi-Stage Dockerfile, Docker Compose ve Otomatik CI Test Hattı',
-    outcome: 'Uygulama + PostgreSQL + Redis ortamını tek komutla taşınabilir hale getirmek.',
+    track: 'Docker & DevSecOps',
+    title: 'Multi-Stage Dockerfile, Non-Root USER, Docker Compose & Healthcheck',
+    outcome: 'Next.js + Express + PostgreSQL + Redis ortamını izole ve güvenli biçimde ayağa kaldırmak.',
   },
   {
     id: 'career_mid_8',
     level: 'Mid',
-    track: 'C# / .NET',
-    title: 'Birim (xUnit/Moq) ve Entegrasyon Testleri (Testcontainers)',
-    outcome: 'Her canlıya alım öncesi regresyonları otomatik yakalayan test güvencesi.',
+    track: 'JWT / OAuth & AppSec',
+    title: 'OWASP Top 10 & API Top 10 (XSS, CSRF, SSRF, ReDoS, Mass Assignment)',
+    outcome: 'Her PR’da güvenlik açığı refleksiyle güvenli kod incelemesi yapabilmek.',
   },
 
   // Senior (8 milestones)
   {
     id: 'career_sr_1',
     level: 'Senior',
-    track: 'API & Güvenlik',
+    track: 'REST / GraphQL & SQL',
     title: 'Idempotency-Key, Distributed Lock ve Finansal Tutarlılık Tasarımı',
     outcome: 'Ağ kesintilerinde çift işlem yapmayan yüksek güvenilirlikli ödeme/sipariş akışları.',
   },
   {
     id: 'career_sr_2',
     level: 'Senior',
-    track: 'PHP / Node / Java',
+    track: 'TypeScript & Node',
     title: 'Event-Driven Mimari, RabbitMQ / Kafka, Transactional Outbox & Saga',
-    outcome: 'Gevşek bağlı mikroservisler arasında veri kaybı olmadan olay akışı yönetmek.',
+    outcome: 'Gevşek bağlı servisler arasında veri kaybı olmadan olay akışı yönetmek.',
   },
   {
     id: 'career_sr_3',
     level: 'Senior',
-    track: 'SQL & VTYS',
-    title: 'Read Replica, Partitioning, Connection Pooling ve Yüksek Eşzamanlılık',
-    outcome: 'Milyonlarca satır ve yüksek eşzamanlı trafikte kararlı veritabanı ölçekleme.',
+    track: 'React & Next.js',
+    title: 'Web Performansı (Core Web Vitals), Streaming & Strict CSP / Nonce',
+    outcome: 'Yüksek trafikli arayüzlerde sıfır XSS ve akıcı kullanıcı deneyimi garanti etmek.',
   },
   {
     id: 'career_sr_4',
     level: 'Senior',
-    track: 'API & Güvenlik',
-    title: 'Circuit Breaker, Retry/Backoff, Bulkhead ve Sıfır Kesinti (Zero-Downtime) Dağıtım',
-    outcome: 'Bağımlı servis çöktüğünde bile ayakta kalan dayanıklı (resilient) backend.',
+    track: 'JWT / OAuth & AppSec',
+    title: 'Tehdit Modelleme (STRIDE), Zero-Trust Mimari ve SAST/DAST Otomasyonu',
+    outcome: 'Üretim öncesi güvenlik açıklarını mimari aşamada ve CI hattında yakalamak.',
   },
   {
     id: 'career_sr_5',
     level: 'Senior',
-    track: 'Docker & CI/CD',
-    title: 'OpenTelemetry İzlenebilirlik (Metrics, Distributed Tracing, Alerts)',
-    outcome: 'Üretim darboğazlarını kullanıcı fark etmeden tespit edip kök neden analizi yapmak.',
+    track: 'Docker & DevSecOps',
+    title: 'Trivy İmaj Taraması, SBOM, cap_drop & OpenTelemetry İzlenebilirlik',
+    outcome: 'Üretim darboğazlarını ve kritik CVE’leri canlıya çıkmadan tespit edip engellemek.',
   },
   {
     id: 'career_sr_6',
     level: 'Senior',
-    track: 'API & Güvenlik',
+    track: 'JWT / OAuth & AppSec',
     title: 'Kurumsal Uyumluluk: KVKK, 7545, Audit Trail, Secrets Vault & mTLS',
     outcome: 'Denetimden tam not alan mevzuata uyumlu güvenlik mimarisi.',
   },
   {
     id: 'career_sr_7',
     level: 'Senior',
-    track: 'C# / .NET',
-    title: 'Mimari Karar Kayıtları (ADR), Teknik Borç ve Ekip Kod Standartları',
-    outcome: 'Ölçeklenebilir ekip kültürü, performans profilleme ve sürdürülebilir mimari liderliği.',
+    track: 'TypeScript & Node',
+    title: 'Monorepo (pnpm/Turborepo), Mimari Karar Kayıtları (ADR) & Test Piramidi',
+    outcome: 'Frontend ve backend tiplerini paylaşan sürdürülebilir ekip standartları oluşturmak.',
   },
   {
     id: 'career_sr_8',
     level: 'Senior',
-    track: 'Docker & CI/CD',
-    title: 'Kubernetes Temelleri, Yatay Otomatik Ölçekleme (HPA) ve Felaket Kurtarma (3-2-1-1-0)',
+    track: 'Docker & DevSecOps',
+    title: 'Kubernetes Temelleri, Yatay Ölçekleme (HPA) ve Sıfır Kesinti Dağıtım',
     outcome: 'Yüksek erişilebilirlik (HA) ve kesintisiz iş sürekliliği garantisi.',
   },
 ];
@@ -229,10 +234,10 @@ export const BackendCareerSection: React.FC<BackendCareerSectionProps> = ({
     const totalAll = CAREER_MILESTONES.length;
     const totalPct = Math.round((totalDone / totalAll) * 100);
 
-    let currentTier = 'Junior Backend Adayı';
-    if (sr.pct >= 65 && mid.pct >= 75) currentTier = 'Senior Backend Seviyesi';
-    else if (mid.pct >= 50 && jr.pct >= 75) currentTier = 'Mid-Level Backend Geliştirici';
-    else if (jr.pct >= 60) currentTier = 'Junior Backend Hazır';
+    let currentTier = 'Junior Full Stack Adayı';
+    if (sr.pct >= 65 && mid.pct >= 75) currentTier = 'Senior Full Stack & AppSec Seviyesi';
+    else if (mid.pct >= 50 && jr.pct >= 75) currentTier = 'Mid-Level Full Stack & Güvenlik Geliştirici';
+    else if (jr.pct >= 60) currentTier = 'Junior Full Stack Hazır';
 
     return { jr, mid, sr, totalDone, totalAll, totalPct, currentTier };
   }, [completedMilestones]);
@@ -249,7 +254,7 @@ export const BackendCareerSection: React.FC<BackendCareerSectionProps> = ({
 
   const handleDownloadMarkdown = () => {
     const lines = [
-      `# KodAtölyesi — Kurumsal Backend Kariyer & Yetkinlik Raporu`,
+      `# KodAtölyesi — Full Stack Developer & AppSec Kariyer Raporu`,
       ``,
       `- **Ad Soyad:** ${userName}`,
       `- **Hesap:** ${userEmail}`,
@@ -261,9 +266,9 @@ export const BackendCareerSection: React.FC<BackendCareerSectionProps> = ({
       `- **Tamamlanan Güvenlik Modülleri:** ${completedCyberCount}`,
       ``,
       `## Seviye Özeti`,
-      `- Junior Backend: %${stats.jr.pct} (${stats.jr.done}/${stats.jr.total})`,
-      `- Mid-Level Backend: %${stats.mid.pct} (${stats.mid.done}/${stats.mid.total})`,
-      `- Senior Backend: %${stats.sr.pct} (${stats.sr.done}/${stats.sr.total})`,
+      `- Junior Full Stack: %${stats.jr.pct} (${stats.jr.done}/${stats.jr.total})`,
+      `- Mid-Level Full Stack & AppSec: %${stats.mid.pct} (${stats.mid.done}/${stats.mid.total})`,
+      `- Senior Full Stack & DevSecOps: %${stats.sr.pct} (${stats.sr.done}/${stats.sr.total})`,
       ``,
       `## Yetkinlik Detayı`,
       ...CAREER_MILESTONES.map((m) => {
@@ -276,7 +281,7 @@ export const BackendCareerSection: React.FC<BackendCareerSectionProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kodatolyesi-backend-kariyer-raporu.md`;
+    a.download = `kodatolyesi-fullstack-appsec-raporu.md`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success('Kariyer raporu Markdown olarak indirildi');
@@ -289,14 +294,14 @@ export const BackendCareerSection: React.FC<BackendCareerSectionProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E6D7E1] pb-5">
           <div className="space-y-1.5">
             <span className="font-mono text-xs text-[#9D174D]">
-              Junior → Mid → Senior Backend Kariyer Yol Haritası · Bulut Senkronizasyonlu
+              Junior → Mid → Senior Full Stack ve AppSec Yol Haritası · Bulut Senkronizasyonlu
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1622]">
-              Kurumsal Backend Yetkinlik Profili & Kariyer Raporu
+              Full Stack Developer & Siber Güvenlik Yetkinlik Raporu
             </h2>
             <p className="text-sm text-[#5A4B5E] max-w-2xl">
-              C#/.NET, SQL, PHP/Node/Java, API Güvenliği ve Docker/CI-CD hedeflerini tamamladıkça
-              işaretle; güncel ilerlemeni kurumsal PDF yetkinlik raporu olarak dışa aktar.
+              React.js, Next.js, TypeScript, Node.js/Express, REST/GraphQL, JWT/OAuth ve Docker
+              hedeflerini tamamladıkça işaretle; güncel ilerlemeni PDF veya Markdown olarak indir.
             </p>
           </div>
 
@@ -329,7 +334,7 @@ export const BackendCareerSection: React.FC<BackendCareerSectionProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs text-[#6B5A70] font-mono">
                 <Award className="w-4 h-4 text-[#9D174D]" aria-hidden="true" />
-                <span>KodAtölyesi · Kurumsal Backend Yetkinlik Özeti</span>
+                <span>KodAtölyesi · Full Stack & Siber Güvenlik Yetkinlik Özeti</span>
               </div>
               <h3 className="font-display text-2xl font-semibold text-[#1F1622]">{userName}</h3>
               <p className="text-xs text-[#6B5A70]">
@@ -354,9 +359,9 @@ export const BackendCareerSection: React.FC<BackendCareerSectionProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(
               [
-                { label: '01. Junior Backend', data: stats.jr, sub: 'Dil temelleri, REST CRUD, 3NF SQL' },
-                { label: '02. Mid-Level Backend', data: stats.mid, sub: 'Clean Arch, JWT, Redis, Docker' },
-                { label: '03. Senior Backend', data: stats.sr, sub: 'Idempotency, Outbox, HA & Observability' },
+                { label: '01. Junior Full Stack', data: stats.jr, sub: 'React, TS/Zod, Express, 3NF SQL' },
+                { label: '02. Mid-Level & AppSec', data: stats.mid, sub: 'Next.js, GraphQL, JWT/OAuth, Docker' },
+                { label: '03. Senior & DevSecOps', data: stats.sr, sub: 'STRIDE, Trivy, CSP, Event-Driven HA' },
               ] as const
             ).map((tier) => (
               <div

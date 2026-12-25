@@ -1,110 +1,127 @@
 import React from 'react';
 import {
   Award,
-  Briefcase,
+  Boxes,
   Code2,
   Database,
+  GitBranch,
   KeyRound,
+  Layers,
+  Lock,
   Send,
   ShieldCheck,
   Table2,
   Terminal,
 } from 'lucide-react';
-import { LANGUAGES, type LanguageId } from '../data/languages';
 import { YUSUF_IPEK_VIDEO_RESOURCES } from '../data/linuxGuideData';
+import type { FullStackSubTab } from './FullStackAcademySection';
 import type { WorkspacePage } from './Header';
 
 interface HomeDirectoryProps {
-  activeLanguage: LanguageId;
   onOpenArea: (page: WorkspacePage, subTab?: string) => void;
+  onOpenFullStackTab: (tab: FullStackSubTab) => void;
 }
 
 export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
-  activeLanguage,
   onOpenArea,
+  onOpenFullStackTab,
 }) => {
-  const langName = LANGUAGES[activeLanguage].name;
-
   const areas = [
     {
-      id: 'linux' as const,
-      subTab: undefined,
-      icon: Terminal,
-      title: 'Linux İşletim Sistemi & Kaynaklar',
+      key: 'fs-curriculum',
+      onClick: () => onOpenFullStackTab('curriculum'),
+      icon: Layers,
+      title: 'Full Stack Akademi (7 Teknoloji)',
       description:
-        `Çekirdek mimarisi, açılış süreci, FHS, canlı chmod aracı, ${YUSUF_IPEK_VIDEO_RESOURCES.length} YouTube video rehberi, uygulama buzdağı ve tüm kaynak bağlantıları.`,
+        'React.js, Next.js, TypeScript, Node.js/Express, REST/GraphQL, JWT/OAuth ve Docker dersleri, kodlar ve güvenlik notları.',
     },
     {
-      id: 'backend-lab' as const,
-      subTab: 'api',
+      key: 'cyber',
+      onClick: () => onOpenArea('cyber'),
+      icon: ShieldCheck,
+      title: 'Siber Güvenlik & AppSec',
+      description:
+        'Web uygulama güvenliği, OWASP Top 10, sızma testi metodolojisi, veritabanı sertleştirme, SS7 ve savunma mimarisi.',
+    },
+    {
+      key: 'fs-rest-gql',
+      onClick: () => onOpenFullStackTab('rest-graphql'),
+      icon: GitBranch,
+      title: 'REST ve GraphQL Karşılaştırıcı',
+      description:
+        'Over-fetching, Under-fetching, DataLoader (N+1), BOLA ve derin döngüsel sorgu savunmalarını canlı incele.',
+    },
+    {
+      key: 'fs-pkce',
+      onClick: () => onOpenFullStackTab('pkce'),
+      icon: Lock,
+      title: 'OAuth 2.0 + PKCE Akışı',
+      description:
+        'Gerçek Web Crypto SHA-256 code_challenge üretip 6 adımlı güvenli yetkilendirme akışını etkileşimli deneyimle.',
+    },
+    {
+      key: 'fs-docker',
+      onClick: () => onOpenFullStackTab('docker-lab'),
+      icon: Boxes,
+      title: 'Docker Sertleştirme Atölyesi',
+      description:
+        'Next.js ve Node.js/Express için multi-stage, non-root Dockerfile oluştur ve güvenlik kontrollerini anlık gör.',
+    },
+    {
+      key: 'api-lab',
+      onClick: () => onOpenArea('backend-lab', 'api'),
       icon: Send,
       title: 'REST API & HTTP Laboratuvarı',
       description:
-        'GET, POST, PUT, DELETE isteklerini, HTTP durum kodlarını ve Bearer JWT akışını canlı test et.',
+        'GET, POST, PUT, DELETE isteklerini, HTTP durum kodlarını ve Bearer JWT akışını tarayıcıda canlı test et.',
     },
     {
-      id: 'backend-lab' as const,
-      subTab: 'sql',
+      key: 'sql-lab',
+      onClick: () => onOpenArea('backend-lab', 'sql'),
       icon: Table2,
       title: 'Canlı SQL & Veritabanı Atölyesi',
       description:
-        'Gerçek tablolar üzerinde JOIN, GROUP BY, indeksleme ve 1NF–3NF normalizasyon pratiği yap.',
+        'Gerçek tablolar üzerinde JOIN, GROUP BY, indeksleme, yürütme planı ve 1NF–3NF normalizasyon pratiği yap.',
     },
     {
-      id: 'lessons' as const,
-      subTab: 'rehber',
-      icon: Code2,
-      title: `${langName} Kod Yazma Rehberi`,
-      description:
-        'Operatör kuralları, temel anahtar kelimeler ve adım adım “Neyi Nasıl Yazarım?” örnekleri.',
-    },
-    {
-      id: 'backend-lab' as const,
-      subTab: 'interview',
-      icon: Briefcase,
-      title: 'Mülakat & Sistem Tasarımı',
-      description:
-        'SOLID, Clean Architecture, Redis, ACID ve mikroservis mülakat soruları ile mimari vakalar.',
-    },
-    {
-      id: 'backend-lab' as const,
-      subTab: 'toolbox',
+      key: 'toolbox',
+      onClick: () => onOpenArea('backend-lab', 'toolbox'),
       icon: KeyRound,
-      title: 'Backend Araç Kutusu',
+      title: 'JWT · JSON · Regex · SHA-256',
       description:
-        'JWT çözücü, JSON doğrulayıcı, Regex test aracı, Base64/SHA-256 ve HTTP durum kodları.',
+        'JWT çözücü, JSON doğrulayıcı, Regex test aracı, Base64/SHA-256 ve HTTP durum kodları araç kutusu.',
     },
     {
-      id: 'backend-lab' as const,
-      subTab: 'career',
+      key: 'linux',
+      onClick: () => onOpenArea('linux'),
+      icon: Terminal,
+      title: 'Linux & DevOps Kaynakları',
+      description:
+        `Çekirdek mimarisi, açılış süreci, FHS, canlı chmod aracı, ${YUSUF_IPEK_VIDEO_RESOURCES.length} video rehberi ve tüm kaynak bağlantıları.`,
+    },
+    {
+      key: 'career',
+      onClick: () => onOpenArea('backend-lab', 'career'),
       icon: Award,
-      title: 'Backend Kariyer Haritası',
+      title: 'Full Stack & AppSec Kariyer Haritası',
       description:
-        'Junior’dan Senior’a yetkinlik hedeflerini takip et ve ilerlemeni PDF raporu olarak indir.',
+        'Junior’dan Senior’a tüm yetkinlik hedeflerini takip et ve raporunu PDF veya Markdown olarak indir.',
     },
     {
-      id: 'knowledge' as const,
-      subTab: undefined,
+      key: 'knowledge',
+      onClick: () => onOpenArea('knowledge'),
       icon: Database,
       title: 'Bilgi Bankası',
       description:
-        'SQL, PHP, C#/.NET, bulut dağıtım ve güvenlik dokümanları bulut veritabanında düzenli saklanır.',
+        'Full Stack, Docker, Linux, siber güvenlik, PDF ve YouTube notların bulut veritabanında düzenli saklanır.',
     },
     {
-      id: 'cyber' as const,
-      subTab: undefined,
-      icon: ShieldCheck,
-      title: 'Uygulama & Sistem Güvenliği',
+      key: 'lessons',
+      onClick: () => onOpenArea('lessons', 'rehber'),
+      icon: Code2,
+      title: 'Programlama Dilleri & Pratik',
       description:
-        'Sızma testi metodolojisi, veritabanı sunucusu sertleştirme, SS7 telekom, Kali Linux, kriptografi ve kurumsal savunma.',
-    },
-    {
-      id: 'practice' as const,
-      subTab: 'pratik',
-      icon: Terminal,
-      title: 'Kodlama Pratikleri & Hata Avı',
-      description:
-        'Tarayıcı içi kod editöründe çözümlerini dene ve gerçek hata senaryolarını yakala.',
+        'JavaScript, Python, C#, Java, PHP, SQL ve C/C++ için konu anlatımları, kod yazma rehberi ve hata avı.',
     },
   ];
 
@@ -116,7 +133,7 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
             Çalışma alanları
           </h2>
           <p className="text-sm text-[#5E5262] leading-relaxed">
-            İhtiyacın olan modülü seçerek doğrudan çalışmaya başlayabilirsin.
+            Full Stack geliştirme ve siber güvenlik hedeflerin için ihtiyacın olan modülü seç.
           </p>
         </div>
 
@@ -125,9 +142,9 @@ export const HomeDirectory: React.FC<HomeDirectoryProps> = ({
             const Icon = area.icon;
             return (
               <button
-                key={area.title}
+                key={area.key}
                 type="button"
-                onClick={() => onOpenArea(area.id, area.subTab)}
+                onClick={area.onClick}
                 className="group text-left p-6 rounded-xl bg-[#FCF9FB] border border-[#EFE7EC] hover:border-[#D4B8C7] hover:bg-white transition-colors duration-150 flex flex-col gap-3 cursor-pointer"
               >
                 <Icon

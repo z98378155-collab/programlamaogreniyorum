@@ -25,7 +25,7 @@ interface MockUser {
   id: number;
   fullName: string;
   email: string;
-  role: 'BackendEngineer' | 'TechLead' | 'Admin' | 'QA';
+  role: 'FullStackEngineer' | 'AppSecEngineer' | 'TechLead' | 'Admin' | 'QA';
   department: string;
   active: boolean;
 }
@@ -80,23 +80,23 @@ const INITIAL_USERS: MockUser[] = [
     fullName: 'Zehra Demir',
     email: 'zehra.demir@kurumsal.io',
     role: 'Admin',
-    department: 'Platform Mimarisi',
+    department: 'Full Stack & AppSec',
     active: true,
   },
   {
     id: 2,
     fullName: 'Mert Kaya',
     email: 'mert.kaya@kurumsal.io',
-    role: 'BackendEngineer',
-    department: 'Ödeme Servisleri',
+    role: 'FullStackEngineer',
+    department: 'Next.js & Node API',
     active: true,
   },
   {
     id: 3,
     fullName: 'Elif Yılmaz',
     email: 'elif.yilmaz@kurumsal.io',
-    role: 'TechLead',
-    department: 'Veri Altyapısı',
+    role: 'AppSecEngineer',
+    department: 'Güvenlik & Docker Altyapısı',
     active: true,
   },
 ];
@@ -146,8 +146,8 @@ const API_PRESETS: ApiPreset[] = [
       {
         fullName: 'Selin Arslan',
         email: 'selin.arslan@kurumsal.io',
-        role: 'BackendEngineer',
-        department: 'API Gateway',
+        role: 'FullStackEngineer',
+        department: 'API Gateway & GraphQL',
       },
       null,
       2
@@ -213,6 +213,39 @@ const API_PRESETS: ApiPreset[] = [
     path: '/api/v1/debug/error',
     description: '500 Internal Server Error · GlobalExceptionHandler RFC 7807 çıktısı.',
     headers: [{ key: 'Accept', value: 'application/json' }],
+    body: '',
+  },
+  {
+    id: 'graphql-query',
+    label: 'GraphQL + DataLoader',
+    method: 'POST',
+    path: '/graphql',
+    description: '200 OK · Tek istekte ilişkisel kullanıcı & sipariş sorgusu (Depth Limit + Introspection korumalı).',
+    headers: [
+      { key: 'Content-Type', value: 'application/json' },
+      { key: 'Authorization', value: `Bearer ${DEMO_JWT}` },
+    ],
+    body: JSON.stringify(
+      {
+        query: 'query GetUserWithOrders($id: Int!) { user(id: $id) { fullName role orders { orderNo totalAmount status } } }',
+        variables: { id: 1 },
+      },
+      null,
+      2
+    ),
+  },
+  {
+    id: 'bola-idor-403',
+    label: 'BOLA / IDOR Testi (403)',
+    method: 'GET',
+    path: '/api/v1/orders/102',
+    description: 'Kullanıcı #1 iken #2’ye ait siparişi istemek 403 Forbidden döner (/101 ile dene -> 200 OK).',
+    headers: [
+      { key: 'Accept', value: 'application/json' },
+      { key: 'Authorization', value: `Bearer ${DEMO_JWT}` },
+      { key: 'x-actor-id', value: '1' },
+      { key: 'x-actor-role', value: 'Member' },
+    ],
     body: '',
   },
 ];
@@ -485,11 +518,11 @@ export const RestApiLabSection: React.FC = () => {
               id: nextId,
               fullName,
               email,
-              role: (['BackendEngineer', 'TechLead', 'Admin', 'QA'].includes(
+              role: (['FullStackEngineer', 'AppSecEngineer', 'TechLead', 'Admin', 'QA'].includes(
                 String(parsed.data.role)
               )
                 ? String(parsed.data.role)
-                : 'BackendEngineer') as MockUser['role'],
+                : 'FullStackEngineer') as MockUser['role'],
               department: String(parsed.data.department ?? 'Backend Ekibi'),
               active: parsed.data.active !== false,
             };
@@ -525,7 +558,7 @@ export const RestApiLabSection: React.FC = () => {
             ...existing,
             fullName: parsed.data.fullName ? String(parsed.data.fullName) : existing.fullName,
             email: parsed.data.email ? String(parsed.data.email) : existing.email,
-            role: (['BackendEngineer', 'TechLead', 'Admin', 'QA'].includes(String(parsed.data.role))
+            role: (['FullStackEngineer', 'AppSecEngineer', 'TechLead', 'Admin', 'QA'].includes(String(parsed.data.role))
               ? String(parsed.data.role)
               : existing.role) as MockUser['role'],
             department: parsed.data.department
@@ -574,6 +607,92 @@ export const RestApiLabSection: React.FC = () => {
           result = buildRes(201, 'Created', created);
         }
       }
+    } else if (/^\/api\/v1\/orders\/\d+$/.test(cleanPath) && method === 'GET') {
+      const orderId = Number(cleanPath.split('/').pop());
+      const order = ordersDb.find((o) => o.id === orderId);
+      const authHeader = activeHeadersMap['authorization'] ?? '';
+      if (!authHeader.startsWith('Bearer ') || authHeader.slice(7).trim().length < 20) {
+        result = buildRes(401, 'Unauthorized', {
+          type: 'urn:api:error:unauthorized',
+          title: 'Kimlik Doğrulama Gerekli',
+          status: 401,
+          detail: 'Sipariş detayı için Authorization: Bearer <JWT> başlığı zorunludur.',
+          traceId,
+        });
+      } else if (!order) {
+        result = buildRes(404, 'Not Found', {
+          title: 'Sipariş Bulunamadı',
+          status: 404,
+          detail: `ID=${orderId} numaralı sipariş mevcut değil.`,
+          traceId,
+        });
+      } else {
+        const actorId = Number(activeHeadersMap['x-actor-id'] ?? '1');
+        const actorRole = (activeHeadersMap['x-actor-role'] ?? 'Admin').toLowerCase();
+        if (actorRole !== 'admin' && order.customerId !== actorId) {
+          result = buildRes(403, 'Forbidden', {
+            type: 'urn:api:error:bola-blocked',
+            title: 'BOLA / IDOR Yetki İhlali Engellendi',
+            status: 403,
+            detail: `Kullanıcı #${actorId} yalnızca kendi siparişlerine erişebilir (Bu kayıt customerId=${order.customerId} kullanıcısına ait).`,
+            securityControl: 'req.user.id === order.customerId',
+            traceId,
+          });
+        } else {
+          result = buildRes(200, 'OK', order);
+        }
+      }
+    } else if (cleanPath === '/graphql' && method === 'POST') {
+      const parsed = parseJsonBody();
+      if (!parsed.ok) {
+        result = parsed.res;
+      } else {
+        const queryText = String(parsed.data.query ?? '');
+        const vars = (parsed.data.variables as Record<string, unknown> | undefined) ?? {};
+        const targetId = Number(vars.id ?? 1);
+        if (queryText.includes('__schema') || queryText.includes('__type')) {
+          result = buildRes(400, 'Bad Request', {
+            errors: [
+              {
+                message: 'Üretim ortamında GraphQL Introspection güvenlik nedeniyle devre dışıdır.',
+                extensions: { code: 'GRAPHQL_INTROSPECTION_DISABLED' },
+              },
+            ],
+            traceId,
+          });
+        } else {
+          const depth = (queryText.match(/\{/g) ?? []).length;
+          if (depth > 5) {
+            result = buildRes(400, 'Bad Request', {
+              errors: [
+                {
+                  message: `Sorgu derinliği (${depth}) maksimum sınırı (5) aşıyor.`,
+                  extensions: { code: 'GRAPHQL_DEPTH_LIMIT_EXCEEDED' },
+                },
+              ],
+              traceId,
+            });
+          } else {
+            const targetUser = usersDb.find((u) => u.id === targetId) ?? usersDb[0];
+            const userOrders = ordersDb.filter((o) => o.customerId === targetUser.id);
+            result = buildRes(200, 'OK', {
+              data: {
+                user: {
+                  id: targetUser.id,
+                  fullName: targetUser.fullName,
+                  role: targetUser.role,
+                  orders: userOrders,
+                },
+              },
+              extensions: {
+                dataLoaderBatchedQueries: 2,
+                depth,
+                maxAllowedDepth: 5,
+              },
+            });
+          }
+        }
+      }
     } else {
       result = buildRes(404, 'Not Found', {
         type: 'urn:api:error:not-found',
@@ -584,6 +703,8 @@ export const RestApiLabSection: React.FC = () => {
           'GET/POST /api/v1/users',
           'GET/PUT/PATCH/DELETE /api/v1/users/:id',
           'GET/POST /api/v1/orders',
+          'GET /api/v1/orders/:id (BOLA Kontrolü)',
+          'POST /graphql (DataLoader & Depth Limit)',
           'POST /api/v1/auth/login',
           'GET /api/v1/admin/audit',
           'GET /api/v1/health',
@@ -623,15 +744,14 @@ export const RestApiLabSection: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E6D7E1] pb-5">
           <div className="space-y-1.5">
             <span className="font-mono text-xs text-[#9D174D]">
-              REST API & HTTP İstek Laboratuvarı · Canlı Sanal Sunucu
+              REST, GraphQL & AppSec Laboratuvarı · Canlı Sanal Sunucu
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1622]">
-              HTTP İsteklerini ve Durum Kodlarını Canlı Test Et
+              HTTP, GraphQL ve Yetki Kontrollerini Canlı Test Et
             </h2>
             <p className="text-sm text-[#5A4B5E] max-w-2xl">
-              GET, POST, PUT, PATCH ve DELETE isteklerini çalışan sanal kurumsal veritabanı üzerinde
-              dene; Bearer JWT doğrulaması, 200/201/400/401/404/500 yanıtlarını ve RFC 7807 hata
-              formatını incele.
+              GET/POST/PUT/DELETE isteklerini, POST /graphql DataLoader sorgularını, Bearer JWT
+              doğrulamasını ve BOLA/IDOR (403) sahiplik kontrollerini sanal sunucu üzerinde dene.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">

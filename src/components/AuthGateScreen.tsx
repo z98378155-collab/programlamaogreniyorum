@@ -67,14 +67,14 @@ export const AuthGateScreen: React.FC<AuthGateScreenProps> = ({
         <div className="w-full max-w-[420px] rounded-xl bg-white border border-[#EFE7EC] p-8 sm:p-10 space-y-7">
           <div className="space-y-3 text-left">
             <p className="text-xs font-medium text-[#9D174D]">
-              Backend Geliştirme Platformu
+              Full Stack ve Siber Güvenlik Platformu
             </p>
             <h1 className="font-display text-2xl sm:text-[28px] font-medium tracking-tight leading-[1.2] text-[#1F1622] [text-wrap:balance]">
               Çalışma alanına giriş yap
             </h1>
             <p className="text-sm leading-relaxed text-[#5E5262]">
-              REST API, SQL, sunucu tarafı diller ve sistem güvenliği modüllerine bulut senkronlu
-              veya tamamen internetsiz olarak eriş.
+              React, Next.js, TypeScript, Node.js, REST/GraphQL, JWT/OAuth, Docker ve siber güvenlik
+              modüllerine bulut senkronlu veya tamamen internetsiz eriş.
             </p>
           </div>
 
@@ -151,7 +151,7 @@ export const AuthGateScreen: React.FC<AuthGateScreenProps> = ({
           )}
 
           <div className="pt-4 border-t border-[#EFE7EC] flex items-center justify-between text-[11px] text-[#6E6073]">
-            <span>API · SQL · .NET · PHP · Güvenlik</span>
+            <span>React · Next · TS · Node · Docker</span>
             <span>Çevrimdışı + Bulut</span>
           </div>
         </div>

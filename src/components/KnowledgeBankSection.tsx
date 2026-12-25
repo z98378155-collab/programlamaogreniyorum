@@ -54,12 +54,12 @@ interface KnowledgeBankSectionProps {
 
 const FILTER_TABS: { id: TopicFilter; label: string }[] = [
   { id: 'all', label: 'Tümü' },
-  { id: 'dotnet-api', label: 'API & .NET' },
-  { id: 'architecture', label: 'Mimari & Kuyruk' },
+  { id: 'dotnet-api', label: 'API, Node & Backend' },
+  { id: 'architecture', label: 'Full Stack & Mimari' },
   { id: 'dbms-ai', label: 'Veri Tabanı & Cache' },
-  { id: 'protocols-sql', label: 'SQL, PHP & Protokol' },
+  { id: 'protocols-sql', label: 'SQL & Ağ Protokolleri' },
   { id: 'cloud-deploy', label: 'Bulut & Docker' },
-  { id: 'cyber', label: 'Kimlik & Güvenlik' },
+  { id: 'cyber', label: 'Siber Güvenlik & Auth' },
   { id: 'custom', label: 'Kişisel Notlar' },
   { id: 'starred', label: 'Yıldızlılar' },
 ];
@@ -535,7 +535,7 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
                   type="text"
                   value={formTags}
                   onChange={(e) => setFormTags(e.target.value)}
-                  placeholder="SQL, PHP, Docker, C#, Güvenlik"
+                  placeholder="React, Next.js, TypeScript, GraphQL, PKCE, Docker, Güvenlik"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F9] border border-[#E6D7E1] text-sm text-[#1F1622] focus:outline-none focus:border-[#9D174D]"
                 />
               </label>
@@ -595,7 +595,7 @@ export const KnowledgeBankSection: React.FC<KnowledgeBankSectionProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Konularda ara (örn: REST, JWT, Redis, Kafka, SOLID, Docker, SQL, OpenTelemetry)..."
+              placeholder="Konularda ara (örn: React, Next.js, TypeScript, GraphQL, PKCE, Docker, XSS, SQL)..."
               className="w-full pl-10 pr-4 py-2 rounded-lg bg-[#FCF9FB] border border-[#EFE7EC] text-sm text-[#1F1622] placeholder:text-[#8C7A92] focus:outline-none focus:border-[#9D174D]"
             />
           </div>

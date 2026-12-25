@@ -31,23 +31,23 @@
   }
 }
 
-/* Calm, eye-friendly ambient canvas (zero busy grid lines) */
+/* Calm, eye-friendly feminine engineering blueprint canvas (subtle micro-dot lattice + rose-silk ambient glow) */
 .engineering-grid-bg {
   background-color: #FCF9FB;
-  background-image: radial-gradient(
-    ellipse 70% 50% at 85% 0%,
-    rgba(157, 23, 77, 0.035) 0%,
-    transparent 70%
-  );
+  background-image:
+    radial-gradient(ellipse 72% 48% at 88% 0%, rgba(157, 23, 77, 0.055) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 42% at 10% 18%, rgba(219, 39, 119, 0.038) 0%, transparent 72%),
+    radial-gradient(circle, rgba(157, 23, 77, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
 }
 
 .engineering-blueprint-surface {
   background-color: #FCF9FB;
-  background-image: radial-gradient(
-    circle at 90% 10%,
-    rgba(157, 23, 77, 0.04) 0%,
-    transparent 55%
-  );
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(157, 23, 77, 0.065) 0%, transparent 56%),
+    radial-gradient(circle at 12% 85%, rgba(219, 39, 119, 0.04) 0%, transparent 58%),
+    radial-gradient(circle, rgba(157, 23, 77, 0.075) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
 }
 
 .tabular-nums {
@@ -68,20 +68,20 @@ html.dark body {
 
 html.dark .engineering-grid-bg {
   background-color: #141118;
-  background-image: radial-gradient(
-    ellipse 70% 50% at 85% 0%,
-    rgba(244, 114, 182, 0.055) 0%,
-    transparent 70%
-  );
+  background-image:
+    radial-gradient(ellipse 72% 48% at 88% 0%, rgba(244, 114, 182, 0.075) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 42% at 10% 18%, rgba(192, 132, 252, 0.045) 0%, transparent 72%),
+    radial-gradient(circle, rgba(244, 114, 182, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
 }
 
 html.dark .engineering-blueprint-surface {
   background-color: #18141E;
-  background-image: radial-gradient(
-    circle at 90% 10%,
-    rgba(244, 114, 182, 0.07) 0%,
-    transparent 55%
-  );
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.09) 0%, transparent 56%),
+    radial-gradient(circle at 12% 85%, rgba(192, 132, 252, 0.05) 0%, transparent 58%),
+    radial-gradient(circle, rgba(244, 114, 182, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
 }
 
 /* Harmonized dark surface remapping */
@@ -371,7 +371,8 @@ html[data-palette="lavender"] {
   --accent-surface: #FAF8FF;
   --accent-dark-ink: #C4B5FD;
   --accent-dark-tint: rgba(109, 40, 217, 0.18);
-  --accent-grid: rgba(109, 40, 217, 0.045);
+  --accent-grid: rgba(109, 40, 217, 0.06);
+  --accent-dot: rgba(109, 40, 217, 0.09);
 }
 
 html[data-palette="emerald"] {
@@ -383,7 +384,8 @@ html[data-palette="emerald"] {
   --accent-surface: #F5FBF8;
   --accent-dark-ink: #6EE7B7;
   --accent-dark-tint: rgba(4, 120, 87, 0.18);
-  --accent-grid: rgba(4, 120, 87, 0.045);
+  --accent-grid: rgba(4, 120, 87, 0.06);
+  --accent-dot: rgba(4, 120, 87, 0.09);
 }
 
 html[data-palette="sapphire"] {
@@ -395,7 +397,8 @@ html[data-palette="sapphire"] {
   --accent-surface: #F6F9FE;
   --accent-dark-ink: #93C5FD;
   --accent-dark-tint: rgba(29, 78, 216, 0.18);
-  --accent-grid: rgba(29, 78, 216, 0.045);
+  --accent-grid: rgba(29, 78, 216, 0.06);
+  --accent-dot: rgba(29, 78, 216, 0.09);
 }
 
 html[data-palette="terracotta"] {
@@ -407,7 +410,8 @@ html[data-palette="terracotta"] {
   --accent-surface: #FDF9F5;
   --accent-dark-ink: #FDBA74;
   --accent-dark-tint: rgba(194, 65, 12, 0.18);
-  --accent-grid: rgba(194, 65, 12, 0.045);
+  --accent-grid: rgba(194, 65, 12, 0.06);
+  --accent-dot: rgba(194, 65, 12, 0.09);
 }
 
 html[data-palette]:not([data-palette="rose"]) .bg-\[\#9D174D\] {
@@ -448,11 +452,16 @@ html[data-palette]:not([data-palette="rose"]):not(.dark) .engineering-grid-bg {
   background-color: var(--accent-surface) !important;
 }
 html[data-palette]:not([data-palette="rose"]) .engineering-grid-bg {
-  background-image: radial-gradient(
-    ellipse 70% 50% at 85% 0%,
-    var(--accent-grid) 0%,
-    transparent 70%
-  ) !important;
+  background-image:
+    radial-gradient(ellipse 72% 48% at 88% 0%, var(--accent-grid) 0%, transparent 68%),
+    radial-gradient(circle, var(--accent-dot) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 28px 28px !important;
+}
+html[data-palette]:not([data-palette="rose"]) .engineering-blueprint-surface {
+  background-image:
+    radial-gradient(circle at 88% 12%, var(--accent-grid) 0%, transparent 56%),
+    radial-gradient(circle, var(--accent-dot) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 26px 26px !important;
 }
 
 /* Harmonized palette accents inside Dark Mode */

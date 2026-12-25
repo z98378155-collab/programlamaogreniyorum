@@ -20,6 +20,14 @@ import { MasteryRoadmapSection } from './components/MasteryRoadmapSection';
 import { StudyNotesSection, type NoteDraft } from './components/StudyNotesSection';
 import { KnowledgeBankSection } from './components/KnowledgeBankSection';
 import { LinuxGuideSection } from './components/LinuxGuideSection';
+import {
+  FullStackAcademySection,
+  type FullStackSubTab,
+} from './components/FullStackAcademySection';
+import {
+  ALL_FULLSTACK_CHECKLIST_IDS,
+  type FullStackTrackId,
+} from './data/fullStackCurriculum';
 import { RestApiLabSection } from './components/RestApiLabSection';
 import { SqlDatabaseStudio } from './components/SqlDatabaseStudio';
 import { BackendInterviewSection } from './components/BackendInterviewSection';
@@ -257,6 +265,11 @@ export default function App() {
   const [requestedKnowledgeEntryId, setRequestedKnowledgeEntryId] = useState<string | null>(null);
   const [requestedSEChapterId, setRequestedSEChapterId] = useState<string | null>(null);
   const [requestedCyberModuleId, setRequestedCyberModuleId] = useState<string | null>(null);
+  const [activeHomeTrack, setActiveHomeTrack] = useState<FullStackTrackId>('react');
+  const [requestedFullStackTrack, setRequestedFullStackTrack] =
+    useState<FullStackTrackId | null>(null);
+  const [requestedFullStackTab, setRequestedFullStackTab] =
+    useState<FullStackSubTab | null>(null);
   const pomodoro = usePomodoroTimer();
 
   // Keep latest local state snapshot in a ref for clean sign-in hydration
@@ -1373,28 +1386,68 @@ export default function App() {
               );
             })()}
 
-            {/* 1. ANA SAYFA — Serene Welcome + Clear Workspace Cards */}
+            {/* 1. ANA SAYFA — Full Stack & Siber Güvenlik Welcome + Clear Workspace Cards */}
             {activePage === 'home' && (
               <>
                 <HeroSection
-                  activeLanguage={activeLanguage}
-                  onSelectLanguage={setActiveLanguage}
+                  activeTrackId={activeHomeTrack}
+                  onSelectTrack={setActiveHomeTrack}
+                  fullStackDoneCount={
+                    ALL_FULLSTACK_CHECKLIST_IDS.filter((id) =>
+                      completedMilestones.includes(id)
+                    ).length
+                  }
+                  fullStackTotalCount={ALL_FULLSTACK_CHECKLIST_IDS.length}
                   readChaptersCount={readChapters.length}
-                  starredCount={starredChapters.length}
+                  completedCyberCount={completedCyberModules.length}
                   completedCount={completedCount}
                   totalChallenges={PRACTICE_CHALLENGES.length}
-                  notesCount={notes.length}
-                  onJumpToAlgorithms={() => handleOpenArea('lessons', 'rehber')}
-                  onOpenCheatSheet={() => setCheatSheetOpen(true)}
+                  onOpenFullStack={(trackId) => {
+                    if (!hasWorkspaceAccess) {
+                      toast.error('Bu modüle erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');
+                      return;
+                    }
+                    setRequestedFullStackTrack(trackId);
+                    setRequestedFullStackTab('curriculum');
+                    pushCurrentToHistory('fullstack');
+                    setActivePage('fullstack');
+                    scrollToTop();
+                  }}
+                  onOpenCyber={() => handleOpenArea('cyber')}
                 />
                 <HomeDirectory
-                  activeLanguage={activeLanguage}
                   onOpenArea={handleOpenArea}
+                  onOpenFullStackTab={(tab) => {
+                    if (!hasWorkspaceAccess) {
+                      toast.error('Bu alana erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');
+                      return;
+                    }
+                    setRequestedFullStackTab(tab);
+                    pushCurrentToHistory('fullstack');
+                    setActivePage('fullstack');
+                    scrollToTop();
+                  }}
                 />
               </>
             )}
 
-            {/* 1A. BACKEND LAB — 5 Enterprise Interactive Studios */}
+            {/* 1.0 FULL STACK AKADEMİ — 7 Core Technologies + Interactive Security Labs */}
+            {activePage === 'fullstack' && (
+              <FullStackAcademySection
+                completedMilestones={completedMilestones}
+                onToggleMilestone={handleToggleMilestone}
+                requestedTrackId={requestedFullStackTrack}
+                requestedTab={requestedFullStackTab}
+                onOpenKnowledgeEntry={(entryId) => {
+                  setRequestedKnowledgeEntryId(entryId);
+                  pushCurrentToHistory('knowledge');
+                  setActivePage('knowledge');
+                  scrollToTop();
+                }}
+              />
+            )}
+
+            {/* 1A. API & SQL LAB — 5 Interactive Engineering Studios */}
             {activePage === 'backend-lab' && (
               <div>
                 <div className="bg-white border-b border-[#EFE7EC]">
@@ -1405,8 +1458,8 @@ export default function App() {
                           { id: 'api', label: 'REST API Laboratuvarı' },
                           { id: 'sql', label: 'Canlı SQL & Normalizasyon' },
                           { id: 'interview', label: 'Mülakat & Sistem Tasarımı' },
-                          { id: 'toolbox', label: 'JWT · JSON · Regex · HTTP' },
-                          { id: 'career', label: 'Kariyer Haritası & PDF' },
+                          { id: 'toolbox', label: 'JWT · OAuth · JSON · Regex' },
+                          { id: 'career', label: 'Full Stack Kariyer & PDF' },
                         ] as const
                       ).map((tab) => (
                         <button
@@ -1445,7 +1498,7 @@ export default function App() {
                 {backendLabSubTab === 'toolbox' && <BackendToolboxSection />}
                 {backendLabSubTab === 'career' && (
                   <BackendCareerSection
-                    userName={firebaseUser?.displayName || 'Backend Geliştirici'}
+                    userName={firebaseUser?.displayName || 'Full Stack & AppSec Geliştirici'}
                     userEmail={firebaseUser?.email || ''}
                     completedMilestones={completedMilestones}
                     readChaptersCount={readChapters.length}
@@ -1709,7 +1762,7 @@ export default function App() {
                 KodAtölyesi
               </span>
               <p className="text-xs text-[#6E6073]">
-                Kurumsal backend geliştirme, veri tabanı, API mimarisi ve uygulama güvenliği platformu.
+                React.js, Next.js, TypeScript, Node.js/Express, REST/GraphQL, JWT/OAuth, Docker ve siber güvenlik platformu.
               </p>
             </div>
 
@@ -1757,6 +1810,17 @@ export default function App() {
         onNavigateSEChapter={handleNavigateSEChapter}
         onNavigateCyberModule={handleNavigateCyberModule}
         onNavigateSection={routeSectionId}
+        onNavigateFullStack={(trackId, tab) => {
+          if (!hasWorkspaceAccess) {
+            toast.error('Bu modüle erişmek için önce giriş yapmalı veya çevrimdışı modu seçmelisin');
+            return;
+          }
+          if (trackId) setRequestedFullStackTrack(trackId);
+          setRequestedFullStackTab(tab ?? 'curriculum');
+          pushCurrentToHistory('fullstack');
+          setActivePage('fullstack');
+          scrollToTop();
+        }}
       />
 
       {/* 1-Page Printable Cheat Sheet Modal (PDF / Markdown) */}

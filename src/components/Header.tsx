@@ -15,6 +15,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 
 export type WorkspacePage =
   | 'home'
+  | 'fullstack'
   | 'backend-lab'
   | 'knowledge'
   | 'lessons'
@@ -27,11 +28,12 @@ export type WorkspacePage =
 
 export const WORKSPACE_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
   { id: 'home', label: 'Ana Sayfa' },
+  { id: 'fullstack', label: 'Full Stack' },
+  { id: 'cyber', label: 'Güvenlik' },
+  { id: 'backend-lab', label: 'API & SQL' },
   { id: 'linux', label: 'Linux' },
-  { id: 'backend-lab', label: 'Backend Lab' },
   { id: 'lessons', label: 'Diller' },
   { id: 'knowledge', label: 'Bilgi Bankası' },
-  { id: 'cyber', label: 'Güvenlik' },
   { id: 'engineering', label: 'Mimari' },
   { id: 'practice', label: 'Pratik' },
   { id: 'tools', label: 'Araçlar' },
@@ -39,12 +41,12 @@ export const WORKSPACE_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
 ];
 
 const PRIMARY_NAV_ITEMS: { id: WorkspacePage; label: string }[] = [
+  { id: 'fullstack', label: 'Full Stack' },
+  { id: 'cyber', label: 'Güvenlik' },
+  { id: 'backend-lab', label: 'API & SQL' },
   { id: 'linux', label: 'Linux' },
-  { id: 'backend-lab', label: 'Backend Lab' },
   { id: 'lessons', label: 'Diller' },
   { id: 'knowledge', label: 'Bilgi Bankası' },
-  { id: 'cyber', label: 'Güvenlik' },
-  { id: 'engineering', label: 'Mimari' },
   { id: 'practice', label: 'Pratik' },
   { id: 'tools', label: 'Araçlar' },
 ];

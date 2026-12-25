@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 type ToolTab = 'jwt' | 'json' | 'regex' | 'crypto-http';
 
 const SAMPLE_JWT =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfMjAyNiIsIm5hbWUiOiJaZWhyYSBEZW1pciIsInJvbGUiOiJCYWNrZW5kRW5naW5lZXIiLCJpc3MiOiJrb2RhdG9seWVzaS5hcGkiLCJpYXQiOjE3NzAwMDAwMDAsImV4cCI6MTg5MzQ1NjAwMH0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfMjAyNiIsIm5hbWUiOiJaZWhyYSBEZW1pciIsInJvbGUiOiJGdWxsU3RhY2tBcHBTZWMiLCJpc3MiOiJrb2RhdG9seWVzaS5hcGkiLCJpYXQiOjE3NzAwMDAwMDAsImV4cCI6MTg5MzQ1NjAwMH0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
 
 const SAMPLE_JSON = `{
   "service": "PaymentGateway",
@@ -104,7 +104,7 @@ export const BackendToolboxSection: React.FC = () => {
   // JWT state
   const [jwtInput, setJwtInput] = useState(SAMPLE_JWT);
   const [jwtSub, setJwtSub] = useState('usr_2026');
-  const [jwtRole, setJwtRole] = useState('BackendEngineer');
+  const [jwtRole, setJwtRole] = useState('FullStackAppSec');
 
   // JSON state
   const [jsonInput, setJsonInput] = useState(SAMPLE_JSON);
@@ -115,7 +115,7 @@ export const BackendToolboxSection: React.FC = () => {
   const [regexSample, setRegexSample] = useState(REGEX_PRESETS[0].sample);
 
   // Base64 / Hash / HTTP state
-  const [cryptoInput, setCryptoInput] = useState('KodAtolyesi-Backend-2026');
+  const [cryptoInput, setCryptoInput] = useState('KodAtolyesi-FullStack-AppSec-2026');
   const [base64Output, setBase64Output] = useState('');
   const [sha256Output, setSha256Output] = useState('');
   const [httpSearch, setHttpSearch] = useState('');
@@ -248,7 +248,7 @@ export const BackendToolboxSection: React.FC = () => {
     const payload = base64UrlEncode(
       JSON.stringify({
         sub: jwtSub.trim() || 'usr_2026',
-        role: jwtRole.trim() || 'BackendEngineer',
+        role: jwtRole.trim() || 'FullStackAppSec',
         iss: 'kodatolyesi.api',
         iat: nowSec,
         exp: nowSec + 3600,
@@ -271,14 +271,14 @@ export const BackendToolboxSection: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E6D7E1] pb-5">
           <div className="space-y-1.5">
             <span className="font-mono text-xs text-[#9D174D]">
-              Backend Geliştirici Araç Kutusu · 100% Tarayıcı İçi
+              Full Stack ve Güvenlik Araç Kutusu · 100% Tarayıcı İçi
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F1622]">
               JWT, JSON, Regex, SHA-256 & HTTP Durum Kodları
             </h2>
             <p className="text-sm text-[#5A4B5E] max-w-2xl">
-              Günlük backend geliştirmede en sık kullanılan çözümleme, doğrulama, kriptografik özet
-              ve HTTP durum kodu referans araçları tek ekranda.
+              Full Stack ve AppSec geliştirmede en sık kullanılan JWT çözümleme, JSON doğrulama,
+              SHA-256 özetleme (PKCE/Hash) ve HTTP durum kodu referans araçları tek ekranda.
             </p>
           </div>
 

@@ -36,6 +36,7 @@ import {
   buildBgdDefenseBook1ExpandedContent,
   buildMebSiber11ExpandedContent,
 } from './mebAndBgdSourcesCorpus';
+import { FULLSTACK_KNOWLEDGE_ENTRIES } from './fullStackKnowledgePacks';
 import { PROGRAMMING_TOOLS } from './programmingTools';
 import { ECOSYSTEM_CATEGORIES } from './softwareEcosystem';
 import { SE_CHAPTERS } from './softwareEngineering';
@@ -352,27 +353,49 @@ function buildCloudDeployAndGitContent(): string {
 4. Önemli Koruma Kuralı: Boşta kalan ücretsiz sunucuları Oracle geri alabileceği için sunucunda gerçek servis/bot veya aktif iş yükü çalıştır.
 
 ## 6. Git ve GitHub Sürüm Kontrol Rehberi
-- Git Nedir?: Bilgisayarında yerel olarak çalışan, dosyalarının her değişikliğini tarihçeli (commit) biçimde kaydeden dağıtık sürüm kontrol sistemidir (C tabanlıdır).
-- GitHub Nedir?: Git depolarını (repository) bulutta barındıran, ekip çalışması, Pull Request (PR), Issue takibi ve CI/CD (GitHub Actions) sunan web platformudur.
+- Git Nedir?: Bilgisayarında yerel olarak çalışan, dosyalarının her değişikliğini tarihçeli (commit) biçimde kaydeden ücretsiz ve dağıtık sürüm kontrol sistemidir (C tabanlıdır).
+- GitHub / GitLab Nedir?: Git depolarını (repository) bulutta barındıran, ekip çalışması, Pull Request (PR), Issue takibi ve CI/CD (GitHub Actions) sunan platformlardır.
 - 3 Temel Çalışma Alanı:
   1. Working Directory (Çalışma Klasörü): Kodu düzenlediğin aktif klasör.
-  2. Staging Area (Hazırlık Alanı / Index): git add ile bir sonraki commit için seçtiğin değişiklikler.
-  3. Local & Remote Repository: git commit ile yerel geçmişe, git push ile GitHub uzak deposuna yazılan kalıcı sürümler.
-- Temel Git Komutları (Günlük İş Akışı):
-  git init                        # Klasörde yeni Git deposu başlatır
-  git status                      # Değişen ve hazırlanan dosyaları gösterir
-  git add .                       # Tüm değişiklikleri Staging Area'ya ekler
+  2. Staging Area (Hazırlık / Geçiş Alanı): git add ile bir sonraki commit için seçtiğin değişiklikler.
+  3. Local & Remote Repository: git commit ile yerel geçmişe (.git gizli klasörü), git push ile uzak depoya yazılan kalıcı sürümler.
+- Kurulum & Kimlik Ayarları:
+  git --version                                  # Kurulu Git sürümünü doğrular
+  git config --global user.name "Ad Soyad"       # Commit yazar adını tanımlar
+  git config --global user.email "ad@ornek.com"  # Commit yazar e-postasını tanımlar
+  git config --list                              # Tüm aktif Git ayarlarını listeler
+- Temel ve Dosya Yönetimi Komutları (Günlük İş Akışı):
+  git init                        # Klasörde yeni Git deposu (.git) başlatır
+  git status                      # Değişen, hazırlanan ve silinen dosyaları gösterir
+  git add .                       # Tüm değişiklikleri Staging Area'ya ekler (tek dosya: git add dosya.txt)
   git commit -m "Özellik eklendi" # Anlamlı mesajla sürüm kaydı oluşturur
-  git branch -M main              # Ana dalı main olarak adlandırır
-  git remote add origin <URL>     # Yerel depoyu GitHub deposuna bağlar
-  git push -u origin main         # Commit'leri GitHub'a gönderir
-  git pull origin main            # Ekibin yeni değişikliklerini çeker
-  git clone <URL>                 # Mevcut GitHub projesini bilgisayara indirir
-  git switch -c feature/login     # Yeni özellik dalı (branch) açıp geçer
-  git merge feature/login         # Özellik dalını ana dala birleştirir
-  git log --oneline               # Kısa commit geçmişini listeler
-  git stash                       # Yarım kalan değişiklikleri geçici rafa kaldırır
-- Altın Kurallar: .env, node_modules, bin/obj gibi gizli veya derleme dosyalarını mutlaka .gitignore içine yaz; büyük özellikleri ayrı branch'te geliştirip Pull Request ile inceleyerek birleştir.`);
+  git commit -am "Hızlı kayıt"    # Takip edilen dosyalarda add + commit adımlarını birleştirir
+  git diff                        # Çalışma alanındaki farkları inceler (sürümler arası: git diff id1 id2)
+  git rm -rf silinen.txt          # Dosyayı hem klasörden hem geçiş bölgesinden siler
+  git mv eski.txt yeni.txt        # Dosyayı yeniden adlandırır veya taşır
+  git reset HEAD dosya.txt        # Geçiş bölgesine (Staging) eklenen dosyayı geri alır
+  git checkout -- dosya.txt       # Dosyadaki kaydedilmemiş yerel değişikliği geri alır
+  git checkout <commitID> -- .    # Belirli bir commit kimliğindeki sürüme geri döner
+  git checkout -b yeniBirKopya    # Yeni dal oluşturup hemen o dala geçer (veya git switch -c)
+  git branch -m eskiAd yeniAd     # Dal adını yeniden adlandırır
+  git branch -D yeniKopya         # Dalı zorla siler (önce başka dala geçilmiş olmalı)
+  git diff master yeniKopya       # İki dal arasındaki tüm kod farklarını listeler
+  git merge feature/login         # Özellik dalını aktif ana dala birleştirir
+  git remote add origin <URL>     # Yerel depoyu uzak Git sunucusuna bağlar
+  git remote -v                   # Bağlı uzak depoları adresleriyle listeler
+  git remote rm depo-adi          # Kayıtlı uzak depo bağlantısını kaldırır
+  git push -u origin main         # Commit'leri uzak depoya gönderir (tüm dallar: git push --all)
+  git fetch                       # Uzak depodaki yeni değişiklikleri kontrol için indirir (sonra git merge)
+  git pull origin main            # Uzak depodaki güncellemeleri indirip çalışma alanıyla birleştirir
+  git clone <URL>                 # Mevcut uzak Git deposunu bilgisayara indirir
+  git log --oneline               # Kısa 7 haneli commit geçmişini listeler
+  git grep -i -n "aranan"         # Kod içinde harf duyarsız, satır numaralı arama yapar
+  git ls-files "*dosya"           # Takip edilen dosyaları isim desenine göre arar
+  git blame dosya.txt             # Her satırı en son kimin değiştirdiğini denetler
+  git tag -m "Sürüm v1.0" v1.0    # Sürüm etiketi ekler (listeleme: git tag -l -n)
+  git stash push -m "Geçici iş"   # Yarım kalan değişikliği mesajla rafa kaldırır (geri al: git stash pop)
+  git archive --output ydk.zip main # .git klasörü olmadan temiz zip yedeği alır (yardım: git help)
+- Altın Güvenlik Kuralları: .env, API anahtarları, node_modules ve bin/obj dosyalarını mutlaka .gitignore içine yaz; uzak depolarda parola yerine SSH anahtarı veya token kullan ve üretim web sunucusunda .git klasörünü asla dışarıya açık bırakma.`);
 }
 
 function buildDotNetGlobalExceptionContent(): string {
@@ -1905,5 +1928,6 @@ export function buildCuratedKnowledgeCorpus(): KnowledgeEntry[] {
       updatedAt: '2026-12-07T07:30:00.000Z',
     },
     ...EXTRA_MEB_SOURCE_KNOWLEDGE_ENTRIES,
+    ...FULLSTACK_KNOWLEDGE_ENTRIES,
   ];
 }

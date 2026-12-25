@@ -104,14 +104,14 @@ export const MasteryRoadmapSection: React.FC<MasteryRoadmapSectionProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-medium text-[#9D174D]">
-              06. Mühendislik Gelişim Planı ve Ustalık Stüdyosu
+              Mühendislik Gelişim Planı ve Ustalık Stüdyosu
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F1622] [text-wrap:balance]">
-              8 Dilde Kişisel Gelişimini Planla ve Ölç
+              8 Dilde ve Full Stack Yolunda Gelişimini Ölç
             </h2>
             <p className="text-sm sm:text-base text-[#5A4B5E] leading-relaxed">
-              Her dildeki konu okuma ve pratik ilerlemeni tek bakışta takip et, 4 aşamalı
-              mühendislik yol haritasını adım adım tamamla ve odak zamanlayıcısıyla düzenli çalış.
+              Her dildeki konu okuma ve pratik ilerlemeni tek bakışta takip et, 4 aşamalı Full Stack
+              ve güvenlik odaklı yol haritasını adım adım tamamlayıp odak zamanlayıcısıyla çalış.
             </p>
           </div>
 
